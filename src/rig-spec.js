@@ -494,6 +494,69 @@ export const STATES = Object.freeze({
     shadow_scale: 1.04,
     leaves_in_front: true,
   },
+
+  /* ── Enhanced Acrobatics & Expressive Movements (20–22) ── */
+  '20_spinning': {
+    id: '20_spinning',
+    alias: 'spin',
+    category: 'movement',
+    label: '20 / SPIN TWIRL',
+    labelAr: '20 / دوران مرح',
+    body_tx: 200,
+    body_ty: 184,
+    body_rot: 0,
+    l_leaf: [-58, 18, -32, 0.96],
+    r_leaf: [58, 18, 32, 0.96],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.84,
+    leaves_in_front: false,
+  },
+  '21_head_shake_no': {
+    id: '21_head_shake_no',
+    alias: 'no',
+    category: 'movement',
+    label: '21 / HEAD SHAKE NO',
+    labelAr: '21 / هزّ الرأس (لا)',
+    body_tx: 200,
+    body_ty: 200,
+    body_rot: 0,
+    l_leaf: [-52, 46, -112, 0.88],
+    r_leaf: [52, 46, 112, 0.88],
+    eyes: 'nudge',
+    eye_dx: 0,
+    eye_dy: 1,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.96,
+    leaves_in_front: false,
+  },
+  '22_cartwheel': {
+    id: '22_cartwheel',
+    alias: 'cartwheel',
+    category: 'movement',
+    label: '22 / CARTWHEEL',
+    labelAr: '22 / شقلبة جانبية',
+    body_tx: 200,
+    body_ty: 192,
+    body_rot: 0,
+    // Leaves extended wide like cartwheeling arms
+    l_leaf: [-58, 4, -56, 1.0],
+    r_leaf: [58, 4, 56, 1.0],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.82,
+    leaves_in_front: false,
+  },
 });
 
 export const STATE_LIST = Object.freeze(Object.values(STATES));
@@ -504,6 +567,10 @@ export const ENCOURAGEMENT_STATES = Object.freeze(
 
 export const FEEDBACK_STATES = Object.freeze(
   STATE_LIST.filter(s => s.category === 'feedback').map(s => s.id)
+);
+
+export const MOVEMENT_STATES = Object.freeze(
+  STATE_LIST.filter(s => s.category === 'movement').map(s => s.id)
 );
 
 export const STATE_ALIASES = Object.freeze({
@@ -545,6 +612,14 @@ export const STATE_ALIASES = Object.freeze({
   dx_hint: '18_misconception',
   oops: '19_oops',
   slip: '19_oops',
+  spin: '20_spinning',
+  twirl: '20_spinning',
+  spinning: '20_spinning',
+  no: '21_head_shake_no',
+  shake_no: '21_head_shake_no',
+  head_shake: '21_head_shake_no',
+  cartwheel: '22_cartwheel',
+  flip: '22_cartwheel',
 });
 
 export function resolveState(name) {

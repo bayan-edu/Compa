@@ -342,8 +342,8 @@
   <main class="layout">
     <header>
       <div>
-        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.4</h1>
-        <p class="brand-sub">Locomotion Engine (<code>moveTo</code>: Glide, Dart, Float, Blink) • 19 States • 4 Motion Styles</p>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.6</h1>
+        <p class="brand-sub">Locomotion Engine (<code>moveTo</code>: Glide, Dart, Float, Blink) • 22 States • 4 Motion Styles</p>
       </div>
       <div class="toggles">
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
@@ -436,6 +436,15 @@
       </div>
 
       <div>
+        <p class="section-label">Enhanced Movements &amp; Acrobatics (20–22)</p>
+        <div class="btn-row">
+          <button class="pill" data-move="spin">🌀 Spin Twirl</button>
+          <button class="pill" data-move="no">🙅 Head Shake "No"</button>
+          <button class="pill" data-move="cartwheel">🤸 Cartwheel</button>
+        </div>
+      </div>
+
+      <div>
         <p class="section-label">Core Companion States (01–11)</p>
         <div class="state-grid" id="core-grid"></div>
       </div>
@@ -524,6 +533,7 @@
 
     const encBtns = Array.from(document.querySelectorAll('[data-enc]'));
     const fbBtns = Array.from(document.querySelectorAll('[data-fb]'));
+    const moveBtns = Array.from(document.querySelectorAll('[data-move]'));
 
     function syncActiveUI(id) {
       const st = STATE_LIST.find(s => s.id === id);
@@ -533,7 +543,16 @@
       for (const [k, b] of stateBtns) b.classList.toggle('active', k === id);
       for (const b of encBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.enc));
       for (const b of fbBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.fb));
+      for (const b of moveBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.move));
     }
+
+    moveBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        let id;
+        sprites.forEach(s => { id = s.perform(btn.dataset.move); });
+        syncActiveUI(id);
+      });
+    });
 
     function selectState(id) {
       let resolved = id;

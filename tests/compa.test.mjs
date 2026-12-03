@@ -8,6 +8,7 @@ import {
   STATE_LIST,
   ENCOURAGEMENT_STATES,
   FEEDBACK_STATES,
+  MOVEMENT_STATES,
   MOTION_STYLES,
   TRAVEL_STYLES,
   MOTION_PHYSICS,
@@ -20,7 +21,8 @@ import {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('all 19 canonical states exist with valid leaf & eye definitions', () => {
-  assert.equal(STATE_LIST.length, 19);
+  assert.equal(STATE_LIST.length, 22);
+  assert.equal(MOVEMENT_STATES.length, 3);
   assert.equal(ENCOURAGEMENT_STATES.length, 5);
   assert.equal(FEEDBACK_STATES.length, 3);
   const validEyes = new Set([
@@ -51,6 +53,9 @@ test('motion styles, travel styles, and state aliases resolve accurately', () =>
   assert.equal(resolveState('try_again').id, '17_try_again');
   assert.equal(resolveState('dx').id, '18_misconception');
   assert.equal(resolveState('oops').id, '19_oops');
+  assert.equal(resolveState('spin').id, '20_spinning');
+  assert.equal(resolveState('no').id, '21_head_shake_no');
+  assert.equal(resolveState('cartwheel').id, '22_cartwheel');
 });
 
 test('motion physics preserves exact design kit parameters', () => {
