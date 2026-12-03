@@ -341,18 +341,21 @@ export function buildSpriteSvg(prefix) {
 
       <!-- 15: Ovation / Applause — Luminous Clapping Badge + Rising Confetti -->
       <g data-prop="applause" opacity="0">
-        <g data-clap-badge transform="translate(0,-108) scale(0)">
-          <circle r="24" fill="#112E54" stroke="#5EF2DF" stroke-width="2" opacity="0.94"/>
-          <!-- Back hand (turquoise) -->
-          <path d="M -9,9 L -13,-2 C -14,-5 -11,-7 -9,-5 L -4,1 L -6,-9 C -6,-12 -3,-13 -2,-10 L 1,-1 L 2,-9 C 3,-12 6,-11 6,-8 L 5,5 C 4,10 -1,13 -6,12 Z"
-                fill="#5EF2DF" opacity="0.72" transform="translate(-3,-2) rotate(-14)"/>
-          <!-- Front hand (gold) -->
-          <path d="M -8,9 L -12,-2 C -13,-5 -10,-7 -8,-5 L -3,1 L -5,-9 C -5,-12 -2,-13 -1,-10 L 2,-1 L 3,-9 C 4,-12 7,-11 7,-8 L 6,5 C 5,10 0,13 -5,12 Z"
-                fill="#F6DF98" transform="translate(4,1) rotate(12)"/>
-          <!-- Tiny clap motion rays -->
-          <line x1="-14" y1="-15" x2="-9" y2="-11" stroke="#FFF4CC" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="14" y1="-15" x2="9" y2="-11" stroke="#5EF2DF" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="0" y1="-19" x2="0" y2="-14" stroke="#F6DF98" stroke-width="2.2" stroke-linecap="round"/>
+        <g data-clap-badge transform="translate(0,-112) scale(0)">
+          <circle r="32" fill="url(#${p}-spark-halo)" opacity="0.68"/>
+          <!-- Curved trophy handles -->
+          <path d="M -14,-12 C -24,-12 -24,2 -12,3" fill="none" stroke="#DEB867" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 14,-12 C 24,-12 24,2 12,3" fill="none" stroke="#DEB867" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- Trophy cup bowl -->
+          <path d="M -15,-16 L 15,-16 L 13,-1 C 12,8 6,12 0,12 C -6,12 -12,8 -13,-1 Z"
+                fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Gloss highlight on cup -->
+          <path d="M -9,-12 L -5,-12 L -6,3 C -8,1 -9,-4 -9,-12 Z" fill="#FFFFFF" opacity="0.45"/>
+          <!-- Stem & pedestal -->
+          <rect x="-3.2" y="11" width="6.4" height="7" rx="1.5" fill="#BB924E"/>
+          <rect x="-11" y="17.5" width="22" height="5" rx="2.5" fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1"/>
+          <!-- Tiny turquoise gem star on cup -->
+          <path d="M 0,-9 L 1.8,-4.6 L 6.2,-2.8 L 1.8,-1 L 0,3.4 L -1.8,-1 L -6.2,-2.8 L -1.8,-4.6 Z" fill="#5EF2DF"/>
         </g>
         <rect data-confetti="0" x="-58" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
         <circle data-confetti="1" cx="56" cy="-94" r="4.8" fill="#F6DF98"/>
