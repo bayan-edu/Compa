@@ -399,6 +399,13 @@ export function buildSpriteSvg(prefix) {
           <circle cx="0" cy="8.5" r="2.2" fill="#F5D076"/>
         </g>
       </g>
+
+      <!-- 23: Flying Aerodynamic Slipstream Streaks -->
+      <g data-prop="flying" opacity="0">
+        <line data-wind="0" x1="-112" y1="-44" x2="-74" y2="-34" stroke="#5EF2DF" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+        <line data-wind="1" x1="-124" y1="6"   x2="-80" y2="16"  stroke="#D4B46C" stroke-width="2.6" stroke-linecap="round" opacity="0.58"/>
+        <line data-wind="2" x1="-106" y1="54"  x2="-72" y2="62"  stroke="#5EF2DF" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+      </g>
     </g>
   </g>
 </svg>`.trim();
