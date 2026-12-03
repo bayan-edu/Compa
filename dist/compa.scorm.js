@@ -1,4 +1,4 @@
-/* @bayan-edu/compa v1.3.0 — The Luminous Sprite (Zero-Dependency Companion) */
+/* @bayan-edu/compa v1.4.0 — The Luminous Sprite (Zero-Dependency Companion) */
 (function(global){
 "use strict";
 /**
@@ -565,6 +565,25 @@ function resolveMotionStyle(name) {
   return MOTION_STYLES.playful;
 }
 
+const TRAVEL_STYLES = Object.freeze({
+  auto: { id: 'auto', label: 'Auto (Smart)' },
+  glide: { id: 'glide', label: 'Glide (Arc)', durationMs: 520, maxBankDeg: 15, arcRatio: 0.16 },
+  dart: { id: 'dart', label: 'Dart (Zip)', durationMs: 360, maxBankDeg: 22, arcRatio: 0.08 },
+  float: { id: 'float', label: 'Float (Drift)', durationMs: 760, maxBankDeg: 6, arcRatio: 0.12 },
+  blink: { id: 'blink', label: 'Blink (Teleport)', durationMs: 280, maxBankDeg: 0, arcRatio: 0 },
+});
+
+function resolveTravelStyle(style, { distance = 0, viewportDiag = 1200, arriveState = '', reducedMotion = false } = {}) {
+  const key = String(style || 'auto').trim().toLowerCase();
+  if (reducedMotion) return TRAVEL_STYLES.blink;
+  if (key !== 'auto' && TRAVEL_STYLES[key]) return TRAVEL_STYLES[key];
+  if (viewportDiag > 0 && distance > viewportDiag * 0.65) return TRAVEL_STYLES.blink;
+  const st = resolveState(arriveState).id;
+  if (st === '01_parked') return TRAVEL_STYLES.float;
+  if (st === '03_directing' || st === '08_insight' || st === '18_misconception') return TRAVEL_STYLES.dart;
+  return TRAVEL_STYLES.glide;
+}
+
 /**
  * The Luminous Sprite — Upgraded 3D-Shaded 8-Layer Inline SVG Rig (v1.3.0)
  *
@@ -1038,6 +1057,7 @@ class LuminousSpriteController {
     this.state = resolveState(options.state || '02_idle');
     this.audioLevel = 0;
     this.gazeOffset = { x: 0, y: 0 };
+    this._travelMotion = { active: false, bankDeg: 0, sweepDeg: 0, gazeX: 0, gazeY: 0 };
     this._leafSlotMode = null;
     this._raf = null;
     this._lastTs = 0;
@@ -1272,6 +1292,18 @@ class LuminousSpriteController {
   resetGaze() {
     this.gazeOffset.x = 0;
     this.gazeOffset.y = 0;
+  }
+
+  /**
+   * Called by the moveTo() locomotion engine each frame during flight
+   * to drive aerodynamic body banking, wing sweep, and destination-leading gaze.
+   */
+  setTravelMotion({ active = false, bankDeg = 0, sweepDeg = 0, gazeX = 0, gazeY = 0 } = {}) {
+    this._travelMotion.active = Boolean(active);
+    this._travelMotion.bankDeg = bankDeg;
+    this._travelMotion.sweepDeg = sweepDeg;
+    this._travelMotion.gazeX = gazeX;
+    this._travelMotion.gazeY = gazeY;
   }
 
   setAudioLevel(level) {
@@ -1533,6 +1565,8 @@ class LuminousSpriteController {
     if (this.els.rig) {
       const tx = (sp.bodyTx.x + tryAgainTx).toFixed(2);
       const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY + oopsShrug).toFixed(2);
+      const tm = this._travelMotion;
+      const travelBank = !this.reducedMotion && tm.active ? tm.bankDeg : 0;
       const rot = (
         sp.bodyRot.x +
         this.gazeOffset.x * 0.28 +
@@ -1541,7 +1575,8 @@ class LuminousSpriteController {
         thumbsNod +
         likeSway +
         clapTilt +
-        tryAgainRot
+        tryAgainRot +
+        travelBank
       ).toFixed(2);
       this.els.rig.setAttribute('transform', `translate(${tx},${ty}) rotate(${rot})`);
     }
@@ -1554,7 +1589,8 @@ class LuminousSpriteController {
     if (this.els.leafL) {
       const lTx = (sp.lTx.x + clapInwardTx).toFixed(2);
       const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7 - oopsLeafTuck * 0.5).toFixed(2);
-      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck).toFixed(2);
+      const travelSweep = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.sweepDeg : 0;
+      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck - travelSweep).toFixed(2);
       const lSc = sp.lScale.x.toFixed(3);
       this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lSc})`);
     }
@@ -1570,15 +1606,18 @@ class LuminousSpriteController {
         welcomeWave -
         clapInwardRot +
         highFiveSweep +
-        oopsLeafTuck
+        oopsLeafTuck +
+        travelSweep
       ).toFixed(2);
       const rSc = sp.rScale.x.toFixed(3);
       this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`);
     }
 
-    // 2.5D Head-Turn Parallax
-    const gx = sp.eyeDx.x + this.gazeOffset.x + thinkScanX;
-    const gy = sp.eyeDy.x + this.gazeOffset.y + thinkScanY;
+    // 2.5D Head-Turn Parallax (leads toward destination during flight)
+    const tGazeX = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.gazeX : 0;
+    const tGazeY = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.gazeY : 0;
+    const gx = sp.eyeDx.x + this.gazeOffset.x + thinkScanX + tGazeX;
+    const gy = sp.eyeDy.x + this.gazeOffset.y + thinkScanY + tGazeY;
     if (this.els.visorGlass) {
       this.els.visorGlass.setAttribute('transform', `translate(${(gx * 0.42).toFixed(2)},${(gy * 0.35).toFixed(2)})`);
     }
@@ -1888,6 +1927,271 @@ class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ? HTMLEl
   blink() {
     this._controller?.blink();
   }
+
+  /**
+   * Immediately position the sprite at (x, y) inside its positioned stage container.
+   */
+  placeAt(x, y, scale = 1) {
+    this._cancelTravel();
+    this._pos = { x: Number(x) || 0, y: Number(y) || 0, scale: Number(scale) || 1 };
+    this.style.left = '0px';
+    this.style.top = '0px';
+    this.style.transformOrigin = 'center center';
+    this.style.transform = `translate3d(${this._pos.x.toFixed(1)}px, ${this._pos.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${this._pos.scale.toFixed(3)})`;
+    this.style.opacity = '1';
+  }
+
+  _cancelTravel() {
+    if (this._travelRaf != null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this._travelRaf);
+      this._travelRaf = null;
+    }
+    this._controller?.setTravelMotion({ active: false });
+  }
+
+  /**
+   * Move The Luminous Sprite smoothly to a DOM element, CSS selector, or { x, y } point.
+   *
+   * @param {Element|string|{x:number,y:number}} target
+   * @param {object} [opts]
+   * @param {'auto'|'glide'|'dart'|'float'|'blink'} [opts.travelStyle='auto']
+   * @param {'auto'|'right'|'left'|'top'|'bottom'|'center'} [opts.side='auto']
+   * @param {{x?:number,y?:number}} [opts.offset]
+   * @param {number} [opts.durationMs]
+   * @param {string} [opts.arriveState]
+   * @param {number} [opts.arriveScale=1]
+   * @param {Element} [opts.container]
+   * @returns {Promise<{x:number,y:number,travelStyle:string}>}
+   */
+  moveTo(target, opts = {}) {
+    if (typeof window === 'undefined') return Promise.resolve({ x: 0, y: 0, travelStyle: 'blink' });
+
+    const container = opts.container || this.offsetParent || document.documentElement;
+    const cRect = container.getBoundingClientRect();
+    const spriteW = this.offsetWidth || 180;
+    const spriteH = this.offsetHeight || 180;
+    const endScale = typeof opts.arriveScale === 'number' ? opts.arriveScale : 1;
+
+    // Resolve starting position
+    if (!this._pos) {
+      const r = this.getBoundingClientRect();
+      this._pos = {
+        x: r.left - cRect.left + r.width / 2,
+        y: r.top - cRect.top + r.height / 2,
+        scale: 1,
+      };
+    }
+    const sx = this._pos.x;
+    const sy = this._pos.y;
+    const sScale = this._pos.scale;
+
+    // Resolve target coordinates inside container
+    let tx = sx;
+    let ty = sy;
+    let targetEl = null;
+    if (typeof target === 'string') {
+      targetEl = container.querySelector(target) || document.querySelector(target);
+    } else if (target && typeof target.getBoundingClientRect === 'function') {
+      targetEl = target;
+    }
+
+    if (targetEl) {
+      const tRect = targetEl.getBoundingClientRect();
+      const relLeft = tRect.left - cRect.left;
+      const relTop = tRect.top - cRect.top;
+      const relCx = relLeft + tRect.width / 2;
+      const relCy = relTop + tRect.height / 2;
+      const halfW = (spriteW * endScale) / 2;
+      const halfH = (spriteH * endScale) / 2;
+      const pad = 10;
+
+      let side = opts.side || 'auto';
+      if (side === 'auto') {
+        const spaceRight = cRect.width - (relLeft + tRect.width);
+        const spaceLeft = relLeft;
+        side = spaceRight >= halfW + pad ? 'right' : spaceLeft >= halfW + pad ? 'left' : 'top';
+      }
+
+      if (side === 'right') {
+        tx = relLeft + tRect.width + halfW * 0.72 + pad;
+        ty = relCy;
+      } else if (side === 'left') {
+        tx = relLeft - halfW * 0.72 - pad;
+        ty = relCy;
+      } else if (side === 'top') {
+        tx = relCx;
+        ty = relTop - halfH * 0.72 - pad;
+      } else if (side === 'bottom') {
+        tx = relCx;
+        ty = relTop + tRect.height + halfH * 0.72 + pad;
+      } else {
+        tx = relCx;
+        ty = relCy;
+      }
+    } else if (target && typeof target.x === 'number' && typeof target.y === 'number') {
+      tx = target.x;
+      ty = target.y;
+    }
+
+    if (opts.offset) {
+      tx += Number(opts.offset.x) || 0;
+      ty += Number(opts.offset.y) || 0;
+    }
+
+    // Clamp cleanly inside stage bounds
+    const marginX = Math.max(36, (spriteW * endScale) * 0.42);
+    const marginY = Math.max(36, (spriteH * endScale) * 0.42);
+    tx = clamp(tx, marginX, Math.max(marginX, cRect.width - marginX));
+    ty = clamp(ty, marginY, Math.max(marginY, cRect.height - marginY));
+
+    const dx = tx - sx;
+    const dy = ty - sy;
+    const dist = Math.hypot(dx, dy);
+    const diag = Math.hypot(cRect.width || 1000, cRect.height || 700);
+    const resolvedStyle = resolveTravelStyle(opts.travelStyle || 'auto', {
+      distance: dist,
+      viewportDiag: diag,
+      arriveState: opts.arriveState || '',
+      reducedMotion: Boolean(this._controller?.reducedMotion),
+    });
+
+    this._cancelTravel();
+    const duration = Math.max(120, opts.durationMs || resolvedStyle.durationMs || 520);
+    const styleId = resolvedStyle.id;
+
+    // Quadratic Bezier control point (lifts gently perpendicular to travel path)
+    const mx = (sx + tx) / 2;
+    const my = (sy + ty) / 2;
+    const arcLift = Math.min(95, dist * (resolvedStyle.arcRatio || 0.14));
+    const cx = mx;
+    const cy = my - arcLift;
+
+    const easeInOutCubic = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+    const easeOutBack = p => {
+      const c1 = 1.45;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+    };
+
+    return new Promise(resolve => {
+      const startTs = performance.now();
+      let prevX = sx;
+      let prevY = sy;
+
+      const step = now => {
+        const p = clamp((now - startTs) / duration, 0, 1);
+        let curX = tx;
+        let curY = ty;
+        let curScale = endScale;
+        let curOp = 1;
+        let bankDeg = 0;
+        let sweepDeg = 0;
+        let gazeX = 0;
+        let gazeY = 0;
+
+        if (styleId === 'blink') {
+          if (p < 0.48) {
+            const k = p / 0.48;
+            curX = sx;
+            curY = sy;
+            curScale = sScale * (1 - k * 0.28);
+            curOp = 1 - k;
+          } else if (p < 0.52) {
+            curX = tx;
+            curY = ty;
+            curScale = endScale * 0.72;
+            curOp = 0;
+          } else {
+            const k = (p - 0.52) / 0.48;
+            curX = tx;
+            curY = ty;
+            curScale = endScale * (0.76 + 0.24 * easeOutBack(k));
+            curOp = clamp(k * 1.4, 0, 1);
+          }
+        } else if (styleId === 'dart') {
+          // 12% anticipation pullback -> 88% snappy hummingbird zip with brake overshoot
+          if (p < 0.12) {
+            const k = Math.sin((p / 0.12) * Math.PI * 0.5);
+            const invDist = dist > 1 ? 1 / dist : 0;
+            curX = sx - dx * invDist * 14 * k;
+            curY = sy - dy * invDist * 10 * k;
+            curScale = sScale;
+            bankDeg = Math.sign(dx || 1) * -6 * k;
+            sweepDeg = -8 * k;
+          } else {
+            const k = (p - 0.12) / 0.88;
+            const e = k < 0.85 ? easeInOutCubic(k / 0.85) : 1 + Math.sin(((k - 0.85) / 0.15) * Math.PI) * 0.035;
+            const u = clamp(e, 0, 1.04);
+            const omt = 1 - Math.min(1, u);
+            curX = omt * omt * sx + 2 * omt * Math.min(1, u) * cx + Math.min(1, u) * Math.min(1, u) * tx + (u > 1 ? dx * (u - 1) : 0);
+            curY = omt * omt * sy + 2 * omt * Math.min(1, u) * cy + Math.min(1, u) * Math.min(1, u) * ty;
+            curScale = sScale + (endScale - sScale) * clamp(k, 0, 1);
+            const vx = curX - prevX;
+            const vy = curY - prevY;
+            const env = Math.sin(k * Math.PI);
+            bankDeg = clamp(vx * 1.9, -22, 22) * env;
+            sweepDeg = clamp(Math.hypot(vx, vy) * 2.2, 0, 26) * env;
+            gazeX = clamp(vx * 0.9, -8, 8) * env;
+            gazeY = clamp(vy * 0.6, -5, 5) * env;
+          }
+        } else if (styleId === 'float') {
+          // Serene zero-gravity drift with gentle vertical wave
+          const e = easeInOutCubic(p);
+          const waveY = Math.sin(p * Math.PI * 2) * 10 * Math.sin(p * Math.PI);
+          curX = sx + dx * e;
+          curY = sy + dy * e + waveY;
+          curScale = sScale + (endScale - sScale) * e;
+          const vx = curX - prevX;
+          const env = Math.sin(p * Math.PI);
+          bankDeg = clamp(vx * 0.7, -6, 6) * env;
+          sweepDeg = 7 * env;
+          gazeX = clamp(vx * 0.5, -5, 5) * env;
+        } else {
+          // 'glide': Signature curved Bezier flight with aerodynamic banking & wing sweep
+          const e = easeInOutCubic(p);
+          const omt = 1 - e;
+          curX = omt * omt * sx + 2 * omt * e * cx + e * e * tx;
+          curY = omt * omt * sy + 2 * omt * e * cy + e * e * ty;
+          curScale = sScale + (endScale - sScale) * e;
+          const vx = curX - prevX;
+          const vy = curY - prevY;
+          const env = Math.sin(p * Math.PI);
+          bankDeg = clamp(vx * 1.35, -16, 16) * env;
+          sweepDeg = clamp(Math.hypot(vx, vy) * 1.7, 0, 20) * env;
+          gazeX = clamp(vx * 0.75, -7, 7) * env;
+          gazeY = clamp(vy * 0.5, -5, 5) * env;
+        }
+
+        prevX = curX;
+        prevY = curY;
+        this._pos = { x: curX, y: curY, scale: curScale };
+        this.style.left = '0px';
+        this.style.top = '0px';
+        this.style.transformOrigin = 'center center';
+        this.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${curScale.toFixed(3)})`;
+        this.style.opacity = curOp.toFixed(3);
+
+        this._controller?.setTravelMotion({
+          active: p < 1,
+          bankDeg,
+          sweepDeg,
+          gazeX,
+          gazeY,
+        });
+
+        if (p < 1) {
+          this._travelRaf = requestAnimationFrame(step);
+        } else {
+          this._travelRaf = null;
+          this._controller?.setTravelMotion({ active: false });
+          if (opts.arriveState) this.setState(opts.arriveState);
+          resolve({ x: tx, y: ty, travelStyle: styleId });
+        }
+      };
+
+      this._travelRaf = requestAnimationFrame(step);
+    });
+  }
 }
 
 function registerLuminousSprite(tagName = 'luminous-sprite') {
@@ -1902,6 +2206,9 @@ function bindBayanEvents(spriteEl) {
   const applyPayload = payload => {
     if (!payload || typeof payload !== 'object') return;
     if (payload.motionStyle) spriteEl.setMotionStyle(payload.motionStyle);
+    if (payload.moveTo) {
+      spriteEl.moveTo(payload.moveTo.target || payload.moveTo, payload.moveTo.options || payload.moveTo);
+    }
     if (payload.encourage) {
       spriteEl.encourage(payload.encourage, payload.text || '', {
         tone: payload.tone || 'ok',
@@ -1962,5 +2269,5 @@ function bindBayanEvents(spriteEl) {
 
 registerLuminousSprite();
 
-global.Compa = { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, STATE_ALIASES, resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };
+global.Compa = { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, STATE_ALIASES, resolveState, TRAVEL_STYLES, resolveMotionStyle, resolveTravelStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };
 })(typeof window !== "undefined" ? window : globalThis);

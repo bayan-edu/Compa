@@ -561,3 +561,22 @@ export function resolveMotionStyle(name) {
   if (key === 'teen') return MOTION_STYLES.calm;
   return MOTION_STYLES.playful;
 }
+
+export const TRAVEL_STYLES = Object.freeze({
+  auto: { id: 'auto', label: 'Auto (Smart)' },
+  glide: { id: 'glide', label: 'Glide (Arc)', durationMs: 520, maxBankDeg: 15, arcRatio: 0.16 },
+  dart: { id: 'dart', label: 'Dart (Zip)', durationMs: 360, maxBankDeg: 22, arcRatio: 0.08 },
+  float: { id: 'float', label: 'Float (Drift)', durationMs: 760, maxBankDeg: 6, arcRatio: 0.12 },
+  blink: { id: 'blink', label: 'Blink (Teleport)', durationMs: 280, maxBankDeg: 0, arcRatio: 0 },
+});
+
+export function resolveTravelStyle(style, { distance = 0, viewportDiag = 1200, arriveState = '', reducedMotion = false } = {}) {
+  const key = String(style || 'auto').trim().toLowerCase();
+  if (reducedMotion) return TRAVEL_STYLES.blink;
+  if (key !== 'auto' && TRAVEL_STYLES[key]) return TRAVEL_STYLES[key];
+  if (viewportDiag > 0 && distance > viewportDiag * 0.65) return TRAVEL_STYLES.blink;
+  const st = resolveState(arriveState).id;
+  if (st === '01_parked') return TRAVEL_STYLES.float;
+  if (st === '03_directing' || st === '08_insight' || st === '18_misconception') return TRAVEL_STYLES.dart;
+  return TRAVEL_STYLES.glide;
+}

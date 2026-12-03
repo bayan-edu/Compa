@@ -8,7 +8,9 @@ export {
   FEEDBACK_STATES,
   STATE_ALIASES,
   resolveState,
+  TRAVEL_STYLES,
   resolveMotionStyle,
+  resolveTravelStyle,
 } from './rig-spec.js';
 export { BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg } from './sprite-svg.js';
 export {

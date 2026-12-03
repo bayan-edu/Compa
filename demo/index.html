@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compa — The Luminous Sprite Motion Studio (v1.3)</title>
+  <title>Compa — The Luminous Sprite Motion Studio (v1.4 Locomotion)</title>
   <style>
     :root {
       --bg: #F6F7FA;
@@ -16,7 +16,7 @@
       --teal: #40B4B4;
       --gold: #D4B46C;
       --plum: #B68AC2;
-      --grid: rgba(24, 68, 120, 0.06);
+      --grid: rgba(24, 68, 120, 0.055);
     }
     html[data-theme="dark"] {
       --bg: #0A1525;
@@ -38,15 +38,15 @@
       transition: background 220ms ease, color 220ms ease;
     }
     .layout {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 20px 40px;
+      padding: 18px 18px 40px;
       display: grid;
-      grid-template-columns: 1.04fr 0.96fr;
-      gap: 22px;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 20px;
       align-items: start;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; }
     }
     header {
@@ -59,29 +59,16 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .brand-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .brand-sub {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .brand-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .toggles { display: flex; flex-wrap: wrap; gap: 7px; }
     .pill {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 12.5px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
@@ -99,20 +86,184 @@
       color: #061524;
       border-color: #40B4B4;
     }
-    .stage-col {
+    .stage-col { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Mode Tabs */
+    .mode-tabs {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .stage-card {
+    .tab-group { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 999px; border: 1px solid var(--border); }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 8px rgba(13,39,71,0.1); }
+
+    /* Lesson Stage Playground */
+    .playground {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      height: 500px;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      box-shadow: 0 14px 36px rgba(13, 39, 71, 0.06);
+      cursor: crosshair;
+    }
+    .playground-topbar {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Interactive Lesson Quiz Card inside Playground */
+    .lesson-card {
+      position: absolute;
+      left: 34px;
+      top: 66px;
+      width: 310px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(13, 39, 71, 0.08);
+      z-index: 2;
+      cursor: default;
+    }
+    .lesson-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    .lesson-q {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 150ms ease, transform 120ms ease;
+    }
+    .opt-btn:hover { border-color: var(--teal); transform: translateX(2px); }
+    .opt-btn.selected { border-color: #184478; background: rgba(24, 68, 120, 0.08); }
+    .lesson-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+    .check-btn {
+      background: #184478;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dock-zone {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+      transition: border-color 150ms ease;
+    }
+    .dock-zone:hover { border-color: var(--teal); color: var(--text); }
+    .hero-zone {
+      position: absolute;
+      right: 18px;
+      top: 66px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(212, 180, 108, 0.65);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .playground-hint {
+      position: absolute;
+      left: 18px;
+      bottom: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #stage-sprite {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Close-Up Stage */
+    .closeup-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 24px;
       position: relative;
       overflow: hidden;
-      min-height: 460px;
-      display: flex;
+      height: 500px;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -122,177 +273,130 @@
       background-size: 32px 32px;
       box-shadow: 0 14px 36px rgba(13, 39, 71, 0.06);
     }
-    .stage-meta {
-      position: absolute;
-      top: 16px;
-      left: 18px;
-      right: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .badge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: var(--text);
-    }
-    .stage-hint {
-      position: absolute;
-      bottom: 14px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .section-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin: 0 0 8px;
+      margin: 0 0 7px;
     }
-    .style-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .style-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .travel-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
     .encourage-btn {
       border: 1px solid rgba(212, 180, 108, 0.58);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
     }
-    .encourage-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
-    .encourage-btn.active {
-      background: #184478;
-      color: #FFFFFF;
-      border-color: #184478;
-    }
-    html[data-theme="dark"] .encourage-btn.active {
-      background: #D4B46C;
-      color: #0A1525;
-      border-color: #D4B46C;
-    }
+    .encourage-btn.active { background: #184478; color: #FFFFFF; border-color: #184478; }
     .feedback-btn {
       border: 1px solid rgba(182, 138, 194, 0.65);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
     }
-    .feedback-btn:hover { border-color: var(--plum); transform: translateY(-1px); }
-    .feedback-btn.active {
-      background: #6E457A;
-      color: #FFFFFF;
-      border-color: #6E457A;
-    }
-    html[data-theme="dark"] .feedback-btn.active {
-      background: #B68AC2;
-      color: #1A0F1F;
-      border-color: #B68AC2;
-    }
-    .state-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
+    .feedback-btn.active { background: #6E457A; color: #FFFFFF; border-color: #6E457A; }
+    .state-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .state-btn {
       text-align: left;
-      padding: 9px 11px;
-      border-radius: 11px;
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
     }
-    .state-btn:hover { border-color: var(--teal); transform: translateY(-1px); }
-    .state-btn.active {
-      background: #184478;
-      color: #FFFFFF;
-      border-color: #184478;
-    }
-    html[data-theme="dark"] .state-btn.active {
-      background: #40B4B4;
-      color: #061524;
-      border-color: #40B4B4;
-    }
-    .state-btn small {
-      font-weight: 600;
-      opacity: 0.72;
-      font-size: 10.5px;
-    }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--teal);
-    }
+    .state-btn.active { background: #184478; color: #FFFFFF; border-color: #184478; }
+    html[data-theme="dark"] .state-btn.active { background: #40B4B4; color: #061524; border-color: #40B4B4; }
+    .state-btn small { font-weight: 600; opacity: 0.72; font-size: 10px; }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--teal); }
   </style>
 </head>
 <body>
   <main class="layout">
     <header>
       <div>
-        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.3</h1>
-        <p class="brand-sub">Flying Thumbs Up • Chest-Clap Applause • 3 Educational Negative Feedback States • 4 Motion Styles</p>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.4</h1>
+        <p class="brand-sub">Locomotion Engine (<code>moveTo</code>: Glide, Dart, Float, Blink) • 19 States • 4 Motion Styles</p>
       </div>
       <div class="toggles">
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
         <button class="pill" id="btn-reduced" aria-pressed="false">Reduced Motion</button>
-        <button class="pill" id="btn-blink">Trigger Blink</button>
+        <button class="pill" id="btn-blink">Blink</button>
         <button class="pill" id="btn-hide-bubble">Clear Bubble</button>
       </div>
     </header>
 
     <div class="stage-col">
-      <section class="stage-card" id="stage">
-        <div class="stage-meta">
-          <span class="badge" id="active-label">15 / APPLAUSE</span>
-          <span class="badge" id="style-label">Style: Playful (6–11)</span>
+      <div class="mode-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" id="tab-playground">Lesson Stage Playground</button>
+          <button class="tab-btn" id="tab-closeup">Close-Up Studio</button>
+        </div>
+        <div class="travel-bar" id="travel-bar"></div>
+      </div>
+
+      <!-- TAB 1: Live Lesson Stage Playground -->
+      <section class="playground" id="playground">
+        <div class="playground-topbar">
+          <span class="badge" id="pg-state-badge">02 / IDLE</span>
+          <span class="badge" id="pg-travel-badge">Travel: Auto → Glide</span>
         </div>
 
-        <luminous-sprite id="sprite" state="15_applause" motion-style="playful" size="260"></luminous-sprite>
+        <div class="lesson-card" id="lesson-card">
+          <div class="lesson-kicker">PRACTICE • INTERACTIVE LESSON</div>
+          <p class="lesson-q">Which pattern completes the sequence?</p>
+          <button class="opt-btn" id="opt-a" data-target-role="wrong"><span>OPTION A — 2, 4, 7</span><small>Try Again</small></button>
+          <button class="opt-btn" id="opt-b" data-target-role="dx"><span>OPTION B — 2, 4, 6</span><small>DX Hint</small></button>
+          <button class="opt-btn" id="opt-c" data-target-role="correct"><span>OPTION C — 2, 4, 8</span><small>Correct ⭐</small></button>
+          <div class="lesson-actions">
+            <button class="pill" id="btn-hint">💡 Ask Hint</button>
+            <button class="check-btn" id="btn-check">CHECK</button>
+          </div>
+        </div>
 
-        <div class="stage-hint">Move cursor across the stage for live 2.5D visor &amp; eye gaze tracking</div>
+        <button class="hero-zone" id="btn-hero-zone">⭐ Mastery Hero Spot</button>
+        <button class="dock-zone" id="btn-park-zone">📖 Park in Reading Corner</button>
+
+        <luminous-sprite id="stage-sprite" state="02_idle" motion-style="playful" size="155"></luminous-sprite>
+
+        <div class="playground-hint">Click any option, button, corner, or anywhere on the canvas to watch it move!</div>
+      </section>
+
+      <!-- TAB 2: Close-Up Studio -->
+      <section class="closeup-card" id="closeup">
+        <div class="playground-topbar">
+          <span class="badge" id="cu-state-badge">02 / IDLE</span>
+          <span class="badge" id="cu-style-badge">Style: Playful (6–11)</span>
+        </div>
+        <luminous-sprite id="closeup-sprite" state="02_idle" motion-style="playful" size="260"></luminous-sprite>
+        <div class="playground-hint">Move cursor across the stage for live 2.5D visor &amp; eye gaze tracking</div>
       </section>
 
       <div class="panel">
@@ -314,21 +418,20 @@
       <div>
         <p class="section-label">Encouragement Gestures (12–16)</p>
         <div class="btn-row">
-          <button class="encourage-btn" data-enc="thumbs_up" data-msg="أحسنت! خطوة ممتازة 👍">👍 Flying Thumbs Up</button>
+          <button class="encourage-btn" data-enc="thumbs_up" data-msg="أحسنت! خطوة ممتازة 👍">👍 Thumbs Up</button>
           <button class="encourage-btn" data-enc="like" data-msg="أعجبني تركيزك وإصرارك!">❤️ Give Like</button>
           <button class="encourage-btn" data-enc="star" data-msg="نجمة ذهبية مستحقّة ⭐">⭐ Give Star</button>
-          <button class="encourage-btn active" data-enc="applause" data-msg="تصفيق حار! إجابة رائعة 👏">👏 Applause</button>
+          <button class="encourage-btn" data-enc="applause" data-msg="تصفيق حار! إجابة رائعة 👏">👏 Applause</button>
           <button class="encourage-btn" data-enc="high_five" data-msg="رائع! تحيّة نجاح عالية 🙌">🙌 High Five</button>
-          <button class="encourage-btn" data-enc="random" data-msg="عملٌ مذهل — استمرّ!">🎲 Random Cheer</button>
         </div>
       </div>
 
       <div>
-        <p class="section-label">Educational Negative Feedback (17–19 — Supportive &amp; Diagnostic)</p>
+        <p class="section-label">Educational Negative Feedback (17–19)</p>
         <div class="btn-row">
           <button class="feedback-btn" data-fb="try_again" data-tone="warn" data-msg="ليست هذه الإجابة بعد — جرّب مرةً أخرى!">↻ Try Again</button>
-          <button class="feedback-btn" data-fb="misconception" data-tone="dx" data-msg="وقفة تشخيصية: تحقّق من الخطوة الثانية في القاعدة.">🔍 DX Pause (dx_codes)</button>
-          <button class="feedback-btn" data-fb="oops" data-tone="warn" data-msg="عفواً! خطوة صغيرة سقطت سهواً — نُصلحها معاً.">💧 Oops Slip</button>
+          <button class="feedback-btn" data-fb="misconception" data-tone="dx" data-msg="وقفة تشخيصية: تحقّق من الخطوة الثانية.">🔍 DX Pause</button>
+          <button class="feedback-btn" data-fb="oops" data-tone="warn" data-msg="عفواً! خطوة صغيرة سقطت سهواً.">💧 Oops Slip</button>
         </div>
       </div>
 
@@ -341,36 +444,78 @@
 
   <script src="../dist/compa.scorm.js"></script>
   <script>
-    const { STATE_LIST, MOTION_STYLES, bindBayanEvents } = window.Compa;
-    const sprite = document.getElementById('sprite');
-    const stage = document.getElementById('stage');
-    const coreGrid = document.getElementById('core-grid');
+    const { STATE_LIST, MOTION_STYLES, TRAVEL_STYLES, bindBayanEvents } = window.Compa;
+    const stageSprite = document.getElementById('stage-sprite');
+    const closeupSprite = document.getElementById('closeup-sprite');
+    const playground = document.getElementById('playground');
+    const closeup = document.getElementById('closeup');
+    const pgStateBadge = document.getElementById('pg-state-badge');
+    const pgTravelBadge = document.getElementById('pg-travel-badge');
+    const cuStateBadge = document.getElementById('cu-state-badge');
+    const cuStyleBadge = document.getElementById('cu-style-badge');
+
+    bindBayanEvents(stageSprite);
+    bindBayanEvents(closeupSprite);
+
+    const sprites = [stageSprite, closeupSprite];
+    let selectedTravel = 'auto';
+
+    // Place stage sprite initially beside the quiz card
+    requestAnimationFrame(() => {
+      const r = playground.getBoundingClientRect();
+      stageSprite.placeAt(Math.min(r.width - 95, 460), 210, 1);
+    });
+
+    // Mode Tabs
+    const tabPg = document.getElementById('tab-playground');
+    const tabCu = document.getElementById('tab-closeup');
+    tabPg.addEventListener('click', () => {
+      tabPg.classList.add('active'); tabCu.classList.remove('active');
+      playground.style.display = 'block'; closeup.style.display = 'none';
+    });
+    tabCu.addEventListener('click', () => {
+      tabCu.classList.add('active'); tabPg.classList.remove('active');
+      playground.style.display = 'none'; closeup.style.display = 'flex';
+    });
+
+    // Travel Style Selector
+    const travelBar = document.getElementById('travel-bar');
+    const travelBtns = new Map();
+    for (const tr of Object.values(TRAVEL_STYLES)) {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (tr.id === 'auto' ? ' active' : '');
+      btn.textContent = tr.id[0].toUpperCase() + tr.id.slice(1);
+      btn.addEventListener('click', () => {
+        selectedTravel = tr.id;
+        pgTravelBadge.textContent = `Travel: ${tr.label}`;
+        for (const [k, b] of travelBtns) b.classList.toggle('active', k === tr.id);
+      });
+      travelBar.appendChild(btn);
+      travelBtns.set(tr.id, btn);
+    }
+
+    // Motion Style Selector
     const styleBar = document.getElementById('style-bar');
-    const activeLabel = document.getElementById('active-label');
-    const styleLabel = document.getElementById('style-label');
-    const audioSlider = document.getElementById('audio-slider');
-    const btnVoice = document.getElementById('btn-voice');
-
-    bindBayanEvents(sprite);
-
     const styleBtns = new Map();
     for (const style of Object.values(MOTION_STYLES)) {
       const btn = document.createElement('button');
       btn.className = 'pill' + (style.id === 'playful' ? ' active' : '');
       btn.textContent = style.id[0].toUpperCase() + style.id.slice(1);
       btn.addEventListener('click', () => {
-        sprite.setMotionStyle(style.id);
-        styleLabel.textContent = `Style: ${style.label}`;
+        sprites.forEach(s => s.setMotionStyle(style.id));
+        cuStyleBadge.textContent = `Style: ${style.label}`;
         for (const [k, b] of styleBtns) b.classList.toggle('active', k === style.id);
       });
       styleBar.appendChild(btn);
       styleBtns.set(style.id, btn);
     }
 
+    // Core States Grid
+    const coreGrid = document.getElementById('core-grid');
     const stateBtns = new Map();
     for (const st of STATE_LIST.filter(s => s.category === 'core')) {
       const btn = document.createElement('button');
-      btn.className = 'state-btn';
+      btn.className = 'state-btn' + (st.id === '02_idle' ? ' active' : '');
       btn.innerHTML = `<span>${st.label}</span><small>${st.eyes}</small>`;
       btn.addEventListener('click', () => selectState(st.id));
       coreGrid.appendChild(btn);
@@ -382,42 +527,126 @@
 
     function syncActiveUI(id) {
       const st = STATE_LIST.find(s => s.id === id);
-      activeLabel.textContent = st ? st.label : id;
+      const label = st ? st.label : id;
+      pgStateBadge.textContent = label;
+      cuStateBadge.textContent = label;
       for (const [k, b] of stateBtns) b.classList.toggle('active', k === id);
       for (const b of encBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.enc));
       for (const b of fbBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.fb));
     }
 
     function selectState(id) {
-      const resolved = sprite.setState(id);
+      let resolved = id;
+      sprites.forEach(s => { resolved = s.setState(id); });
       syncActiveUI(resolved);
     }
 
     encBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = sprite.encourage(btn.dataset.enc, btn.dataset.msg, { tone: 'ok', dir: 'rtl' });
+        let id;
+        sprites.forEach(s => { id = s.encourage(btn.dataset.enc, btn.dataset.msg, { tone: 'ok', dir: 'rtl' }); });
         syncActiveUI(id);
       });
     });
 
     fbBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = sprite.feedback(btn.dataset.fb, btn.dataset.msg, {
-          tone: btn.dataset.tone,
-          dir: 'rtl',
-        });
+        let id;
+        sprites.forEach(s => { id = s.feedback(btn.dataset.fb, btn.dataset.msg, { tone: btn.dataset.tone, dir: 'rtl' }); });
         syncActiveUI(id);
       });
     });
 
-    stage.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect();
-      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-      sprite.lookAt(nx, ny);
-    });
-    stage.addEventListener('pointerleave', () => sprite.resetGaze());
+    // Helper for Playground Moves
+    async function flyTo(target, opts = {}, bubble = null) {
+      stageSprite.hideBubble();
+      const res = await stageSprite.moveTo(target, {
+        container: playground,
+        travelStyle: selectedTravel,
+        ...opts,
+      });
+      pgTravelBadge.textContent = `Travel: ${selectedTravel.toUpperCase()} → ${res.travelStyle.toUpperCase()}`;
+      if (opts.arriveState) syncActiveUI(opts.arriveState);
+      if (bubble) stageSprite.say(bubble.text, bubble);
+    }
 
+    // Lesson Card Target Clicks
+    document.getElementById('opt-a').addEventListener('click', e => {
+      e.stopPropagation();
+      flyTo(e.currentTarget, { side: 'right', arriveState: '17_try_again', arriveScale: 0.95 }, {
+        text: 'Not quite — try checking the doubling pattern!',
+        tone: 'warn',
+        dir: 'ltr',
+      });
+    });
+
+    document.getElementById('opt-b').addEventListener('click', e => {
+      e.stopPropagation();
+      flyTo(e.currentTarget, { side: 'right', arriveState: '18_misconception', arriveScale: 0.95 }, {
+        text: 'Almost there — look at the second step (×2, not +2).',
+        tone: 'dx',
+        dir: 'ltr',
+      });
+    });
+
+    document.getElementById('opt-c').addEventListener('click', e => {
+      e.stopPropagation();
+      flyTo(e.currentTarget, { side: 'right', arriveState: '14_giving_star', arriveScale: 1.05 }, {
+        text: 'Spot on! Concept mastered ⭐',
+        tone: 'ok',
+        dir: 'ltr',
+      });
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', e => {
+      e.stopPropagation();
+      flyTo(e.currentTarget, { side: 'bottom', arriveState: '08_insight', arriveScale: 0.95 }, {
+        text: 'Hint: compare 2 → 4 with 4 → ?',
+        tone: 'neutral',
+        dir: 'ltr',
+      });
+    });
+
+    document.getElementById('btn-check').addEventListener('click', e => {
+      e.stopPropagation();
+      flyTo(e.currentTarget, { side: 'right', arriveState: '12_thumbs_up', arriveScale: 1.0 }, {
+        text: 'Great reasoning! 👍',
+        tone: 'ok',
+        dir: 'ltr',
+      });
+    });
+
+    document.getElementById('btn-park-zone').addEventListener('click', e => {
+      e.stopPropagation();
+      const r = playground.getBoundingClientRect();
+      flyTo({ x: r.width - 78, y: r.height - 82 }, { arriveState: '01_parked', arriveScale: 0.58 });
+    });
+
+    document.getElementById('btn-hero-zone').addEventListener('click', e => {
+      e.stopPropagation();
+      const r = playground.getBoundingClientRect();
+      flyTo({ x: r.width - 125, y: 175 }, { arriveState: '05_mastery', arriveScale: 1.12 }, {
+        text: 'Lesson Complete!',
+        tone: 'ok',
+        dir: 'ltr',
+      });
+    });
+
+    // Click anywhere on open playground canvas to fly straight there!
+    playground.addEventListener('click', e => {
+      if (e.target !== playground) return;
+      const r = playground.getBoundingClientRect();
+      flyTo({ x: e.clientX - r.left, y: e.clientY - r.top }, { arriveState: '02_idle', arriveScale: 1 });
+    });
+
+    // Close-up cursor gaze tracking
+    closeup.addEventListener('pointermove', e => {
+      const r = closeup.getBoundingClientRect();
+      closeupSprite.lookAt(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+    });
+    closeup.addEventListener('pointerleave', () => closeupSprite.resetGaze());
+
+    // Header toggles
     const btnTheme = document.getElementById('btn-theme');
     btnTheme.addEventListener('click', () => {
       const isDark = document.documentElement.dataset.theme === 'dark';
@@ -429,16 +658,20 @@
     let isReduced = false;
     btnReduced.addEventListener('click', () => {
       isReduced = !isReduced;
-      sprite.setReducedMotion(isReduced);
+      sprites.forEach(s => s.setReducedMotion(isReduced));
       btnReduced.setAttribute('aria-pressed', String(isReduced));
     });
 
-    document.getElementById('btn-blink').addEventListener('click', () => sprite.blink());
-    document.getElementById('btn-hide-bubble').addEventListener('click', () => sprite.hideBubble());
+    document.getElementById('btn-blink').addEventListener('click', () => sprites.forEach(s => s.blink()));
+    document.getElementById('btn-hide-bubble').addEventListener('click', () => sprites.forEach(s => s.hideBubble()));
 
+    // Audio envelope
+    const audioSlider = document.getElementById('audio-slider');
+    const btnVoice = document.getElementById('btn-voice');
     let voiceRaf = null;
     audioSlider.addEventListener('input', () => {
-      sprite.setAudioLevel(parseFloat(audioSlider.value));
+      const v = parseFloat(audioSlider.value);
+      sprites.forEach(s => s.setAudioLevel(v));
     });
     btnVoice.addEventListener('click', () => {
       if (voiceRaf) {
@@ -446,7 +679,7 @@
         voiceRaf = null;
         btnVoice.setAttribute('aria-pressed', 'false');
         audioSlider.value = '0';
-        sprite.setAudioLevel(0);
+        sprites.forEach(s => s.setAudioLevel(0));
         return;
       }
       selectState('11_speaking');
@@ -457,7 +690,7 @@
         const phrase = Math.sin(s * 1.6) > -0.6 ? 1 : 0.12;
         const env = Math.max(0.08, Math.min(1, (0.48 + 0.34 * Math.sin(s * 10.5) + 0.18 * Math.sin(s * 23)) * phrase));
         audioSlider.value = env.toFixed(2);
-        sprite.setAudioLevel(env);
+        sprites.forEach(sp => sp.setAudioLevel(env));
         voiceRaf = requestAnimationFrame(loop);
       };
       voiceRaf = requestAnimationFrame(loop);
