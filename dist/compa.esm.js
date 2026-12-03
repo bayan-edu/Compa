@@ -1,8 +1,11 @@
-/* @bayan-edu/compa v1.2.0 — The Luminous Sprite (Zero-Dependency Companion) */
+/* @bayan-edu/compa v1.3.0 — The Luminous Sprite (Zero-Dependency Companion) */
 /**
- * The Luminous Sprite — Canonical Rig Specification & State Table (v1.2.0)
- * 16 states (01_parked–16_high_five) + 4 Motion Styles (playful, calm, energetic, minimal).
- * Exact BAYAN dual-leaf silhouette: #40B4B4 (turquoise) & #D4B46C (gold).
+ * The Luminous Sprite — Canonical Rig Specification & State Table (v1.3.0)
+ * 19 states:
+ *   01–11 Core companion states
+ *   12–16 Encouragement gestures (flying thumbs_up, floating likes, Bayan gold star, chest-clap applause, high_five)
+ *   17–19 Educational negative feedback states (try_again, misconception / dx_codes, oops / slip)
+ * + 4 Motion Styles (playful, calm, energetic, minimal).
  */
 
 const COLORS = Object.freeze({
@@ -20,6 +23,9 @@ const COLORS = Object.freeze({
   star_mid: '#BB924E',
   heart: '#FF6B8A',
   heart_glow: '#FFB3C1',
+  dx_plum: '#B68AC2',
+  dx_deep: '#6E457A',
+  warn_amber: '#E2B857',
   ceramic_light: '#FFFFFF',
   ceramic_mid: '#F2F4F7',
   ceramic_shade: '#DCE2EA',
@@ -32,7 +38,7 @@ const MOTION_STYLES = Object.freeze({
     label: 'Playful (6–11)',
     idleFloatPx: 6.5,
     springStiffness: 170,
-    springDamping: 14.5, // lively ~1.10 overshoot
+    springDamping: 14.5,
     springOvershoot: 1.1,
     gestureAmp: 1.15,
     masteryBounce: true,
@@ -42,7 +48,7 @@ const MOTION_STYLES = Object.freeze({
     label: 'Calm (12–18)',
     idleFloatPx: 3,
     springStiffness: 190,
-    springDamping: 26, // critically damped, 1.0 overshoot
+    springDamping: 26,
     springOvershoot: 1.0,
     gestureAmp: 0.78,
     masteryBounce: false,
@@ -52,7 +58,7 @@ const MOTION_STYLES = Object.freeze({
     label: 'Energetic (Quiz)',
     idleFloatPx: 8,
     springStiffness: 235,
-    springDamping: 14, // snappy arcade bounce
+    springDamping: 14,
     springOvershoot: 1.16,
     gestureAmp: 1.35,
     masteryBounce: true,
@@ -62,7 +68,7 @@ const MOTION_STYLES = Object.freeze({
     label: 'Minimal (Focus)',
     idleFloatPx: 1.2,
     springStiffness: 210,
-    springDamping: 32, // overdamped, zero bounce
+    springDamping: 32,
     springOvershoot: 1.0,
     gestureAmp: 0.45,
     masteryBounce: false,
@@ -100,10 +106,6 @@ const MOTION_PHYSICS = Object.freeze({
   },
 });
 
-/**
- * 16 canonical states (01_parked through 16_high_five).
- * l_leaf / r_leaf format: [tx, ty, rotDeg, scale]
- */
 const STATES = Object.freeze({
   '01_parked': {
     id: '01_parked',
@@ -333,13 +335,13 @@ const STATES = Object.freeze({
     category: 'encouragement',
     label: '12 / THUMBS UP',
     labelAr: '12 / ممتاز',
-    body_tx: 192,
+    body_tx: 196,
     body_ty: 186,
-    body_rot: -6,
-    l_leaf: [-54, 32, -46, 0.9],
-    r_leaf: [58, 4, 24, 1.02],
+    body_rot: -5,
+    l_leaf: [-54, 30, -44, 0.92],
+    r_leaf: [56, 2, 22, 1.02],
     eyes: 'wink',
-    eye_dx: 4,
+    eye_dx: 3,
     eye_dy: -2,
     spark: null,
     spark_mode: 'none',
@@ -395,12 +397,13 @@ const STATES = Object.freeze({
     labelAr: '15 / تصفيق',
     body_tx: 200,
     body_ty: 182,
-    body_rot: 0,
-    l_leaf: [-38, 48, 12, 0.96],
-    r_leaf: [38, 48, -12, 0.96],
+    body_rot: -3,
+    // Leaves angled inward in front of chest so tips physically meet on each clap beat
+    l_leaf: [-22, 62, 26, 0.94],
+    r_leaf: [22, 62, -26, 0.94],
     eyes: 'happy',
     eye_dx: 0,
-    eye_dy: -1,
+    eye_dy: -2,
     spark: null,
     spark_mode: 'none',
     prop: 'applause',
@@ -427,12 +430,81 @@ const STATES = Object.freeze({
     shadow_scale: 0.8,
     leaves_in_front: 'right',
   },
+
+  /* ── Educational Negative Feedback States (17–19) ── */
+  '17_try_again': {
+    id: '17_try_again',
+    alias: 'try_again',
+    category: 'feedback',
+    label: '17 / TRY AGAIN',
+    labelAr: '17 / حاول مجدداً',
+    body_tx: 200,
+    body_ty: 204,
+    body_rot: -5,
+    // Leaves lowered softly in supportive posture (no harsh gesture)
+    l_leaf: [-52, 54, -124, 0.88],
+    r_leaf: [52, 54, 124, 0.88],
+    eyes: 'retry',
+    eye_dx: 0,
+    eye_dy: 2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'try_again',
+    shadow_scale: 1.0,
+    leaves_in_front: false,
+  },
+  '18_misconception': {
+    id: '18_misconception',
+    alias: 'misconception',
+    category: 'feedback',
+    label: '18 / DX PAUSE',
+    labelAr: '18 / وقفة تشخيصية',
+    body_tx: 196,
+    body_ty: 196,
+    body_rot: -9,
+    // Turquoise left leaf comes forward to spotlight the missed step; right leaf holds steady
+    l_leaf: [-44, 46, -24, 0.96],
+    r_leaf: [56, 44, 118, 0.88],
+    eyes: 'curious',
+    eye_dx: -5,
+    eye_dy: -1,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'misconception',
+    shadow_scale: 0.94,
+    leaves_in_front: 'left',
+  },
+  '19_oops': {
+    id: '19_oops',
+    alias: 'oops',
+    category: 'feedback',
+    label: '19 / OOPS SLIP',
+    labelAr: '19 / عفواً! زلّة صغيرة',
+    body_tx: 200,
+    body_ty: 210,
+    body_rot: 6,
+    // Cute protective cheek-shrug with both leaves tucked up near visor
+    l_leaf: [-42, 46, -12, 0.9],
+    r_leaf: [42, 46, 12, 0.9],
+    eyes: 'oops',
+    eye_dx: 0,
+    eye_dy: 2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'oops',
+    shadow_scale: 1.04,
+    leaves_in_front: true,
+  },
 });
 
 const STATE_LIST = Object.freeze(Object.values(STATES));
 
 const ENCOURAGEMENT_STATES = Object.freeze(
   STATE_LIST.filter(s => s.category === 'encouragement').map(s => s.id)
+);
+
+const FEEDBACK_STATES = Object.freeze(
+  STATE_LIST.filter(s => s.category === 'feedback').map(s => s.id)
 );
 
 const STATE_ALIASES = Object.freeze({
@@ -462,6 +534,16 @@ const STATE_ALIASES = Object.freeze({
   high_five: '16_high_five',
   highfive: '16_high_five',
   cheer: '16_high_five',
+  try_again: '17_try_again',
+  wrong: '17_try_again',
+  incorrect: '17_try_again',
+  retry: '17_try_again',
+  misconception: '18_misconception',
+  dx: '18_misconception',
+  dx_pause: '18_misconception',
+  dx_hint: '18_misconception',
+  oops: '19_oops',
+  slip: '19_oops',
 });
 
 function resolveState(name) {
@@ -480,14 +562,13 @@ function resolveMotionStyle(name) {
 }
 
 /**
- * The Luminous Sprite — Upgraded 3D-Shaded 8-Layer Inline SVG Rig (v1.2.0)
+ * The Luminous Sprite — Upgraded 3D-Shaded 8-Layer Inline SVG Rig (v1.3.0)
  *
  * Includes:
- *  - 10 expressive eye modes (normal, wide, thinking, speaking, happy, sleep, nudge, loading, wink, starry)
+ *  - 13 expressive eye modes (normal, wide, thinking, speaking, happy, wink, starry, sleep, nudge, loading, retry, curious, oops)
  *  - Live 5-bar glowing cyan visor voice waveform
- *  - Dual-mode gold spark accent (thought trail vs. radiant insight)
- *  - Layer 8: Holographic Encouragement Props (thumbs_up, like hearts, Bayan gold star, applause confetti, high_five burst)
- *  - Per-leaf front/back z-ordering ('left' | 'right' | true | false)
+ *  - Flying 3x thumbs-up stream, floating hearts, Bayan gold star, chest-clap impact spark + confetti, high-five burst
+ *  - 3 educational negative-feedback holographic props (retry arrow, Bayan plum dx lens, lighthearted oops slip spark)
  */
 
 const BAYAN_LEAF_PATH =
@@ -501,6 +582,10 @@ const BODY_PATH =
 
 const VISOR_PATH =
   'M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z';
+
+const THUMB_ICON =
+  '<rect x="-12" y="-1" width="5.2" height="11.5" rx="2.1" fill="#5EF2DF"/>' +
+  '<path d="M -5,-0.5 L -1,-8.5 C -0.2,-10 2,-9.8 2.4,-8.1 L 1.7,-2.5 L 7,-2.5 C 8.7,-2.5 9.8,-1 9.4,0.6 L 7.6,8.4 C 7.2,9.9 5.9,11 4.3,11 L -5,11 Z" fill="#F6DF98"/>';
 
 let uidCounter = 0;
 
@@ -569,6 +654,13 @@ function buildSpriteSvg(prefix) {
       <stop offset="50%" stop-color="#FF6B8A"/>
       <stop offset="100%" stop-color="#D94568"/>
     </linearGradient>
+
+    <!-- Bayan Diagnostic Plum Halo (dx_codes color-blind-safe family) -->
+    <radialGradient id="${p}-dx-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8D2F0" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#B68AC2" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#B68AC2" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Spark Accent Halo -->
     <radialGradient id="${p}-spark-halo" cx="50%" cy="50%" r="50%">
@@ -678,14 +770,14 @@ function buildSpriteSvg(prefix) {
           <path d="M 8,5 Q 17.5,-8.5 27,5" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
 
-        <!-- Playful Wink (Thumbs Up & High Five) -->
+        <!-- Playful Wink -->
         <g data-eyes="wink" opacity="0">
           <ellipse cx="-17.5" cy="0" rx="8.4" ry="10.2" fill="#5EF2DF"/>
           <circle cx="-19.5" cy="-3.6" r="2.5" fill="#E6FFFC" opacity="0.92"/>
           <path d="M 8,3 Q 17.5,-8 27,3" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
 
-        <!-- Starry Excited Eyes (Giving Star) -->
+        <!-- Starry Eyes -->
         <g data-eyes="starry" opacity="0">
           <path d="M -17.5,-11 L -14.2,-3.3 L -6.5,0 L -14.2,3.3 L -17.5,11 L -20.8,3.3 L -28.5,0 L -20.8,-3.3 Z" fill="#F6DF98"/>
           <path d="M 17.5,-11 L 20.8,-3.3 L 28.5,0 L 20.8,3.3 L 17.5,11 L 14.2,3.3 L 6.5,0 L 14.2,-3.3 Z" fill="#F6DF98"/>
@@ -704,6 +796,32 @@ function buildSpriteSvg(prefix) {
           <path d="M -25,-8 Q -17,-13 -10,-6" fill="none" stroke="#5EF2DF" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
           <ellipse cx="-17.5" cy="2" rx="7.6" ry="7.4" transform="rotate(-10 -17.5 2)" fill="#5EF2DF"/>
           <ellipse cx="17.5" cy="1" rx="8.2" ry="9" transform="rotate(6 17.5 1)" fill="#5EF2DF"/>
+        </g>
+
+        <!-- 17: Sympathetic Retry Eyes (upturned empathetic inner brows, warm amber-cyan) -->
+        <g data-eyes="retry" opacity="0">
+          <path d="M -26,-7 Q -17,-10 -9,-13" fill="none" stroke="#F5D076" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <path d="M 9,-13 Q 17,-10 26,-7" fill="none" stroke="#F5D076" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <ellipse cx="-17.5" cy="2" rx="7.8" ry="8.2" fill="#5EF2DF"/>
+          <ellipse cx="17.5" cy="2" rx="7.8" ry="8.2" fill="#5EF2DF"/>
+          <circle cx="-19" cy="-0.8" r="2" fill="#E6FFFC" opacity="0.85"/>
+          <circle cx="16" cy="-0.8" r="2" fill="#E6FFFC" opacity="0.85"/>
+        </g>
+
+        <!-- 18: Diagnostic Curious Eyes (analytical raised left brow + focused right eye) -->
+        <g data-eyes="curious" opacity="0">
+          <path d="M -26,-12 Q -17.5,-18 -9,-11" fill="none" stroke="#E0C3EB" stroke-width="3.2" stroke-linecap="round" opacity="0.95"/>
+          <ellipse cx="-17.5" cy="-1" rx="8.6" ry="10.2" fill="#5EF2DF"/>
+          <circle cx="-19.5" cy="-4.2" r="2.4" fill="#E6FFFC" opacity="0.9"/>
+          <path d="M 10,-9 Q 18,-10 26,-8" fill="none" stroke="#E0C3EB" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>
+          <ellipse cx="17.5" cy="1.5" rx="7.6" ry="6.8" fill="#5EF2DF"/>
+          <circle cx="15.5" cy="-0.5" r="1.8" fill="#E6FFFC" opacity="0.85"/>
+        </g>
+
+        <!-- 19: Lighthearted Oops Eyes (cute empathetic > < squint) -->
+        <g data-eyes="oops" opacity="0">
+          <path d="M -25,-6 L -12,1 L -25,8" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 25,-6 L 12,1 L 25,8" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
 
         <!-- Loading 3-Dot Wave -->
@@ -738,16 +856,21 @@ function buildSpriteSvg(prefix) {
       <circle cx="-1.9" cy="-1.9" r="2.3" fill="#FFFDF5" opacity="0.92"/>
     </g>
 
-    <!-- Layer 8: Holographic Encouragement Props (12–16) -->
+    <!-- Layer 8: Holographic Encouragement & Educational Feedback Props (12–19) -->
     <g data-layer="encourage-props" filter="url(#${p}-prop-glow)">
-      <!-- 12: Thumbs Up Badge -->
-      <g data-prop="thumbs_up" transform="translate(96,-44) scale(0)" opacity="0">
-        <circle r="28" fill="#112E54" stroke="#5EF2DF" stroke-width="2.4" opacity="0.95"/>
-        <circle r="24" fill="url(#${p}-visor-bounce)" opacity="0.6"/>
-        <!-- Crisp stylized thumbs-up icon -->
-        <g transform="translate(-13,-13) scale(1.08)">
-          <rect x="2" y="11" width="5.5" height="12" rx="2.2" fill="#5EF2DF"/>
-          <path d="M 9.5,11.5 L 13.5,3.5 C 14.3,2 16.5,2.2 16.9,3.9 L 16.2,9.5 L 21.5,9.5 C 23.2,9.5 24.3,11 23.9,12.6 L 22.1,20.4 C 21.7,21.9 20.4,23 18.8,23 L 9.5,23 Z" fill="#F6DF98"/>
+      <!-- 12: Flying Thumbs-Up Stream (3 rising thumbs like floating hearts) -->
+      <g data-prop="thumbs_up" opacity="0">
+        <g data-thumb="0" transform="translate(68,-64)">
+          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.92"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        </g>
+        <g data-thumb="1" transform="translate(22,-90) scale(0.78)">
+          <circle r="19" fill="#112E54" stroke="#F6DF98" stroke-width="1.8" opacity="0.9"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        </g>
+        <g data-thumb="2" transform="translate(-44,-74) scale(0.68)">
+          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.88"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
         </g>
       </g>
 
@@ -765,7 +888,7 @@ function buildSpriteSvg(prefix) {
         </g>
       </g>
 
-      <!-- 14: Giving Golden Star (Bayan star_fx.js palette) -->
+      <!-- 14: Giving Golden Star -->
       <g data-prop="star" transform="translate(0,-108) scale(0)" opacity="0">
         <circle r="34" fill="url(#${p}-spark-halo)" opacity="0.72"/>
         <g data-star-body>
@@ -779,8 +902,14 @@ function buildSpriteSvg(prefix) {
         <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
       </g>
 
-      <!-- 15: Applause Confetti Motes -->
+      <!-- 15: Applause Chest-Clap Impact Spark + Confetti -->
       <g data-prop="applause" opacity="0">
+        <!-- Micro impact starburst right where the two leaf tips meet -->
+        <g data-clap-spark transform="translate(0,18) scale(0)" opacity="0">
+          <line x1="-18" y1="-8" x2="-9" y2="-4" stroke="#F6DF98" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="18" y1="-8" x2="9" y2="-4" stroke="#5EF2DF" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="0" y1="-20" x2="0" y2="-10" stroke="#FFF4CC" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
         <rect data-confetti="0" x="-52" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
         <circle data-confetti="1" cx="50" cy="-94" r="4.8" fill="#F6DF98"/>
         <rect data-confetti="2" x="-24" y="-108" width="7" height="11" rx="2.5" fill="#F5D076"/>
@@ -799,23 +928,57 @@ function buildSpriteSvg(prefix) {
         </g>
         <path d="M 0,-12 L 3.4,-3.4 L 12,0 L 3.4,3.4 L 0,12 L -3.4,3.4 L -12,0 L -3.4,-3.4 Z" fill="#FFF4CC"/>
       </g>
+
+      <!-- 17: Try Again — Warm Amber Circular Retry Arrow (growth-mindset feedback) -->
+      <g data-prop="try_again" transform="translate(82,-54) scale(0)" opacity="0">
+        <circle r="24" fill="#112E54" stroke="#E2B857" stroke-width="2.2" opacity="0.94"/>
+        <g data-retry-arrow>
+          <path d="M 9,-7 A 11.5,11.5 0 1,0 11,4" fill="none" stroke="#F6DF98" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 9,-13 L 11,-5 L 3,-6 Z" fill="#5EF2DF"/>
+        </g>
+      </g>
+
+      <!-- 18: Diagnostic Misconception Pause — Bayan Plum Magnifying Lens (dx_codes) -->
+      <g data-prop="misconception" transform="translate(-82,-56) scale(0)" opacity="0">
+        <circle r="30" fill="url(#${p}-dx-halo)"/>
+        <circle r="22" fill="#2C1E33" stroke="#B68AC2" stroke-width="2.4" opacity="0.95"/>
+        <g data-dx-lens>
+          <circle cx="-2" cy="-3" r="8.5" fill="none" stroke="#E8D2F0" stroke-width="2.8"/>
+          <line x1="4.5" y1="3.5" x2="11" y2="10" stroke="#F5D076" stroke-width="3.4" stroke-linecap="round"/>
+          <text x="-2" y="1" text-anchor="middle" fill="#5EF2DF" font-size="11" font-weight="800" font-family="system-ui,sans-serif">?</text>
+        </g>
+      </g>
+
+      <!-- 19: Oops / Small Slip — Playful Luminous Drop & Gentle Exclamation -->
+      <g data-prop="oops" transform="translate(72,-58) scale(0)" opacity="0">
+        <g data-oops-drop>
+          <path d="M 0,-18 C 7,-7 10,-1 10,5 A 10,10 0 1,1 -10,5 C -10,-1 -7,-7 0,-18 Z"
+                fill="#5EF2DF" stroke="#E6FFFC" stroke-width="1.4" opacity="0.9"/>
+          <ellipse cx="-3" cy="2" rx="2.2" ry="4.5" transform="rotate(-14 -3 2)" fill="#FFFFFF" opacity="0.75"/>
+        </g>
+        <g transform="translate(-142,-6)">
+          <line x1="0" y1="-10" x2="0" y2="2" stroke="#F5D076" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="0" cy="8.5" r="2.2" fill="#F5D076"/>
+        </g>
+      </g>
     </g>
   </g>
 </svg>`.trim();
 }
 
 /**
- * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.2.0)
+ * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.3.0)
  *
  * Bayan-first (bayanclass.com ES modules) and SCORM 1.2 / WordPress safe
  * (Shadow DOM isolation, zero external network calls, zero WASM, zero dependencies).
  *
  * Features:
- *  - 16 canonical states (01_parked–11_speaking + 12_thumbs_up–16_high_five encouragement gestures)
- *  - 4 Motion Styles: 'playful' | 'calm' | 'energetic' | 'minimal' (plus ageTier compatibility)
- *  - Continuous spring-damped state blending + +60ms leaf follow-through lag
- *  - 2.5D head-turn parallax, per-leaf z-ordering, 3.2–5.4s random blinking
- *  - Expressive 04_thinking chin-ponder, 11_speaking live 5-bar voice equalizer, and encourage() API
+ *  - 19 canonical states:
+ *      01–11 Core companion states (including chin-ponder 04_thinking & live equalizer 11_speaking)
+ *      12–16 Encouragement gestures (flying thumbs_up, floating likes, Bayan gold star, chest-clap applause, high_five)
+ *      17–19 Educational negative feedback (17_try_again, 18_misconception / dx_codes, 19_oops)
+ *  - 4 Motion Styles: 'playful' | 'calm' | 'energetic' | 'minimal'
+ *  - encourage() and feedback() one-shot helpers + Bayan LMS / SCORM event adapter
  */
 
 
@@ -941,13 +1104,20 @@ class LuminousSpriteController {
         star: q('[data-prop="star"]'),
         applause: q('[data-prop="applause"]'),
         high_five: q('[data-prop="high_five"]'),
+        try_again: q('[data-prop="try_again"]'),
+        misconception: q('[data-prop="misconception"]'),
+        oops: q('[data-prop="oops"]'),
       },
+      thumbs: qa('[data-thumb]'),
       hearts: qa('[data-heart]'),
       starBody: q('[data-star-body]'),
       starTwinkles: qa('[data-star-twinkle]'),
+      clapSpark: q('[data-clap-spark]'),
       confetti: qa('[data-confetti]'),
       burstRing: q('[data-burst-ring]'),
-      burstRays: q('[data-burst-rays]'),
+      retryArrow: q('[data-retry-arrow]'),
+      dxLens: q('[data-dx-lens]'),
+      oopsDrop: q('[data-oops-drop]'),
     };
   }
 
@@ -1006,7 +1176,8 @@ class LuminousSpriteController {
       }
       if (next.id === '10_welcome') this.springs.rRot.v += 160 * amp;
       if (next.id === '04_thinking' && prevId !== '04_thinking') this.springs.bodyRot.v -= 45 * amp;
-      if (next.id === '12_thumbs_up') this.springs.rRot.v += 120 * amp;
+      if (next.id === '12_thumbs_up') this.springs.rRot.v += 110 * amp;
+      if (next.id === '19_oops') this.springs.bodyTy.v += 140 * amp;
     }
 
     this._applyEyeMode(next.eyes);
@@ -1020,9 +1191,6 @@ class LuminousSpriteController {
     return next.id;
   }
 
-  /**
-   * Set motion style profile: 'playful' | 'calm' | 'energetic' | 'minimal'
-   */
   setMotionStyle(style) {
     const resolved = resolveMotionStyle(style);
     this.motionStyle = resolved.id;
@@ -1042,10 +1210,6 @@ class LuminousSpriteController {
     }
   }
 
-  /**
-   * One-shot encouragement helper:
-   * type: 'thumbs_up' | 'like' | 'star' | 'applause' | 'high_five' | 'random'
-   */
   encourage(type = 'random', text = '', opts = {}) {
     let targetState = type;
     if (type === 'random' || !type) {
@@ -1056,6 +1220,33 @@ class LuminousSpriteController {
     if (text) {
       this.say(text, {
         tone: opts.tone || 'ok',
+        dir: opts.dir,
+        durationMs: opts.durationMs || 0,
+      });
+    }
+    if (opts.returnTo && opts.durationMs > 0) {
+      this._returnTimer = setTimeout(() => {
+        this.setState(opts.returnTo);
+      }, opts.durationMs);
+    }
+    return id;
+  }
+
+  /**
+   * Pedagogical negative-feedback helper (growth-oriented, never harsh):
+   * type: 'try_again' | 'misconception' | 'oops' | 'random'
+   */
+  feedback(type = 'try_again', text = '', opts = {}) {
+    let targetState = type;
+    if (type === 'random' || !type) {
+      const idx = Math.floor(Math.random() * FEEDBACK_STATES.length);
+      targetState = FEEDBACK_STATES[idx];
+    }
+    const id = this.setState(targetState);
+    const defaultTone = id === '18_misconception' ? 'dx' : 'warn';
+    if (text) {
+      this.say(text, {
+        tone: opts.tone || defaultTone,
         dir: opts.dir,
         durationMs: opts.durationMs || 0,
       });
@@ -1114,7 +1305,7 @@ class LuminousSpriteController {
   blink() {
     if (this.reducedMotion) return;
     const eyes = this.state.eyes;
-    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading' || eyes === 'starry') return;
+    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading' || eyes === 'starry' || eyes === 'oops') return;
     this._blinkActive = true;
     setTimeout(() => {
       this._blinkActive = false;
@@ -1234,7 +1425,7 @@ class LuminousSpriteController {
     this._flushLeafQueue(now);
 
     const t = (now - (this._startTs || now)) / 1000;
-    const stElapsed = (now - (this._stateEnteredAt || now)) / 1000;
+    const stElapsed = Math.max(0, (now - (this._stateEnteredAt || now)) / 1000);
     const { springStiffness, springDamping, idleFloatPx, gestureAmp } = this.tuning;
     const sp = this.springs;
 
@@ -1273,6 +1464,9 @@ class LuminousSpriteController {
     const isStar = id === '14_giving_star';
     const isApplause = id === '15_applause';
     const isHighFive = id === '16_high_five';
+    const isTryAgain = id === '17_try_again';
+    const isMisconception = id === '18_misconception';
+    const isOops = id === '19_oops';
 
     // Voice envelope
     let voiceEnv = this.audioLevel;
@@ -1291,7 +1485,7 @@ class LuminousSpriteController {
     const floatY = Math.sin(t * 2.15) * floatAmp;
     const leafWave = this.reducedMotion ? 0 : Math.sin(t * 2.15 - 0.35);
 
-    // Expressive state choreography (scaled by motionStyle gestureAmp)
+    // Core expressive choreography
     const thinkRock = !this.reducedMotion && isThinking ? Math.sin(t * 1.45) * 3.2 * gestureAmp : 0;
     const thinkChinTapRot = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 6.5 * gestureAmp : 0;
     const thinkChinTapY = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 2.4 * gestureAmp : 0;
@@ -1306,21 +1500,45 @@ class LuminousSpriteController {
 
     const welcomeWave = !this.reducedMotion && isWelcome ? Math.sin(t * 7.5) * 9 * gestureAmp : 0;
 
-    // Encouragement body & wing choreography
-    const thumbsNod = !this.reducedMotion && isThumbsUp ? Math.sin(t * 4.2) * 3.5 * gestureAmp : 0;
+    // Encouragement choreography
+    const thumbsNod = !this.reducedMotion && isThumbsUp ? Math.sin(t * 3.6) * 3.2 * gestureAmp : 0;
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
-    const clapPhase = !this.reducedMotion && isApplause ? Math.sin(t * 13.5) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -Math.abs(Math.sin(t * 6.75)) * 7.5 * gestureAmp : 0;
-    const clapLeftRot = !this.reducedMotion && isApplause ? clapPhase * 20 * gestureAmp : 0;
-    const clapRightRot = !this.reducedMotion && isApplause ? -clapPhase * 20 * gestureAmp : 0;
-    const clapTx = !this.reducedMotion && isApplause ? clapPhase * 7 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
+
+    // 15_applause: Crisp rectified chest-clap (tips physically meet at center, joyful upward hop, zero head-shake)
+    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.6)), 2) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 6.8 * gestureAmp : 0;
+    const clapTilt = !this.reducedMotion && isApplause ? -clapBeat * 2.5 * gestureAmp : 0;
+    // As clapBeat -> 1, left leaf shifts right (+10px) & rotates inward (+14deg), right leaf mirrors (-10px, -14deg)
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 10.5 * Math.min(1.2, gestureAmp) : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.2, gestureAmp) : 0;
+
+    // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
+    const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
+    const tryAgainTx = shakeDecay * Math.sin(stElapsed * 17) * 8.5 * gestureAmp;
+    const tryAgainRot = shakeDecay * Math.sin(stElapsed * 17) * 5.2 * gestureAmp;
+
+    // 18_misconception: Attentive diagnostic pointer pulse on turquoise left leaf
+    const dxPointPulse = !this.reducedMotion && isMisconception ? Math.sin(t * 3.4) * 5.5 * gestureAmp : 0;
+
+    // 19_oops: Lighthearted damped shrug-wince
+    const oopsShrug = !this.reducedMotion && isOops ? Math.exp(-stElapsed * 3.2) * Math.sin(stElapsed * 14) * 4.5 * gestureAmp : 0;
+    const oopsLeafTuck = !this.reducedMotion && isOops ? Math.sin(t * 4.5) * 3.5 : 0;
 
     // Apply Rig transform
     if (this.els.rig) {
-      const tx = sp.bodyTx.x.toFixed(2);
-      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY).toFixed(2);
-      const rot = (sp.bodyRot.x + this.gazeOffset.x * 0.28 + thinkRock + speakNodRot + thumbsNod + likeSway).toFixed(2);
+      const tx = (sp.bodyTx.x + tryAgainTx).toFixed(2);
+      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY + oopsShrug).toFixed(2);
+      const rot = (
+        sp.bodyRot.x +
+        this.gazeOffset.x * 0.28 +
+        thinkRock +
+        speakNodRot +
+        thumbsNod +
+        likeSway +
+        clapTilt +
+        tryAgainRot
+      ).toFixed(2);
       this.els.rig.setAttribute('transform', `translate(${tx},${ty}) rotate(${rot})`);
     }
 
@@ -1330,17 +1548,26 @@ class LuminousSpriteController {
     }
 
     if (this.els.leafL) {
-      const lTx = (sp.lTx.x + clapTx).toFixed(2);
-      const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7).toFixed(2);
-      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapLeftRot).toFixed(2);
+      const lTx = (sp.lTx.x + clapInwardTx).toFixed(2);
+      const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7 - oopsLeafTuck * 0.5).toFixed(2);
+      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck).toFixed(2);
       const lSc = sp.lScale.x.toFixed(3);
       this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lSc})`);
     }
 
     if (this.els.leafR) {
-      const rTx = (sp.rTx.x - clapTx).toFixed(2);
-      const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift).toFixed(2);
-      const rRot = (sp.rRot.x - leafWave * 3.2 + thinkChinTapRot + speakRightRot + welcomeWave + clapRightRot + highFiveSweep).toFixed(2);
+      const rTx = (sp.rTx.x - clapInwardTx).toFixed(2);
+      const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift - oopsLeafTuck * 0.5).toFixed(2);
+      const rRot = (
+        sp.rRot.x -
+        leafWave * 3.2 +
+        thinkChinTapRot +
+        speakRightRot +
+        welcomeWave -
+        clapInwardRot +
+        highFiveSweep +
+        oopsLeafTuck
+      ).toFixed(2);
       const rSc = sp.rScale.x.toFixed(3);
       this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`);
     }
@@ -1404,17 +1631,38 @@ class LuminousSpriteController {
       }
     }
 
-    // ── Layer 8: Encouragement Prop Animations ──
+    // ── Layer 8: Encouragement & Educational Feedback Prop Animations ──
     const ps = Math.max(0, sp.propScale.x);
-    if (isThumbsUp && this.els.props.thumbs_up) {
-      const rock = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 8 * gestureAmp;
-      const bob = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 3.5;
-      this.els.props.thumbs_up.setAttribute(
-        'transform',
-        `translate(96,${(-44 + bob).toFixed(2)}) rotate(${rock.toFixed(2)}) scale(${ps.toFixed(3)})`
-      );
+
+    // 12: Flying Thumbs-Up Stream (matching the floating hearts aesthetic!)
+    if (isThumbsUp && this.els.thumbs.length) {
+      const thumbConfigs = [
+        { x: 64, y: -56, s: 1.02, phase: 0 },
+        { x: 14, y: -82, s: 0.78, phase: 0.34 },
+        { x: -46, y: -66, s: 0.68, phase: 0.67 },
+      ];
+      this.els.thumbs.forEach((thEl, i) => {
+        const cfg = thumbConfigs[i] || thumbConfigs[0];
+        if (this.reducedMotion) {
+          thEl.setAttribute('transform', `translate(${cfg.x},${cfg.y}) scale(${cfg.s})`);
+          thEl.setAttribute('opacity', '0.95');
+          return;
+        }
+        const cycle = (stElapsed * 0.62 + cfg.phase) % 1;
+        const dy = -cycle * 38 * gestureAmp;
+        const dx = Math.sin(cycle * Math.PI * 2) * 8;
+        const tilt = Math.sin(cycle * Math.PI * 2) * 10;
+        const op = cycle < 0.2 ? cycle / 0.2 : cycle > 0.75 ? (1 - cycle) / 0.25 : 1;
+        const sc = cfg.s * (0.84 + 0.24 * Math.sin(cycle * Math.PI)) * ps;
+        thEl.setAttribute(
+          'transform',
+          `translate(${(cfg.x + dx).toFixed(2)},${(cfg.y + dy).toFixed(2)}) rotate(${tilt.toFixed(1)}) scale(${sc.toFixed(3)})`
+        );
+        thEl.setAttribute('opacity', clamp(op, 0, 1).toFixed(2));
+      });
     }
 
+    // 13: Floating Hearts
     if (isLike && this.els.hearts.length) {
       const baseCoords = [
         { x: 0, y: -88, s: 1.05, phase: 0 },
@@ -1438,6 +1686,7 @@ class LuminousSpriteController {
       });
     }
 
+    // 14: Giving Golden Star
     if (isStar && this.els.props.star) {
       const starBob = this.reducedMotion ? 0 : Math.sin(t * 3.4) * 5;
       const starTilt = this.reducedMotion ? 0 : Math.sin(t * 2.6) * 11 * gestureAmp;
@@ -1451,7 +1700,13 @@ class LuminousSpriteController {
       });
     }
 
-    if (isApplause && this.els.confetti.length) {
+    // 15: Applause Impact Spark + Confetti
+    if (isApplause) {
+      if (this.els.clapSpark) {
+        const sparkVis = !this.reducedMotion && clapBeat > 0.65 ? (clapBeat - 0.65) / 0.35 : 0;
+        this.els.clapSpark.setAttribute('opacity', sparkVis.toFixed(2));
+        this.els.clapSpark.setAttribute('transform', `translate(0,22) scale(${(0.6 + sparkVis * 0.65).toFixed(2)})`);
+      }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {
           cEl.setAttribute('opacity', '0.9');
@@ -1466,15 +1721,45 @@ class LuminousSpriteController {
       });
     }
 
+    // 16: High-Five Burst Ring
     if (isHighFive && this.els.props.high_five) {
       const burstPulse = this.reducedMotion ? 1 : 0.88 + 0.22 * Math.sin(t * 6.5);
       const ringSpin = this.reducedMotion ? 0 : (t * 48) % 360;
-      this.els.props.high_five.setAttribute(
-        'transform',
-        `translate(86,-82) scale(${(ps * burstPulse).toFixed(3)})`
-      );
+      this.els.props.high_five.setAttribute('transform', `translate(86,-82) scale(${(ps * burstPulse).toFixed(3)})`);
       if (this.els.burstRing) {
         this.els.burstRing.setAttribute('transform', `rotate(${ringSpin.toFixed(1)})`);
+      }
+    }
+
+    // 17: Try Again Retry Arrow
+    if (isTryAgain && this.els.props.try_again) {
+      const bob = this.reducedMotion ? 0 : Math.sin(t * 3.0) * 3.5;
+      this.els.props.try_again.setAttribute('transform', `translate(82,${(-54 + bob).toFixed(2)}) scale(${ps.toFixed(3)})`);
+      if (this.els.retryArrow) {
+        const spin = this.reducedMotion ? 0 : (-t * 52) % 360;
+        this.els.retryArrow.setAttribute('transform', `rotate(${spin.toFixed(1)})`);
+      }
+    }
+
+    // 18: Diagnostic Misconception Lens (figure-8 inspection scan)
+    if (isMisconception && this.els.props.misconception) {
+      const scanX = this.reducedMotion ? 0 : Math.sin(t * 2.1) * 5.5;
+      const scanY = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 3;
+      this.els.props.misconception.setAttribute(
+        'transform',
+        `translate(${(-82 + scanX).toFixed(2)},${(-56 + scanY).toFixed(2)}) scale(${ps.toFixed(3)})`
+      );
+    }
+
+    // 19: Oops Slip Drop
+    if (isOops && this.els.props.oops) {
+      this.els.props.oops.setAttribute('transform', `translate(72,-58) scale(${ps.toFixed(3)})`);
+      if (this.els.oopsDrop) {
+        const dropCycle = this.reducedMotion ? 0.3 : (stElapsed * 0.9) % 1;
+        const dropY = dropCycle * 11;
+        const dropOp = dropCycle > 0.8 ? (1 - dropCycle) / 0.2 : 0.92;
+        this.els.oopsDrop.setAttribute('transform', `translate(0,${dropY.toFixed(2)})`);
+        this.els.oopsDrop.setAttribute('opacity', clamp(dropOp, 0, 1).toFixed(2));
       }
     }
   }
@@ -1569,6 +1854,12 @@ class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ? HTMLEl
     return id;
   }
 
+  feedback(type, text, opts) {
+    const id = this._controller?.feedback(type, text, opts);
+    if (id) this.setAttribute('state', id);
+    return id;
+  }
+
   lookAt(nx, ny) {
     this._controller?.lookAt(nx, ny);
   }
@@ -1609,6 +1900,15 @@ function bindBayanEvents(spriteEl) {
     if (payload.encourage) {
       spriteEl.encourage(payload.encourage, payload.text || '', {
         tone: payload.tone || 'ok',
+        dir: payload.dir,
+        durationMs: payload.durationMs || 0,
+        returnTo: payload.returnTo,
+      });
+      return;
+    }
+    if (payload.feedback) {
+      spriteEl.feedback(payload.feedback, payload.text || '', {
+        tone: payload.tone,
         dir: payload.dir,
         durationMs: payload.durationMs || 0,
         returnTo: payload.returnTo,
@@ -1657,4 +1957,4 @@ function bindBayanEvents(spriteEl) {
 
 registerLuminousSprite();
 
-export { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, STATE_ALIASES, resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };
+export { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, STATE_ALIASES, resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };

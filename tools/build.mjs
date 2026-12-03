@@ -1,5 +1,5 @@
 /**
- * Zero-dependency bundler & verifier for @bayan-edu/compa v1.2.0
+ * Zero-dependency bundler & verifier for @bayan-edu/compa v1.3.0
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -26,7 +26,7 @@ async function build() {
     readFile(join(SRC, 'luminous-sprite.js'), 'utf8'),
   ]);
 
-  const banner = `/* @bayan-edu/compa v1.2.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
+  const banner = `/* @bayan-edu/compa v1.3.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
 
   const combinedBody = [
     stripModuleSyntax(rigSpec).trim(),
@@ -35,8 +35,8 @@ async function build() {
   ].join('\n\n');
 
   const exportsList =
-    'COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, STATE_ALIASES, ' +
-    'resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, ' +
+    'COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, ' +
+    'STATE_ALIASES, resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, ' +
     'DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents';
 
   const esmOut = `${banner}${combinedBody}\n\nexport { ${exportsList} };\n`;

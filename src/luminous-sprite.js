@@ -1,21 +1,23 @@
 /**
- * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.2.0)
+ * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.3.0)
  *
  * Bayan-first (bayanclass.com ES modules) and SCORM 1.2 / WordPress safe
  * (Shadow DOM isolation, zero external network calls, zero WASM, zero dependencies).
  *
  * Features:
- *  - 16 canonical states (01_parked–11_speaking + 12_thumbs_up–16_high_five encouragement gestures)
- *  - 4 Motion Styles: 'playful' | 'calm' | 'energetic' | 'minimal' (plus ageTier compatibility)
- *  - Continuous spring-damped state blending + +60ms leaf follow-through lag
- *  - 2.5D head-turn parallax, per-leaf z-ordering, 3.2–5.4s random blinking
- *  - Expressive 04_thinking chin-ponder, 11_speaking live 5-bar voice equalizer, and encourage() API
+ *  - 19 canonical states:
+ *      01–11 Core companion states (including chin-ponder 04_thinking & live equalizer 11_speaking)
+ *      12–16 Encouragement gestures (flying thumbs_up, floating likes, Bayan gold star, chest-clap applause, high_five)
+ *      17–19 Educational negative feedback (17_try_again, 18_misconception / dx_codes, 19_oops)
+ *  - 4 Motion Styles: 'playful' | 'calm' | 'energetic' | 'minimal'
+ *  - encourage() and feedback() one-shot helpers + Bayan LMS / SCORM event adapter
  */
 
 import {
   MOTION_PHYSICS,
   MOTION_STYLES,
   ENCOURAGEMENT_STATES,
+  FEEDBACK_STATES,
   resolveState,
   resolveMotionStyle,
 } from './rig-spec.js';
@@ -143,13 +145,20 @@ export class LuminousSpriteController {
         star: q('[data-prop="star"]'),
         applause: q('[data-prop="applause"]'),
         high_five: q('[data-prop="high_five"]'),
+        try_again: q('[data-prop="try_again"]'),
+        misconception: q('[data-prop="misconception"]'),
+        oops: q('[data-prop="oops"]'),
       },
+      thumbs: qa('[data-thumb]'),
       hearts: qa('[data-heart]'),
       starBody: q('[data-star-body]'),
       starTwinkles: qa('[data-star-twinkle]'),
+      clapSpark: q('[data-clap-spark]'),
       confetti: qa('[data-confetti]'),
       burstRing: q('[data-burst-ring]'),
-      burstRays: q('[data-burst-rays]'),
+      retryArrow: q('[data-retry-arrow]'),
+      dxLens: q('[data-dx-lens]'),
+      oopsDrop: q('[data-oops-drop]'),
     };
   }
 
@@ -208,7 +217,8 @@ export class LuminousSpriteController {
       }
       if (next.id === '10_welcome') this.springs.rRot.v += 160 * amp;
       if (next.id === '04_thinking' && prevId !== '04_thinking') this.springs.bodyRot.v -= 45 * amp;
-      if (next.id === '12_thumbs_up') this.springs.rRot.v += 120 * amp;
+      if (next.id === '12_thumbs_up') this.springs.rRot.v += 110 * amp;
+      if (next.id === '19_oops') this.springs.bodyTy.v += 140 * amp;
     }
 
     this._applyEyeMode(next.eyes);
@@ -222,9 +232,6 @@ export class LuminousSpriteController {
     return next.id;
   }
 
-  /**
-   * Set motion style profile: 'playful' | 'calm' | 'energetic' | 'minimal'
-   */
   setMotionStyle(style) {
     const resolved = resolveMotionStyle(style);
     this.motionStyle = resolved.id;
@@ -244,10 +251,6 @@ export class LuminousSpriteController {
     }
   }
 
-  /**
-   * One-shot encouragement helper:
-   * type: 'thumbs_up' | 'like' | 'star' | 'applause' | 'high_five' | 'random'
-   */
   encourage(type = 'random', text = '', opts = {}) {
     let targetState = type;
     if (type === 'random' || !type) {
@@ -258,6 +261,33 @@ export class LuminousSpriteController {
     if (text) {
       this.say(text, {
         tone: opts.tone || 'ok',
+        dir: opts.dir,
+        durationMs: opts.durationMs || 0,
+      });
+    }
+    if (opts.returnTo && opts.durationMs > 0) {
+      this._returnTimer = setTimeout(() => {
+        this.setState(opts.returnTo);
+      }, opts.durationMs);
+    }
+    return id;
+  }
+
+  /**
+   * Pedagogical negative-feedback helper (growth-oriented, never harsh):
+   * type: 'try_again' | 'misconception' | 'oops' | 'random'
+   */
+  feedback(type = 'try_again', text = '', opts = {}) {
+    let targetState = type;
+    if (type === 'random' || !type) {
+      const idx = Math.floor(Math.random() * FEEDBACK_STATES.length);
+      targetState = FEEDBACK_STATES[idx];
+    }
+    const id = this.setState(targetState);
+    const defaultTone = id === '18_misconception' ? 'dx' : 'warn';
+    if (text) {
+      this.say(text, {
+        tone: opts.tone || defaultTone,
         dir: opts.dir,
         durationMs: opts.durationMs || 0,
       });
@@ -316,7 +346,7 @@ export class LuminousSpriteController {
   blink() {
     if (this.reducedMotion) return;
     const eyes = this.state.eyes;
-    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading' || eyes === 'starry') return;
+    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading' || eyes === 'starry' || eyes === 'oops') return;
     this._blinkActive = true;
     setTimeout(() => {
       this._blinkActive = false;
@@ -436,7 +466,7 @@ export class LuminousSpriteController {
     this._flushLeafQueue(now);
 
     const t = (now - (this._startTs || now)) / 1000;
-    const stElapsed = (now - (this._stateEnteredAt || now)) / 1000;
+    const stElapsed = Math.max(0, (now - (this._stateEnteredAt || now)) / 1000);
     const { springStiffness, springDamping, idleFloatPx, gestureAmp } = this.tuning;
     const sp = this.springs;
 
@@ -475,6 +505,9 @@ export class LuminousSpriteController {
     const isStar = id === '14_giving_star';
     const isApplause = id === '15_applause';
     const isHighFive = id === '16_high_five';
+    const isTryAgain = id === '17_try_again';
+    const isMisconception = id === '18_misconception';
+    const isOops = id === '19_oops';
 
     // Voice envelope
     let voiceEnv = this.audioLevel;
@@ -493,7 +526,7 @@ export class LuminousSpriteController {
     const floatY = Math.sin(t * 2.15) * floatAmp;
     const leafWave = this.reducedMotion ? 0 : Math.sin(t * 2.15 - 0.35);
 
-    // Expressive state choreography (scaled by motionStyle gestureAmp)
+    // Core expressive choreography
     const thinkRock = !this.reducedMotion && isThinking ? Math.sin(t * 1.45) * 3.2 * gestureAmp : 0;
     const thinkChinTapRot = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 6.5 * gestureAmp : 0;
     const thinkChinTapY = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 2.4 * gestureAmp : 0;
@@ -508,21 +541,45 @@ export class LuminousSpriteController {
 
     const welcomeWave = !this.reducedMotion && isWelcome ? Math.sin(t * 7.5) * 9 * gestureAmp : 0;
 
-    // Encouragement body & wing choreography
-    const thumbsNod = !this.reducedMotion && isThumbsUp ? Math.sin(t * 4.2) * 3.5 * gestureAmp : 0;
+    // Encouragement choreography
+    const thumbsNod = !this.reducedMotion && isThumbsUp ? Math.sin(t * 3.6) * 3.2 * gestureAmp : 0;
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
-    const clapPhase = !this.reducedMotion && isApplause ? Math.sin(t * 13.5) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -Math.abs(Math.sin(t * 6.75)) * 7.5 * gestureAmp : 0;
-    const clapLeftRot = !this.reducedMotion && isApplause ? clapPhase * 20 * gestureAmp : 0;
-    const clapRightRot = !this.reducedMotion && isApplause ? -clapPhase * 20 * gestureAmp : 0;
-    const clapTx = !this.reducedMotion && isApplause ? clapPhase * 7 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
+
+    // 15_applause: Crisp rectified chest-clap (tips physically meet at center, joyful upward hop, zero head-shake)
+    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.6)), 2) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 6.8 * gestureAmp : 0;
+    const clapTilt = !this.reducedMotion && isApplause ? -clapBeat * 2.5 * gestureAmp : 0;
+    // As clapBeat -> 1, left leaf shifts right (+10px) & rotates inward (+14deg), right leaf mirrors (-10px, -14deg)
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 10.5 * Math.min(1.2, gestureAmp) : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.2, gestureAmp) : 0;
+
+    // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
+    const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
+    const tryAgainTx = shakeDecay * Math.sin(stElapsed * 17) * 8.5 * gestureAmp;
+    const tryAgainRot = shakeDecay * Math.sin(stElapsed * 17) * 5.2 * gestureAmp;
+
+    // 18_misconception: Attentive diagnostic pointer pulse on turquoise left leaf
+    const dxPointPulse = !this.reducedMotion && isMisconception ? Math.sin(t * 3.4) * 5.5 * gestureAmp : 0;
+
+    // 19_oops: Lighthearted damped shrug-wince
+    const oopsShrug = !this.reducedMotion && isOops ? Math.exp(-stElapsed * 3.2) * Math.sin(stElapsed * 14) * 4.5 * gestureAmp : 0;
+    const oopsLeafTuck = !this.reducedMotion && isOops ? Math.sin(t * 4.5) * 3.5 : 0;
 
     // Apply Rig transform
     if (this.els.rig) {
-      const tx = sp.bodyTx.x.toFixed(2);
-      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY).toFixed(2);
-      const rot = (sp.bodyRot.x + this.gazeOffset.x * 0.28 + thinkRock + speakNodRot + thumbsNod + likeSway).toFixed(2);
+      const tx = (sp.bodyTx.x + tryAgainTx).toFixed(2);
+      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY + oopsShrug).toFixed(2);
+      const rot = (
+        sp.bodyRot.x +
+        this.gazeOffset.x * 0.28 +
+        thinkRock +
+        speakNodRot +
+        thumbsNod +
+        likeSway +
+        clapTilt +
+        tryAgainRot
+      ).toFixed(2);
       this.els.rig.setAttribute('transform', `translate(${tx},${ty}) rotate(${rot})`);
     }
 
@@ -532,17 +589,26 @@ export class LuminousSpriteController {
     }
 
     if (this.els.leafL) {
-      const lTx = (sp.lTx.x + clapTx).toFixed(2);
-      const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7).toFixed(2);
-      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapLeftRot).toFixed(2);
+      const lTx = (sp.lTx.x + clapInwardTx).toFixed(2);
+      const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7 - oopsLeafTuck * 0.5).toFixed(2);
+      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck).toFixed(2);
       const lSc = sp.lScale.x.toFixed(3);
       this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lSc})`);
     }
 
     if (this.els.leafR) {
-      const rTx = (sp.rTx.x - clapTx).toFixed(2);
-      const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift).toFixed(2);
-      const rRot = (sp.rRot.x - leafWave * 3.2 + thinkChinTapRot + speakRightRot + welcomeWave + clapRightRot + highFiveSweep).toFixed(2);
+      const rTx = (sp.rTx.x - clapInwardTx).toFixed(2);
+      const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift - oopsLeafTuck * 0.5).toFixed(2);
+      const rRot = (
+        sp.rRot.x -
+        leafWave * 3.2 +
+        thinkChinTapRot +
+        speakRightRot +
+        welcomeWave -
+        clapInwardRot +
+        highFiveSweep +
+        oopsLeafTuck
+      ).toFixed(2);
       const rSc = sp.rScale.x.toFixed(3);
       this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`);
     }
@@ -606,17 +672,38 @@ export class LuminousSpriteController {
       }
     }
 
-    // ── Layer 8: Encouragement Prop Animations ──
+    // ── Layer 8: Encouragement & Educational Feedback Prop Animations ──
     const ps = Math.max(0, sp.propScale.x);
-    if (isThumbsUp && this.els.props.thumbs_up) {
-      const rock = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 8 * gestureAmp;
-      const bob = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 3.5;
-      this.els.props.thumbs_up.setAttribute(
-        'transform',
-        `translate(96,${(-44 + bob).toFixed(2)}) rotate(${rock.toFixed(2)}) scale(${ps.toFixed(3)})`
-      );
+
+    // 12: Flying Thumbs-Up Stream (matching the floating hearts aesthetic!)
+    if (isThumbsUp && this.els.thumbs.length) {
+      const thumbConfigs = [
+        { x: 64, y: -56, s: 1.02, phase: 0 },
+        { x: 14, y: -82, s: 0.78, phase: 0.34 },
+        { x: -46, y: -66, s: 0.68, phase: 0.67 },
+      ];
+      this.els.thumbs.forEach((thEl, i) => {
+        const cfg = thumbConfigs[i] || thumbConfigs[0];
+        if (this.reducedMotion) {
+          thEl.setAttribute('transform', `translate(${cfg.x},${cfg.y}) scale(${cfg.s})`);
+          thEl.setAttribute('opacity', '0.95');
+          return;
+        }
+        const cycle = (stElapsed * 0.62 + cfg.phase) % 1;
+        const dy = -cycle * 38 * gestureAmp;
+        const dx = Math.sin(cycle * Math.PI * 2) * 8;
+        const tilt = Math.sin(cycle * Math.PI * 2) * 10;
+        const op = cycle < 0.2 ? cycle / 0.2 : cycle > 0.75 ? (1 - cycle) / 0.25 : 1;
+        const sc = cfg.s * (0.84 + 0.24 * Math.sin(cycle * Math.PI)) * ps;
+        thEl.setAttribute(
+          'transform',
+          `translate(${(cfg.x + dx).toFixed(2)},${(cfg.y + dy).toFixed(2)}) rotate(${tilt.toFixed(1)}) scale(${sc.toFixed(3)})`
+        );
+        thEl.setAttribute('opacity', clamp(op, 0, 1).toFixed(2));
+      });
     }
 
+    // 13: Floating Hearts
     if (isLike && this.els.hearts.length) {
       const baseCoords = [
         { x: 0, y: -88, s: 1.05, phase: 0 },
@@ -640,6 +727,7 @@ export class LuminousSpriteController {
       });
     }
 
+    // 14: Giving Golden Star
     if (isStar && this.els.props.star) {
       const starBob = this.reducedMotion ? 0 : Math.sin(t * 3.4) * 5;
       const starTilt = this.reducedMotion ? 0 : Math.sin(t * 2.6) * 11 * gestureAmp;
@@ -653,7 +741,13 @@ export class LuminousSpriteController {
       });
     }
 
-    if (isApplause && this.els.confetti.length) {
+    // 15: Applause Impact Spark + Confetti
+    if (isApplause) {
+      if (this.els.clapSpark) {
+        const sparkVis = !this.reducedMotion && clapBeat > 0.65 ? (clapBeat - 0.65) / 0.35 : 0;
+        this.els.clapSpark.setAttribute('opacity', sparkVis.toFixed(2));
+        this.els.clapSpark.setAttribute('transform', `translate(0,22) scale(${(0.6 + sparkVis * 0.65).toFixed(2)})`);
+      }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {
           cEl.setAttribute('opacity', '0.9');
@@ -668,15 +762,45 @@ export class LuminousSpriteController {
       });
     }
 
+    // 16: High-Five Burst Ring
     if (isHighFive && this.els.props.high_five) {
       const burstPulse = this.reducedMotion ? 1 : 0.88 + 0.22 * Math.sin(t * 6.5);
       const ringSpin = this.reducedMotion ? 0 : (t * 48) % 360;
-      this.els.props.high_five.setAttribute(
-        'transform',
-        `translate(86,-82) scale(${(ps * burstPulse).toFixed(3)})`
-      );
+      this.els.props.high_five.setAttribute('transform', `translate(86,-82) scale(${(ps * burstPulse).toFixed(3)})`);
       if (this.els.burstRing) {
         this.els.burstRing.setAttribute('transform', `rotate(${ringSpin.toFixed(1)})`);
+      }
+    }
+
+    // 17: Try Again Retry Arrow
+    if (isTryAgain && this.els.props.try_again) {
+      const bob = this.reducedMotion ? 0 : Math.sin(t * 3.0) * 3.5;
+      this.els.props.try_again.setAttribute('transform', `translate(82,${(-54 + bob).toFixed(2)}) scale(${ps.toFixed(3)})`);
+      if (this.els.retryArrow) {
+        const spin = this.reducedMotion ? 0 : (-t * 52) % 360;
+        this.els.retryArrow.setAttribute('transform', `rotate(${spin.toFixed(1)})`);
+      }
+    }
+
+    // 18: Diagnostic Misconception Lens (figure-8 inspection scan)
+    if (isMisconception && this.els.props.misconception) {
+      const scanX = this.reducedMotion ? 0 : Math.sin(t * 2.1) * 5.5;
+      const scanY = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 3;
+      this.els.props.misconception.setAttribute(
+        'transform',
+        `translate(${(-82 + scanX).toFixed(2)},${(-56 + scanY).toFixed(2)}) scale(${ps.toFixed(3)})`
+      );
+    }
+
+    // 19: Oops Slip Drop
+    if (isOops && this.els.props.oops) {
+      this.els.props.oops.setAttribute('transform', `translate(72,-58) scale(${ps.toFixed(3)})`);
+      if (this.els.oopsDrop) {
+        const dropCycle = this.reducedMotion ? 0.3 : (stElapsed * 0.9) % 1;
+        const dropY = dropCycle * 11;
+        const dropOp = dropCycle > 0.8 ? (1 - dropCycle) / 0.2 : 0.92;
+        this.els.oopsDrop.setAttribute('transform', `translate(0,${dropY.toFixed(2)})`);
+        this.els.oopsDrop.setAttribute('opacity', clamp(dropOp, 0, 1).toFixed(2));
       }
     }
   }
@@ -771,6 +895,12 @@ export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ?
     return id;
   }
 
+  feedback(type, text, opts) {
+    const id = this._controller?.feedback(type, text, opts);
+    if (id) this.setAttribute('state', id);
+    return id;
+  }
+
   lookAt(nx, ny) {
     this._controller?.lookAt(nx, ny);
   }
@@ -811,6 +941,15 @@ export function bindBayanEvents(spriteEl) {
     if (payload.encourage) {
       spriteEl.encourage(payload.encourage, payload.text || '', {
         tone: payload.tone || 'ok',
+        dir: payload.dir,
+        durationMs: payload.durationMs || 0,
+        returnTo: payload.returnTo,
+      });
+      return;
+    }
+    if (payload.feedback) {
+      spriteEl.feedback(payload.feedback, payload.text || '', {
+        tone: payload.tone,
         dir: payload.dir,
         durationMs: payload.durationMs || 0,
         returnTo: payload.returnTo,

@@ -1,7 +1,10 @@
 /**
- * The Luminous Sprite — Canonical Rig Specification & State Table (v1.2.0)
- * 16 states (01_parked–16_high_five) + 4 Motion Styles (playful, calm, energetic, minimal).
- * Exact BAYAN dual-leaf silhouette: #40B4B4 (turquoise) & #D4B46C (gold).
+ * The Luminous Sprite — Canonical Rig Specification & State Table (v1.3.0)
+ * 19 states:
+ *   01–11 Core companion states
+ *   12–16 Encouragement gestures (flying thumbs_up, floating likes, Bayan gold star, chest-clap applause, high_five)
+ *   17–19 Educational negative feedback states (try_again, misconception / dx_codes, oops / slip)
+ * + 4 Motion Styles (playful, calm, energetic, minimal).
  */
 
 export const COLORS = Object.freeze({
@@ -19,6 +22,9 @@ export const COLORS = Object.freeze({
   star_mid: '#BB924E',
   heart: '#FF6B8A',
   heart_glow: '#FFB3C1',
+  dx_plum: '#B68AC2',
+  dx_deep: '#6E457A',
+  warn_amber: '#E2B857',
   ceramic_light: '#FFFFFF',
   ceramic_mid: '#F2F4F7',
   ceramic_shade: '#DCE2EA',
@@ -31,7 +37,7 @@ export const MOTION_STYLES = Object.freeze({
     label: 'Playful (6–11)',
     idleFloatPx: 6.5,
     springStiffness: 170,
-    springDamping: 14.5, // lively ~1.10 overshoot
+    springDamping: 14.5,
     springOvershoot: 1.1,
     gestureAmp: 1.15,
     masteryBounce: true,
@@ -41,7 +47,7 @@ export const MOTION_STYLES = Object.freeze({
     label: 'Calm (12–18)',
     idleFloatPx: 3,
     springStiffness: 190,
-    springDamping: 26, // critically damped, 1.0 overshoot
+    springDamping: 26,
     springOvershoot: 1.0,
     gestureAmp: 0.78,
     masteryBounce: false,
@@ -51,7 +57,7 @@ export const MOTION_STYLES = Object.freeze({
     label: 'Energetic (Quiz)',
     idleFloatPx: 8,
     springStiffness: 235,
-    springDamping: 14, // snappy arcade bounce
+    springDamping: 14,
     springOvershoot: 1.16,
     gestureAmp: 1.35,
     masteryBounce: true,
@@ -61,7 +67,7 @@ export const MOTION_STYLES = Object.freeze({
     label: 'Minimal (Focus)',
     idleFloatPx: 1.2,
     springStiffness: 210,
-    springDamping: 32, // overdamped, zero bounce
+    springDamping: 32,
     springOvershoot: 1.0,
     gestureAmp: 0.45,
     masteryBounce: false,
@@ -99,10 +105,6 @@ export const MOTION_PHYSICS = Object.freeze({
   },
 });
 
-/**
- * 16 canonical states (01_parked through 16_high_five).
- * l_leaf / r_leaf format: [tx, ty, rotDeg, scale]
- */
 export const STATES = Object.freeze({
   '01_parked': {
     id: '01_parked',
@@ -332,13 +334,13 @@ export const STATES = Object.freeze({
     category: 'encouragement',
     label: '12 / THUMBS UP',
     labelAr: '12 / ممتاز',
-    body_tx: 192,
+    body_tx: 196,
     body_ty: 186,
-    body_rot: -6,
-    l_leaf: [-54, 32, -46, 0.9],
-    r_leaf: [58, 4, 24, 1.02],
+    body_rot: -5,
+    l_leaf: [-54, 30, -44, 0.92],
+    r_leaf: [56, 2, 22, 1.02],
     eyes: 'wink',
-    eye_dx: 4,
+    eye_dx: 3,
     eye_dy: -2,
     spark: null,
     spark_mode: 'none',
@@ -394,12 +396,13 @@ export const STATES = Object.freeze({
     labelAr: '15 / تصفيق',
     body_tx: 200,
     body_ty: 182,
-    body_rot: 0,
-    l_leaf: [-38, 48, 12, 0.96],
-    r_leaf: [38, 48, -12, 0.96],
+    body_rot: -3,
+    // Leaves angled inward in front of chest so tips physically meet on each clap beat
+    l_leaf: [-22, 62, 26, 0.94],
+    r_leaf: [22, 62, -26, 0.94],
     eyes: 'happy',
     eye_dx: 0,
-    eye_dy: -1,
+    eye_dy: -2,
     spark: null,
     spark_mode: 'none',
     prop: 'applause',
@@ -426,12 +429,81 @@ export const STATES = Object.freeze({
     shadow_scale: 0.8,
     leaves_in_front: 'right',
   },
+
+  /* ── Educational Negative Feedback States (17–19) ── */
+  '17_try_again': {
+    id: '17_try_again',
+    alias: 'try_again',
+    category: 'feedback',
+    label: '17 / TRY AGAIN',
+    labelAr: '17 / حاول مجدداً',
+    body_tx: 200,
+    body_ty: 204,
+    body_rot: -5,
+    // Leaves lowered softly in supportive posture (no harsh gesture)
+    l_leaf: [-52, 54, -124, 0.88],
+    r_leaf: [52, 54, 124, 0.88],
+    eyes: 'retry',
+    eye_dx: 0,
+    eye_dy: 2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'try_again',
+    shadow_scale: 1.0,
+    leaves_in_front: false,
+  },
+  '18_misconception': {
+    id: '18_misconception',
+    alias: 'misconception',
+    category: 'feedback',
+    label: '18 / DX PAUSE',
+    labelAr: '18 / وقفة تشخيصية',
+    body_tx: 196,
+    body_ty: 196,
+    body_rot: -9,
+    // Turquoise left leaf comes forward to spotlight the missed step; right leaf holds steady
+    l_leaf: [-44, 46, -24, 0.96],
+    r_leaf: [56, 44, 118, 0.88],
+    eyes: 'curious',
+    eye_dx: -5,
+    eye_dy: -1,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'misconception',
+    shadow_scale: 0.94,
+    leaves_in_front: 'left',
+  },
+  '19_oops': {
+    id: '19_oops',
+    alias: 'oops',
+    category: 'feedback',
+    label: '19 / OOPS SLIP',
+    labelAr: '19 / عفواً! زلّة صغيرة',
+    body_tx: 200,
+    body_ty: 210,
+    body_rot: 6,
+    // Cute protective cheek-shrug with both leaves tucked up near visor
+    l_leaf: [-42, 46, -12, 0.9],
+    r_leaf: [42, 46, 12, 0.9],
+    eyes: 'oops',
+    eye_dx: 0,
+    eye_dy: 2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'oops',
+    shadow_scale: 1.04,
+    leaves_in_front: true,
+  },
 });
 
 export const STATE_LIST = Object.freeze(Object.values(STATES));
 
 export const ENCOURAGEMENT_STATES = Object.freeze(
   STATE_LIST.filter(s => s.category === 'encouragement').map(s => s.id)
+);
+
+export const FEEDBACK_STATES = Object.freeze(
+  STATE_LIST.filter(s => s.category === 'feedback').map(s => s.id)
 );
 
 export const STATE_ALIASES = Object.freeze({
@@ -461,6 +533,16 @@ export const STATE_ALIASES = Object.freeze({
   high_five: '16_high_five',
   highfive: '16_high_five',
   cheer: '16_high_five',
+  try_again: '17_try_again',
+  wrong: '17_try_again',
+  incorrect: '17_try_again',
+  retry: '17_try_again',
+  misconception: '18_misconception',
+  dx: '18_misconception',
+  dx_pause: '18_misconception',
+  dx_hint: '18_misconception',
+  oops: '19_oops',
+  slip: '19_oops',
 });
 
 export function resolveState(name) {

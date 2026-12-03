@@ -5,6 +5,7 @@ export {
   STATES,
   STATE_LIST,
   ENCOURAGEMENT_STATES,
+  FEEDBACK_STATES,
   STATE_ALIASES,
   resolveState,
   resolveMotionStyle,

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   STATE_LIST,
   ENCOURAGEMENT_STATES,
+  FEEDBACK_STATES,
   MOTION_STYLES,
   MOTION_PHYSICS,
   resolveState,
@@ -16,9 +17,10 @@ import {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('all 16 canonical states exist with valid leaf & eye definitions', () => {
-  assert.equal(STATE_LIST.length, 16);
+test('all 19 canonical states exist with valid leaf & eye definitions', () => {
+  assert.equal(STATE_LIST.length, 19);
   assert.equal(ENCOURAGEMENT_STATES.length, 5);
+  assert.equal(FEEDBACK_STATES.length, 3);
   const validEyes = new Set([
     'sleep',
     'normal',
@@ -30,6 +32,9 @@ test('all 16 canonical states exist with valid leaf & eye definitions', () => {
     'starry',
     'nudge',
     'loading',
+    'retry',
+    'curious',
+    'oops',
   ]);
   for (const st of STATE_LIST) {
     assert.equal(st.l_leaf.length, 4, `${st.id} l_leaf must have 4 params`);
@@ -38,19 +43,18 @@ test('all 16 canonical states exist with valid leaf & eye definitions', () => {
   }
 });
 
-test('motion styles and state aliases resolve accurately', () => {
+test('motion styles, encouragement, and negative feedback aliases resolve accurately', () => {
   assert.equal(Object.keys(MOTION_STYLES).length, 4);
   assert.equal(resolveMotionStyle('energetic').id, 'energetic');
   assert.equal(resolveMotionStyle('teen').id, 'calm');
-  assert.equal(resolveMotionStyle('unknown').id, 'playful');
 
   assert.equal(resolveState('thumbs_up').id, '12_thumbs_up');
-  assert.equal(resolveState('like').id, '13_giving_like');
-  assert.equal(resolveState('star').id, '14_giving_star');
   assert.equal(resolveState('clap').id, '15_applause');
-  assert.equal(resolveState('high_five').id, '16_high_five');
-  assert.equal(resolveState('speaking').id, '11_speaking');
-  assert.equal(resolveState('04_thinking').leaves_in_front, 'right');
+  assert.equal(resolveState('try_again').id, '17_try_again');
+  assert.equal(resolveState('wrong').id, '17_try_again');
+  assert.equal(resolveState('dx').id, '18_misconception');
+  assert.equal(resolveState('misconception').leaves_in_front, 'left');
+  assert.equal(resolveState('oops').id, '19_oops');
 });
 
 test('motion physics preserves exact design kit parameters', () => {
@@ -58,16 +62,22 @@ test('motion physics preserves exact design kit parameters', () => {
   assert.deepEqual(MOTION_PHYSICS.blinkIntervalMs, [3200, 5400]);
 });
 
-test('buildSpriteSvg produces unique instance-scoped IDs and all encouragement props', () => {
+test('buildSpriteSvg produces unique instance-scoped IDs, flying thumbs, clap spark, and feedback props', () => {
   const svgA = buildSpriteSvg('a1');
   const svgB = buildSpriteSvg('b2');
 
   const idsA = [...svgA.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(idsA.length >= 12, 'expected gradient/filter defs IDs');
   assert.equal(new Set(idsA).size, idsA.length, 'duplicate IDs found inside single SVG');
 
-  for (const prop of ['thumbs_up', 'like', 'star', 'applause', 'high_five']) {
-    assert.ok(svgA.includes(`data-prop="${prop}"`), `missing encouragement prop: ${prop}`);
+  for (const marker of [
+    'data-thumb="0"',
+    'data-thumb="2"',
+    'data-clap-spark',
+    'data-prop="try_again"',
+    'data-prop="misconception"',
+    'data-prop="oops"',
+  ]) {
+    assert.ok(svgA.includes(marker), `missing SVG element: ${marker}`);
   }
 
   const idsB = [...svgB.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);

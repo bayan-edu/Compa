@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compa — The Luminous Sprite Motion Studio (v1.2)</title>
+  <title>Compa — The Luminous Sprite Motion Studio (v1.3)</title>
   <style>
     :root {
       --bg: #F6F7FA;
@@ -15,6 +15,7 @@
       --accent: #184478;
       --teal: #40B4B4;
       --gold: #D4B46C;
+      --plum: #B68AC2;
       --grid: rgba(24, 68, 120, 0.06);
     }
     html[data-theme="dark"] {
@@ -41,7 +42,7 @@
       margin: 0 auto;
       padding: 20px 20px 40px;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.04fr 0.96fr;
       gap: 22px;
       align-items: start;
     }
@@ -169,13 +170,13 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
-    .encourage-bar {
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
     .encourage-btn {
-      border: 1px solid rgba(212, 180, 108, 0.55);
+      border: 1px solid rgba(212, 180, 108, 0.58);
       background: var(--surface-2);
       color: var(--text);
       border-radius: 12px;
@@ -195,6 +196,28 @@
       background: #D4B46C;
       color: #0A1525;
       border-color: #D4B46C;
+    }
+    .feedback-btn {
+      border: 1px solid rgba(182, 138, 194, 0.65);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .feedback-btn:hover { border-color: var(--plum); transform: translateY(-1px); }
+    .feedback-btn.active {
+      background: #6E457A;
+      color: #FFFFFF;
+      border-color: #6E457A;
+    }
+    html[data-theme="dark"] .feedback-btn.active {
+      background: #B68AC2;
+      color: #1A0F1F;
+      border-color: #B68AC2;
     }
     .state-grid {
       display: grid;
@@ -249,8 +272,8 @@
   <main class="layout">
     <header>
       <div>
-        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.2</h1>
-        <p class="brand-sub">4 Motion Styles • 5 Encouragement Gestures (Thumbs Up, Like, Star, Applause, High Five) • 16 States</p>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.3</h1>
+        <p class="brand-sub">Flying Thumbs Up • Chest-Clap Applause • 3 Educational Negative Feedback States • 4 Motion Styles</p>
       </div>
       <div class="toggles">
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
@@ -263,11 +286,11 @@
     <div class="stage-col">
       <section class="stage-card" id="stage">
         <div class="stage-meta">
-          <span class="badge" id="active-label">14 / GIVING STAR</span>
+          <span class="badge" id="active-label">12 / THUMBS UP</span>
           <span class="badge" id="style-label">Style: Playful (6–11)</span>
         </div>
 
-        <luminous-sprite id="sprite" state="14_giving_star" motion-style="playful" size="260"></luminous-sprite>
+        <luminous-sprite id="sprite" state="12_thumbs_up" motion-style="playful" size="260"></luminous-sprite>
 
         <div class="stage-hint">Move cursor across the stage for live 2.5D visor &amp; eye gaze tracking</div>
       </section>
@@ -289,31 +312,29 @@
 
     <aside class="panel">
       <div>
-        <p class="section-label">Encouragement Gestures (with Holographic Props)</p>
-        <div class="encourage-bar" id="encourage-bar">
-          <button class="encourage-btn" data-enc="thumbs_up" data-msg="أحسنت! خطوة ممتازة 👍">👍 Thumbs Up</button>
+        <p class="section-label">Encouragement Gestures (12–16)</p>
+        <div class="btn-row">
+          <button class="encourage-btn active" data-enc="thumbs_up" data-msg="أحسنت! خطوة ممتازة 👍">👍 Flying Thumbs Up</button>
           <button class="encourage-btn" data-enc="like" data-msg="أعجبني تركيزك وإصرارك!">❤️ Give Like</button>
-          <button class="encourage-btn active" data-enc="star" data-msg="نجمة ذهبية مستحقّة ⭐">⭐ Give Star</button>
-          <button class="encourage-btn" data-enc="applause" data-msg="تصفيق حار! إجابة رائعة 👏">👏 Applause</button>
+          <button class="encourage-btn" data-enc="star" data-msg="نجمة ذهبية مستحقّة ⭐">⭐ Give Star</button>
+          <button class="encourage-btn" data-enc="applause" data-msg="تصفيق حار! إجابة رائعة 👏">👏 Chest Applause</button>
           <button class="encourage-btn" data-enc="high_five" data-msg="رائع! تحيّة نجاح عالية 🙌">🙌 High Five</button>
           <button class="encourage-btn" data-enc="random" data-msg="عملٌ مذهل — استمرّ!">🎲 Random Cheer</button>
         </div>
       </div>
 
       <div>
-        <p class="section-label">Core Companion States (01–11)</p>
-        <div class="state-grid" id="core-grid"></div>
+        <p class="section-label">Educational Negative Feedback (17–19 — Supportive &amp; Diagnostic)</p>
+        <div class="btn-row">
+          <button class="feedback-btn" data-fb="try_again" data-tone="warn" data-msg="ليست هذه الإجابة بعد — جرّب مرةً أخرى!">↻ Try Again</button>
+          <button class="feedback-btn" data-fb="misconception" data-tone="dx" data-msg="وقفة تشخيصية: تحقّق من الخطوة الثانية في القاعدة.">🔍 DX Pause (dx_codes)</button>
+          <button class="feedback-btn" data-fb="oops" data-tone="warn" data-msg="عفواً! خطوة صغيرة سقطت سهواً — نُصلحها معاً.">💧 Oops Slip</button>
+        </div>
       </div>
 
       <div>
-        <p class="section-label">Bayan LMS Scenario Presets</p>
-        <div class="encourage-bar">
-          <button class="pill" data-preset="speak-ar">شرح صوتي (AR)</button>
-          <button class="pill" data-preset="think-ar">تفكير عميق (AR)</button>
-          <button class="pill" data-preset="dx-ar">تشخيص dx_codes (AR)</button>
-          <button class="pill" data-preset="nudge-en">Gentle Nudge (EN)</button>
-          <button class="pill" data-preset="parked">Parked Reading</button>
-        </div>
+        <p class="section-label">Core Companion States (01–11)</p>
+        <div class="state-grid" id="core-grid"></div>
       </div>
     </aside>
   </main>
@@ -332,7 +353,6 @@
 
     bindBayanEvents(sprite);
 
-    // Build Motion Style buttons
     const styleBtns = new Map();
     for (const style of Object.values(MOTION_STYLES)) {
       const btn = document.createElement('button');
@@ -347,7 +367,6 @@
       styleBtns.set(style.id, btn);
     }
 
-    // Build Core States grid (01–11)
     const stateBtns = new Map();
     for (const st of STATE_LIST.filter(s => s.category === 'core')) {
       const btn = document.createElement('button');
@@ -359,15 +378,14 @@
     }
 
     const encBtns = Array.from(document.querySelectorAll('[data-enc]'));
+    const fbBtns = Array.from(document.querySelectorAll('[data-fb]'));
 
     function syncActiveUI(id) {
       const st = STATE_LIST.find(s => s.id === id);
       activeLabel.textContent = st ? st.label : id;
       for (const [k, b] of stateBtns) b.classList.toggle('active', k === id);
-      for (const b of encBtns) {
-        const alias = b.dataset.enc;
-        b.classList.toggle('active', st && st.alias === alias);
-      }
+      for (const b of encBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.enc));
+      for (const b of fbBtns) b.classList.toggle('active', Boolean(st && st.alias === b.dataset.fb));
     }
 
     function selectState(id) {
@@ -375,7 +393,6 @@
       syncActiveUI(resolved);
     }
 
-    // Encouragement buttons
     encBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const id = sprite.encourage(btn.dataset.enc, btn.dataset.msg, { tone: 'ok', dir: 'rtl' });
@@ -383,7 +400,16 @@
       });
     });
 
-    // Live 2.5D cursor gaze tracking
+    fbBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = sprite.feedback(btn.dataset.fb, btn.dataset.msg, {
+          tone: btn.dataset.tone,
+          dir: 'rtl',
+        });
+        syncActiveUI(id);
+      });
+    });
+
     stage.addEventListener('pointermove', e => {
       const r = stage.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -392,7 +418,6 @@
     });
     stage.addEventListener('pointerleave', () => sprite.resetGaze());
 
-    // Theme, Reduced Motion, Blink, Clear Bubble
     const btnTheme = document.getElementById('btn-theme');
     btnTheme.addEventListener('click', () => {
       const isDark = document.documentElement.dataset.theme === 'dark';
@@ -411,7 +436,6 @@
     document.getElementById('btn-blink').addEventListener('click', () => sprite.blink());
     document.getElementById('btn-hide-bubble').addEventListener('click', () => sprite.hideBubble());
 
-    // Live Audio Envelope control
     let voiceRaf = null;
     audioSlider.addEventListener('input', () => {
       sprite.setAudioLevel(parseFloat(audioSlider.value));
@@ -437,46 +461,6 @@
         voiceRaf = requestAnimationFrame(loop);
       };
       voiceRaf = requestAnimationFrame(loop);
-    });
-
-    // Bayan LMS scenario presets
-    const PRESETS = {
-      'speak-ar': {
-        state: '11_speaking',
-        tone: 'neutral',
-        dir: 'rtl',
-        text: 'دعنا نلاحظ معاً كيف يتغيّر الفعل عند بناء الجملة للمجهول.',
-      },
-      'think-ar': {
-        state: '04_thinking',
-        tone: 'warn',
-        dir: 'rtl',
-        text: 'همم… لنفكّر معاً: أيُّ خطوةٍ تأتي أولاً؟',
-      },
-      'dx-ar': {
-        state: '06_gentle_nudge',
-        tone: 'dx',
-        dir: 'rtl',
-        text: 'تلميح تشخيصي: انتبه إلى الفاعل عند التحويل للمبني للمجهول.',
-      },
-      'nudge-en': {
-        state: '06_gentle_nudge',
-        tone: 'neutral',
-        dir: 'ltr',
-        text: 'Almost there — look at the second step.',
-      },
-      parked: {
-        state: '01_parked',
-        hideBubble: true,
-      },
-    };
-
-    document.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const p = PRESETS[btn.dataset.preset];
-        window.dispatchEvent(new CustomEvent('bayan:companion', { detail: p }));
-        syncActiveUI(p.state);
-      });
     });
   </script>
 </body>

@@ -1,12 +1,11 @@
 /**
- * The Luminous Sprite — Upgraded 3D-Shaded 8-Layer Inline SVG Rig (v1.2.0)
+ * The Luminous Sprite — Upgraded 3D-Shaded 8-Layer Inline SVG Rig (v1.3.0)
  *
  * Includes:
- *  - 10 expressive eye modes (normal, wide, thinking, speaking, happy, sleep, nudge, loading, wink, starry)
+ *  - 13 expressive eye modes (normal, wide, thinking, speaking, happy, wink, starry, sleep, nudge, loading, retry, curious, oops)
  *  - Live 5-bar glowing cyan visor voice waveform
- *  - Dual-mode gold spark accent (thought trail vs. radiant insight)
- *  - Layer 8: Holographic Encouragement Props (thumbs_up, like hearts, Bayan gold star, applause confetti, high_five burst)
- *  - Per-leaf front/back z-ordering ('left' | 'right' | true | false)
+ *  - Flying 3x thumbs-up stream, floating hearts, Bayan gold star, chest-clap impact spark + confetti, high-five burst
+ *  - 3 educational negative-feedback holographic props (retry arrow, Bayan plum dx lens, lighthearted oops slip spark)
  */
 
 export const BAYAN_LEAF_PATH =
@@ -20,6 +19,10 @@ export const BODY_PATH =
 
 export const VISOR_PATH =
   'M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z';
+
+const THUMB_ICON =
+  '<rect x="-12" y="-1" width="5.2" height="11.5" rx="2.1" fill="#5EF2DF"/>' +
+  '<path d="M -5,-0.5 L -1,-8.5 C -0.2,-10 2,-9.8 2.4,-8.1 L 1.7,-2.5 L 7,-2.5 C 8.7,-2.5 9.8,-1 9.4,0.6 L 7.6,8.4 C 7.2,9.9 5.9,11 4.3,11 L -5,11 Z" fill="#F6DF98"/>';
 
 let uidCounter = 0;
 
@@ -88,6 +91,13 @@ export function buildSpriteSvg(prefix) {
       <stop offset="50%" stop-color="#FF6B8A"/>
       <stop offset="100%" stop-color="#D94568"/>
     </linearGradient>
+
+    <!-- Bayan Diagnostic Plum Halo (dx_codes color-blind-safe family) -->
+    <radialGradient id="${p}-dx-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8D2F0" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#B68AC2" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#B68AC2" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Spark Accent Halo -->
     <radialGradient id="${p}-spark-halo" cx="50%" cy="50%" r="50%">
@@ -197,14 +207,14 @@ export function buildSpriteSvg(prefix) {
           <path d="M 8,5 Q 17.5,-8.5 27,5" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
 
-        <!-- Playful Wink (Thumbs Up & High Five) -->
+        <!-- Playful Wink -->
         <g data-eyes="wink" opacity="0">
           <ellipse cx="-17.5" cy="0" rx="8.4" ry="10.2" fill="#5EF2DF"/>
           <circle cx="-19.5" cy="-3.6" r="2.5" fill="#E6FFFC" opacity="0.92"/>
           <path d="M 8,3 Q 17.5,-8 27,3" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
 
-        <!-- Starry Excited Eyes (Giving Star) -->
+        <!-- Starry Eyes -->
         <g data-eyes="starry" opacity="0">
           <path d="M -17.5,-11 L -14.2,-3.3 L -6.5,0 L -14.2,3.3 L -17.5,11 L -20.8,3.3 L -28.5,0 L -20.8,-3.3 Z" fill="#F6DF98"/>
           <path d="M 17.5,-11 L 20.8,-3.3 L 28.5,0 L 20.8,3.3 L 17.5,11 L 14.2,3.3 L 6.5,0 L 14.2,-3.3 Z" fill="#F6DF98"/>
@@ -223,6 +233,32 @@ export function buildSpriteSvg(prefix) {
           <path d="M -25,-8 Q -17,-13 -10,-6" fill="none" stroke="#5EF2DF" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
           <ellipse cx="-17.5" cy="2" rx="7.6" ry="7.4" transform="rotate(-10 -17.5 2)" fill="#5EF2DF"/>
           <ellipse cx="17.5" cy="1" rx="8.2" ry="9" transform="rotate(6 17.5 1)" fill="#5EF2DF"/>
+        </g>
+
+        <!-- 17: Sympathetic Retry Eyes (upturned empathetic inner brows, warm amber-cyan) -->
+        <g data-eyes="retry" opacity="0">
+          <path d="M -26,-7 Q -17,-10 -9,-13" fill="none" stroke="#F5D076" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <path d="M 9,-13 Q 17,-10 26,-7" fill="none" stroke="#F5D076" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <ellipse cx="-17.5" cy="2" rx="7.8" ry="8.2" fill="#5EF2DF"/>
+          <ellipse cx="17.5" cy="2" rx="7.8" ry="8.2" fill="#5EF2DF"/>
+          <circle cx="-19" cy="-0.8" r="2" fill="#E6FFFC" opacity="0.85"/>
+          <circle cx="16" cy="-0.8" r="2" fill="#E6FFFC" opacity="0.85"/>
+        </g>
+
+        <!-- 18: Diagnostic Curious Eyes (analytical raised left brow + focused right eye) -->
+        <g data-eyes="curious" opacity="0">
+          <path d="M -26,-12 Q -17.5,-18 -9,-11" fill="none" stroke="#E0C3EB" stroke-width="3.2" stroke-linecap="round" opacity="0.95"/>
+          <ellipse cx="-17.5" cy="-1" rx="8.6" ry="10.2" fill="#5EF2DF"/>
+          <circle cx="-19.5" cy="-4.2" r="2.4" fill="#E6FFFC" opacity="0.9"/>
+          <path d="M 10,-9 Q 18,-10 26,-8" fill="none" stroke="#E0C3EB" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>
+          <ellipse cx="17.5" cy="1.5" rx="7.6" ry="6.8" fill="#5EF2DF"/>
+          <circle cx="15.5" cy="-0.5" r="1.8" fill="#E6FFFC" opacity="0.85"/>
+        </g>
+
+        <!-- 19: Lighthearted Oops Eyes (cute empathetic > < squint) -->
+        <g data-eyes="oops" opacity="0">
+          <path d="M -25,-6 L -12,1 L -25,8" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 25,-6 L 12,1 L 25,8" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
 
         <!-- Loading 3-Dot Wave -->
@@ -257,16 +293,21 @@ export function buildSpriteSvg(prefix) {
       <circle cx="-1.9" cy="-1.9" r="2.3" fill="#FFFDF5" opacity="0.92"/>
     </g>
 
-    <!-- Layer 8: Holographic Encouragement Props (12–16) -->
+    <!-- Layer 8: Holographic Encouragement & Educational Feedback Props (12–19) -->
     <g data-layer="encourage-props" filter="url(#${p}-prop-glow)">
-      <!-- 12: Thumbs Up Badge -->
-      <g data-prop="thumbs_up" transform="translate(96,-44) scale(0)" opacity="0">
-        <circle r="28" fill="#112E54" stroke="#5EF2DF" stroke-width="2.4" opacity="0.95"/>
-        <circle r="24" fill="url(#${p}-visor-bounce)" opacity="0.6"/>
-        <!-- Crisp stylized thumbs-up icon -->
-        <g transform="translate(-13,-13) scale(1.08)">
-          <rect x="2" y="11" width="5.5" height="12" rx="2.2" fill="#5EF2DF"/>
-          <path d="M 9.5,11.5 L 13.5,3.5 C 14.3,2 16.5,2.2 16.9,3.9 L 16.2,9.5 L 21.5,9.5 C 23.2,9.5 24.3,11 23.9,12.6 L 22.1,20.4 C 21.7,21.9 20.4,23 18.8,23 L 9.5,23 Z" fill="#F6DF98"/>
+      <!-- 12: Flying Thumbs-Up Stream (3 rising thumbs like floating hearts) -->
+      <g data-prop="thumbs_up" opacity="0">
+        <g data-thumb="0" transform="translate(68,-64)">
+          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.92"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        </g>
+        <g data-thumb="1" transform="translate(22,-90) scale(0.78)">
+          <circle r="19" fill="#112E54" stroke="#F6DF98" stroke-width="1.8" opacity="0.9"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        </g>
+        <g data-thumb="2" transform="translate(-44,-74) scale(0.68)">
+          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.88"/>
+          <g transform="scale(0.9)">${THUMB_ICON}</g>
         </g>
       </g>
 
@@ -284,7 +325,7 @@ export function buildSpriteSvg(prefix) {
         </g>
       </g>
 
-      <!-- 14: Giving Golden Star (Bayan star_fx.js palette) -->
+      <!-- 14: Giving Golden Star -->
       <g data-prop="star" transform="translate(0,-108) scale(0)" opacity="0">
         <circle r="34" fill="url(#${p}-spark-halo)" opacity="0.72"/>
         <g data-star-body>
@@ -298,8 +339,14 @@ export function buildSpriteSvg(prefix) {
         <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
       </g>
 
-      <!-- 15: Applause Confetti Motes -->
+      <!-- 15: Applause Chest-Clap Impact Spark + Confetti -->
       <g data-prop="applause" opacity="0">
+        <!-- Micro impact starburst right where the two leaf tips meet -->
+        <g data-clap-spark transform="translate(0,18) scale(0)" opacity="0">
+          <line x1="-18" y1="-8" x2="-9" y2="-4" stroke="#F6DF98" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="18" y1="-8" x2="9" y2="-4" stroke="#5EF2DF" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="0" y1="-20" x2="0" y2="-10" stroke="#FFF4CC" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
         <rect data-confetti="0" x="-52" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
         <circle data-confetti="1" cx="50" cy="-94" r="4.8" fill="#F6DF98"/>
         <rect data-confetti="2" x="-24" y="-108" width="7" height="11" rx="2.5" fill="#F5D076"/>
@@ -317,6 +364,39 @@ export function buildSpriteSvg(prefix) {
           <line x1="-26" y1="-20" x2="-17" y2="-13"/>
         </g>
         <path d="M 0,-12 L 3.4,-3.4 L 12,0 L 3.4,3.4 L 0,12 L -3.4,3.4 L -12,0 L -3.4,-3.4 Z" fill="#FFF4CC"/>
+      </g>
+
+      <!-- 17: Try Again — Warm Amber Circular Retry Arrow (growth-mindset feedback) -->
+      <g data-prop="try_again" transform="translate(82,-54) scale(0)" opacity="0">
+        <circle r="24" fill="#112E54" stroke="#E2B857" stroke-width="2.2" opacity="0.94"/>
+        <g data-retry-arrow>
+          <path d="M 9,-7 A 11.5,11.5 0 1,0 11,4" fill="none" stroke="#F6DF98" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M 9,-13 L 11,-5 L 3,-6 Z" fill="#5EF2DF"/>
+        </g>
+      </g>
+
+      <!-- 18: Diagnostic Misconception Pause — Bayan Plum Magnifying Lens (dx_codes) -->
+      <g data-prop="misconception" transform="translate(-82,-56) scale(0)" opacity="0">
+        <circle r="30" fill="url(#${p}-dx-halo)"/>
+        <circle r="22" fill="#2C1E33" stroke="#B68AC2" stroke-width="2.4" opacity="0.95"/>
+        <g data-dx-lens>
+          <circle cx="-2" cy="-3" r="8.5" fill="none" stroke="#E8D2F0" stroke-width="2.8"/>
+          <line x1="4.5" y1="3.5" x2="11" y2="10" stroke="#F5D076" stroke-width="3.4" stroke-linecap="round"/>
+          <text x="-2" y="1" text-anchor="middle" fill="#5EF2DF" font-size="11" font-weight="800" font-family="system-ui,sans-serif">?</text>
+        </g>
+      </g>
+
+      <!-- 19: Oops / Small Slip — Playful Luminous Drop & Gentle Exclamation -->
+      <g data-prop="oops" transform="translate(72,-58) scale(0)" opacity="0">
+        <g data-oops-drop>
+          <path d="M 0,-18 C 7,-7 10,-1 10,5 A 10,10 0 1,1 -10,5 C -10,-1 -7,-7 0,-18 Z"
+                fill="#5EF2DF" stroke="#E6FFFC" stroke-width="1.4" opacity="0.9"/>
+          <ellipse cx="-3" cy="2" rx="2.2" ry="4.5" transform="rotate(-14 -3 2)" fill="#FFFFFF" opacity="0.75"/>
+        </g>
+        <g transform="translate(-142,-6)">
+          <line x1="0" y1="-10" x2="0" y2="2" stroke="#F5D076" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="0" cy="8.5" r="2.2" fill="#F5D076"/>
+        </g>
       </g>
     </g>
   </g>
