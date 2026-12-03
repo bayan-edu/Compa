@@ -1,4 +1,4 @@
-/* @bayan-edu/compa v1.5.0 — The Luminous Sprite (Zero-Dependency Companion) */
+/* @bayan-edu/compa v1.6.0 — The Luminous Sprite (Zero-Dependency Companion) */
 (function(global){
 "use strict";
 /**
@@ -497,6 +497,69 @@ const STATES = Object.freeze({
     shadow_scale: 1.04,
     leaves_in_front: true,
   },
+
+  /* ── Enhanced Acrobatics & Expressive Movements (20–22) ── */
+  '20_spinning': {
+    id: '20_spinning',
+    alias: 'spin',
+    category: 'movement',
+    label: '20 / SPIN TWIRL',
+    labelAr: '20 / دوران مرح',
+    body_tx: 200,
+    body_ty: 184,
+    body_rot: 0,
+    l_leaf: [-58, 18, -32, 0.96],
+    r_leaf: [58, 18, 32, 0.96],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.84,
+    leaves_in_front: false,
+  },
+  '21_head_shake_no': {
+    id: '21_head_shake_no',
+    alias: 'no',
+    category: 'movement',
+    label: '21 / HEAD SHAKE NO',
+    labelAr: '21 / هزّ الرأس (لا)',
+    body_tx: 200,
+    body_ty: 200,
+    body_rot: 0,
+    l_leaf: [-52, 46, -112, 0.88],
+    r_leaf: [52, 46, 112, 0.88],
+    eyes: 'nudge',
+    eye_dx: 0,
+    eye_dy: 1,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.96,
+    leaves_in_front: false,
+  },
+  '22_cartwheel': {
+    id: '22_cartwheel',
+    alias: 'cartwheel',
+    category: 'movement',
+    label: '22 / CARTWHEEL',
+    labelAr: '22 / شقلبة جانبية',
+    body_tx: 200,
+    body_ty: 192,
+    body_rot: 0,
+    // Leaves extended wide like cartwheeling arms
+    l_leaf: [-58, 4, -56, 1.0],
+    r_leaf: [58, 4, 56, 1.0],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: null,
+    shadow_scale: 0.82,
+    leaves_in_front: false,
+  },
 });
 
 const STATE_LIST = Object.freeze(Object.values(STATES));
@@ -507,6 +570,10 @@ const ENCOURAGEMENT_STATES = Object.freeze(
 
 const FEEDBACK_STATES = Object.freeze(
   STATE_LIST.filter(s => s.category === 'feedback').map(s => s.id)
+);
+
+const MOVEMENT_STATES = Object.freeze(
+  STATE_LIST.filter(s => s.category === 'movement').map(s => s.id)
 );
 
 const STATE_ALIASES = Object.freeze({
@@ -548,6 +615,14 @@ const STATE_ALIASES = Object.freeze({
   dx_hint: '18_misconception',
   oops: '19_oops',
   slip: '19_oops',
+  spin: '20_spinning',
+  twirl: '20_spinning',
+  spinning: '20_spinning',
+  no: '21_head_shake_no',
+  shake_no: '21_head_shake_no',
+  head_shake: '21_head_shake_no',
+  cartwheel: '22_cartwheel',
+  flip: '22_cartwheel',
 });
 
 function resolveState(name) {
@@ -1284,6 +1359,27 @@ class LuminousSpriteController {
     return id;
   }
 
+  /**
+   * Perform an enhanced acrobatic or expressive movement:
+   * type: 'spin' | 'no' | 'cartwheel'
+   */
+  perform(type = 'spin', opts = {}) {
+    const id = this.setState(type);
+    if (opts.text) {
+      this.say(opts.text, {
+        tone: opts.tone || 'neutral',
+        dir: opts.dir,
+        durationMs: opts.durationMs || 0,
+      });
+    }
+    if (opts.returnTo && opts.durationMs > 0) {
+      this._returnTimer = setTimeout(() => {
+        this.setState(opts.returnTo);
+      }, opts.durationMs);
+    }
+    return id;
+  }
+
   lookAt(nx, ny) {
     this.gazeOffset.x = clamp(Number(nx) || 0, -1, 1) * 9;
     this.gazeOffset.y = clamp(Number(ny) || 0, -1, 1) * 6;
@@ -1504,6 +1600,9 @@ class LuminousSpriteController {
     const isTryAgain = id === '17_try_again';
     const isMisconception = id === '18_misconception';
     const isOops = id === '19_oops';
+    const isSpinning = id === '20_spinning';
+    const isShakeNo = id === '21_head_shake_no';
+    const isCartwheel = id === '22_cartwheel';
 
     // Voice envelope
     let voiceEnv = this.audioLevel;
@@ -1561,10 +1660,30 @@ class LuminousSpriteController {
     const oopsShrug = !this.reducedMotion && isOops ? Math.exp(-stElapsed * 3.2) * Math.sin(stElapsed * 14) * 4.5 * gestureAmp : 0;
     const oopsLeafTuck = !this.reducedMotion && isOops ? Math.sin(t * 4.5) * 3.5 : 0;
 
+    // 20_spinning: 3D Y-axis joyful twirl (orbiting leaves + dynamic front/back z-sort + foreshortened visor)
+    const spinTheta = !this.reducedMotion && isSpinning ? (stElapsed * 5.2) % (Math.PI * 2) : 0;
+    const spinCos = isSpinning ? Math.cos(spinTheta) : 1;
+    const spinSin = isSpinning ? Math.sin(spinTheta) : 0;
+    const spinLiftY = !this.reducedMotion && isSpinning ? -8 - Math.sin(stElapsed * 5.2) * 4 * gestureAmp : 0;
+    if (isSpinning && !this.reducedMotion) {
+      this._syncLeafSlot(spinSin >= 0 ? 'left' : 'right');
+    }
+
+    // 21_head_shake_no: Crisp 2.5D left-right "No" head turn with visor foreshortening
+    const noPhase = !this.reducedMotion && isShakeNo ? Math.sin(t * 9.4) : 0;
+    const noTx = noPhase * 3.5 * gestureAmp;
+    const noRot = -noPhase * 4.5 * gestureAmp;
+
+    // 22_cartwheel: Playful back-and-forth 360deg parabolic cartwheel roll
+    const cwCycle = !this.reducedMotion && isCartwheel ? stElapsed * 2.2 : 0;
+    const cwX = !this.reducedMotion && isCartwheel ? Math.sin(cwCycle) * 56 * Math.min(1.15, gestureAmp) : 0;
+    const cwY = !this.reducedMotion && isCartwheel ? -Math.abs(Math.cos(cwCycle)) * 32 * Math.min(1.15, gestureAmp) : 0;
+    const cwRot = !this.reducedMotion && isCartwheel ? Math.sin(cwCycle) * 360 : 0;
+
     // Apply Rig transform
     if (this.els.rig) {
-      const tx = (sp.bodyTx.x + tryAgainTx).toFixed(2);
-      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY + oopsShrug).toFixed(2);
+      const tx = (sp.bodyTx.x + tryAgainTx + noTx + cwX).toFixed(2);
+      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY + oopsShrug + spinLiftY + cwY).toFixed(2);
       const tm = this._travelMotion;
       const travelBank = !this.reducedMotion && tm.active ? tm.bankDeg : 0;
       const rot = (
@@ -1576,27 +1695,35 @@ class LuminousSpriteController {
         likeSway +
         clapTilt +
         tryAgainRot +
+        noRot +
+        cwRot +
         travelBank
       ).toFixed(2);
       this.els.rig.setAttribute('transform', `translate(${tx},${ty}) rotate(${rot})`);
     }
 
     if (this.els.shadow) {
-      const sScale = Math.max(0.55, sp.shadowScale.x - (floatY + speakLiftY + clapHopY) * 0.008).toFixed(3);
-      this.els.shadow.setAttribute('transform', `translate(200,328) scale(${sScale},1)`);
+      const sScale = Math.max(0.48, sp.shadowScale.x - (floatY + speakLiftY + clapHopY + spinLiftY + cwY) * 0.008).toFixed(3);
+      const shadowX = (200 + cwX + noTx * 0.5).toFixed(2);
+      this.els.shadow.setAttribute('transform', `translate(${shadowX},328) scale(${sScale},1)`);
     }
 
+    const travelSweep = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.sweepDeg : 0;
     if (this.els.leafL) {
-      const lTx = (sp.lTx.x + clapInwardTx).toFixed(2);
+      const lTx = isSpinning && !this.reducedMotion
+        ? (-58 * spinCos).toFixed(2)
+        : (sp.lTx.x + clapInwardTx).toFixed(2);
       const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7 - oopsLeafTuck * 0.5).toFixed(2);
-      const travelSweep = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.sweepDeg : 0;
       const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck - travelSweep).toFixed(2);
-      const lSc = sp.lScale.x.toFixed(3);
-      this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lSc})`);
+      const lScX = isSpinning && !this.reducedMotion ? (sp.lScale.x * (0.45 + 0.55 * Math.abs(spinCos))).toFixed(3) : sp.lScale.x.toFixed(3);
+      const lScY = sp.lScale.x.toFixed(3);
+      this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lScX},${lScY})`);
     }
 
     if (this.els.leafR) {
-      const rTx = (sp.rTx.x - clapInwardTx).toFixed(2);
+      const rTx = isSpinning && !this.reducedMotion
+        ? (58 * spinCos).toFixed(2)
+        : (sp.rTx.x - clapInwardTx).toFixed(2);
       const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift - oopsLeafTuck * 0.5).toFixed(2);
       const rRot = (
         sp.rRot.x -
@@ -1609,8 +1736,9 @@ class LuminousSpriteController {
         oopsLeafTuck +
         travelSweep
       ).toFixed(2);
-      const rSc = sp.rScale.x.toFixed(3);
-      this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`);
+      const rScX = isSpinning && !this.reducedMotion ? (-sp.rScale.x * (0.45 + 0.55 * Math.abs(spinCos))).toFixed(3) : (-sp.rScale.x).toFixed(3);
+      const rScY = sp.rScale.x.toFixed(3);
+      this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${rScX},${rScY})`);
     }
 
     // 2.5D Head-Turn Parallax (leads toward destination during flight)
@@ -1618,12 +1746,26 @@ class LuminousSpriteController {
     const tGazeY = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.gazeY : 0;
     const gx = sp.eyeDx.x + this.gazeOffset.x + thinkScanX + tGazeX;
     const gy = sp.eyeDy.x + this.gazeOffset.y + thinkScanY + tGazeY;
+    const noVisorX = noPhase * 12.5;
+    const noVisorScaleX = 1 - Math.abs(noPhase) * 0.14;
+    const spinVisorOp = isSpinning && !this.reducedMotion ? clamp((spinCos - 0.05) * 2.4, 0, 1) : 1;
+    const spinVisorX = isSpinning && !this.reducedMotion ? spinSin * 26 : 0;
+    const spinVisorScaleX = isSpinning && !this.reducedMotion ? Math.max(0.18, Math.abs(spinCos)) : 1;
+
     if (this.els.visorGlass) {
-      this.els.visorGlass.setAttribute('transform', `translate(${(gx * 0.42).toFixed(2)},${(gy * 0.35).toFixed(2)})`);
+      const vx = (gx * 0.42 + noVisorX + spinVisorX).toFixed(2);
+      const vy = (gy * 0.35).toFixed(2);
+      const vsx = (noVisorScaleX * spinVisorScaleX).toFixed(3);
+      this.els.visorGlass.setAttribute('opacity', spinVisorOp.toFixed(2));
+      this.els.visorGlass.setAttribute('transform', `translate(${vx},${vy}) scale(${vsx},1)`);
     }
     if (this.els.visorEyes) {
-      const eyeScale = (1 + voiceEnv * 0.05).toFixed(3);
-      this.els.visorEyes.setAttribute('transform', `translate(${gx.toFixed(2)},${(-18 + gy).toFixed(2)}) scale(${eyeScale})`);
+      const eyeScale = 1 + voiceEnv * 0.05;
+      const ex = (gx + noPhase * 16.5 + spinVisorX * 1.15).toFixed(2);
+      const ey = (-18 + gy).toFixed(2);
+      const esx = (eyeScale * noVisorScaleX * spinVisorScaleX).toFixed(3);
+      this.els.visorEyes.setAttribute('opacity', spinVisorOp.toFixed(2));
+      this.els.visorEyes.setAttribute('transform', `translate(${ex},${ey}) scale(${esx},${eyeScale.toFixed(3)})`);
     }
     if (this.els.visorBounce) {
       this.els.visorBounce.setAttribute('opacity', (0.55 + voiceEnv * 0.42).toFixed(2));
@@ -1900,6 +2042,12 @@ class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ? HTMLEl
 
   feedback(type, text, opts) {
     const id = this._controller?.feedback(type, text, opts);
+    if (id) this.setAttribute('state', id);
+    return id;
+  }
+
+  perform(type, opts) {
+    const id = this._controller?.perform(type, opts);
     if (id) this.setAttribute('state', id);
     return id;
   }
@@ -2269,5 +2417,5 @@ function bindBayanEvents(spriteEl) {
 
 registerLuminousSprite();
 
-global.Compa = { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, STATE_ALIASES, resolveState, TRAVEL_STYLES, resolveMotionStyle, resolveTravelStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };
+global.Compa = { COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, FEEDBACK_STATES, MOVEMENT_STATES, STATE_ALIASES, resolveState, TRAVEL_STYLES, resolveMotionStyle, resolveTravelStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents };
 })(typeof window !== "undefined" ? window : globalThis);
