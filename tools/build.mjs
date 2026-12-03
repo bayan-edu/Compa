@@ -1,5 +1,5 @@
 /**
- * Zero-dependency bundler & verifier for @bayan-edu/compa v1.4.0
+ * Zero-dependency bundler & verifier for @bayan-edu/compa v1.5.0
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -26,7 +26,7 @@ async function build() {
     readFile(join(SRC, 'luminous-sprite.js'), 'utf8'),
   ]);
 
-  const banner = `/* @bayan-edu/compa v1.4.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
+  const banner = `/* @bayan-edu/compa v1.5.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
 
   const combinedBody = [
     stripModuleSyntax(rigSpec).trim(),

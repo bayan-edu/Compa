@@ -1,6 +1,6 @@
 {
   "name": "@bayan-edu/compa",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "The Luminous Sprite — Zero-dependency interactive e-learning companion for Bayan LMS (bayanclass.com) and SCORM 1.2 lessons.",
   "type": "module",
   "main": "dist/compa.scorm.js",

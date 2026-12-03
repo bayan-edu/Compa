@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luminous Quest — Past Participle Diamonds</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --surface-2: #EBF0F7;
+      --border: #D5DFEC;
+      --text: #0D2747;
+      --muted: #556982;
+      --teal: #40B4B4;
+      --cyan: #5EF2DF;
+      --gold: #D4B46C;
+      --plum: #8E5CA0;
+      --ok: #138A6E;
+      --warn: #C98A1B;
+      --grid: rgba(24, 68, 120, 0.055);
+      --wall-fill: linear-gradient(135deg, #DCE6F4, #C5D4E8);
+      --wall-border: #A8BCD6;
+    }
+    html[data-theme="dark"] {
+      --bg: #081220;
+      --surface: #0F1E34;
+      --surface-2: #162B49;
+      --border: #254068;
+      --text: #ECF3FC;
+      --muted: #93A8C4;
+      --grid: rgba(94, 242, 223, 0.06);
+      --wall-fill: linear-gradient(135deg, #1E385C, #142742);
+      --wall-border: #335887;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Readex Pro', 'Almarai', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 26px;
+      transition: background 200ms ease, color 200ms ease;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(13, 39, 71, 0.06);
+    }
+    .hud-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hud-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .hud-title p { margin: 0; font-size: 12px; color: var(--muted); }
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-pill.ready {
+      background: #E6F6F2;
+      border-color: #67BFA9;
+      color: #0D4B3B;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--teal); }
+
+    /* Diagnostic Feedback Toast Banner */
+    .dx-bar {
+      min-height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dx-bar[data-tone="ok"] { background: #E6F6F2; border-color: #67BFA9; color: #0D4B3B; }
+    .dx-bar[data-tone="dx"] { background: #F4ECF6; border-color: #B68AC2; color: #184478; }
+    .dx-bar[data-tone="warn"] { background: #FDF3DB; border-color: #E2B857; color: #5C3D06; }
+    html[data-theme="dark"] .dx-bar[data-tone="ok"] { background: #10332C; color: #D6F5EC; border-color: #2A7E6B; }
+    html[data-theme="dark"] .dx-bar[data-tone="dx"] { background: #2C1E33; color: #F0E6F5; border-color: #7E568B; }
+    html[data-theme="dark"] .dx-bar[data-tone="warn"] { background: #332711; color: #FBE9BD; border-color: #8A6A28; }
+
+    /* Game Arena */
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 580px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      box-shadow: 0 18px 42px rgba(13, 39, 71, 0.08);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Obstacles */
+    .wall {
+      position: absolute;
+      background: var(--wall-fill);
+      border: 1.5px solid var(--wall-border);
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(13, 39, 71, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+
+    /* Destination Portal */
+    .portal {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border: 2.5px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .portal.unlocked {
+      border-style: solid;
+      border-color: #40B4B4;
+      background: radial-gradient(circle, rgba(94, 242, 223, 0.38) 0%, rgba(24, 68, 120, 0.14) 70%);
+      color: var(--text);
+      box-shadow: 0 0 28px rgba(94, 242, 223, 0.55);
+      animation: portalPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes portalPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.07); }
+    }
+
+    /* Word Diamonds (Identical neutral crystal look so students MUST read the verb!) */
+    .diamond {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .diamond-inner {
+      position: relative;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #FFFFFF, #EAF3FB);
+      border: 2px solid #59B7C7;
+      color: #0D2747;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 16px rgba(24, 68, 120, 0.14), inset 0 1px 0 #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .diamond-inner {
+      background: linear-gradient(145deg, #193254, #10233D);
+      border-color: #5EF2DF;
+      color: #F2F7FD;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .diamond-gem {
+      width: 11px;
+      height: 11px;
+      background: linear-gradient(135deg, #5EF2DF, #D4B46C);
+      transform: rotate(45deg);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .diamond.collected {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.55);
+    }
+    .diamond.wrong-hit .diamond-inner {
+      border-color: #B68AC2;
+      background: #F4ECF6;
+      color: #5B2E6B;
+      animation: shakeWrong 320ms ease;
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Click target ring */
+    .tap-ring {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .tap-ring.show {
+      animation: tapPop 480ms ease-out forwards;
+    }
+    @keyframes tapPop {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+    }
+
+    /* Player Sprite */
+    #player {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 6;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Floating score popups */
+    .pop-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 13px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 8;
+      animation: floatUpFade 820ms ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(1.08); }
+    }
+
+    /* Modal Overlay (Start / Level Clear / Victory) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 21, 37, 0.56);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .rule-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .primary-btn {
+      background: #184478;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #215796; }
+
+    /* Controls Footer */
+    .controls-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dpad {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .dpad button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dpad button:active { background: var(--teal); color: #FFFFFF; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hud">
+      <div class="hud-title">
+        <h1>Luminous Quest — Past Participle Diamonds</h1>
+        <p>Collect every <strong>Past Participle</strong> diamond &amp; avoid Infinitives / different Past Simple forms to unlock the Portal.</p>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="stat-level">Level 1 / 3</span>
+        <span class="stat-pill" id="stat-diamonds">💎 0 / 5</span>
+        <span class="stat-pill" id="stat-score">⭐ 0</span>
+        <button class="icon-btn" id="btn-sound">🔊 SFX</button>
+        <button class="icon-btn" id="btn-theme">🌙 Dark</button>
+        <button class="icon-btn" id="btn-restart">↻ Reset</button>
+      </div>
+    </header>
+
+    <div class="dx-bar" id="dx-bar" data-tone="neutral">
+      <span id="dx-text">Move with <strong>Arrow Keys / WASD</strong> or <strong>Click / Tap</strong> anywhere in the field!</span>
+      <span id="dx-streak">Streak: 0</span>
+    </div>
+
+    <div class="arena-wrap" id="arena">
+      <div id="walls-layer"></div>
+      <div id="diamonds-layer"></div>
+      <div class="portal" id="portal">
+        <span id="portal-icon">🔒</span>
+        <span id="portal-label">GOAL</span>
+      </div>
+      <div class="tap-ring" id="tap-ring"></div>
+      <luminous-sprite id="player" state="02_idle" motion-style="energetic" size="86"></luminous-sprite>
+
+      <div class="overlay" id="overlay">
+        <div class="modal">
+          <h2 id="modal-title">Collect the Past Participles!</h2>
+          <p id="modal-body">
+            Guide <strong>The Luminous Sprite</strong> across the field around the crystal barriers.
+            Collect all <strong>Past Participle</strong> diamonds (like <em>written</em>, <em>grown</em>, <em>spoken</em>)
+            and avoid <strong>Infinitives</strong> (<em>write</em>) and <strong>different Past Simple forms</strong> (<em>wrote</em>).
+          </p>
+          <div class="rule-chips">
+            <span class="chip">✓ Collect: written · eaten · seen</span>
+            <span class="chip">✕ Avoid: write · wrote · ate · saw</span>
+          </div>
+          <button class="primary-btn" id="modal-btn">Start Level 1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-footer">
+      <span>Controls: <strong>WASD / Arrow Keys</strong>, <strong>Click/Tap anywhere</strong>, or D-Pad →</span>
+      <div class="dpad" aria-label="Touch directional pad">
+        <button data-dir="left">◀</button>
+        <button data-dir="up">▲</button>
+        <button data-dir="down">▼</button>
+        <button data-dir="right">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../dist/compa.scorm.js"></script>
+  <script>
+    // ── Procedural Web Audio SFX (100% offline, zero external audio files) ──
+    let audioCtx = null;
+    let soundOn = true;
+    function playTone(freqs, dur = 0.14, type = 'sine', gainVal = 0.12) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now + idx * 0.065);
+          g.gain.setValueAtTime(0.001, now + idx * 0.065);
+          g.gain.exponentialRampToValueAtTime(gainVal, now + idx * 0.065 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + dur);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + dur + 0.02);
+        });
+      } catch (_) {}
+    }
+
+    // ── Curriculum Levels (Normalized 0..1 coordinates so arena scales smoothly) ──
+    // Every trap is strictly an Infinitive OR a Past Simple form that DIFFERS from the Past Participle.
+    const LEVELS = [
+      {
+        name: 'Level 1 — Garden Clearing',
+        start: { x: 0.09, y: 0.5 },
+        portal: { x: 0.91, y: 0.5 },
+        walls: [
+          { x: 0.28, y: 0.14, w: 0.045, h: 0.42 },
+          { x: 0.56, y: 0.44, w: 0.045, h: 0.44 },
+          { x: 0.74, y: 0.10, w: 0.045, h: 0.34 },
+        ],
+        items: [
+          { word: 'written', type: 'pp', x: 0.19, y: 0.24 },
+          { word: 'eaten',   type: 'pp', x: 0.42, y: 0.22 },
+          { word: 'grown',   type: 'pp', x: 0.44, y: 0.78 },
+          { word: 'taken',   type: 'pp', x: 0.68, y: 0.64 },
+          { word: 'seen',    type: 'pp', x: 0.83, y: 0.24 },
+          { word: 'wrote',   type: 'past', pp: 'written', x: 0.19, y: 0.76 },
+          { word: 'ate',     type: 'past', pp: 'eaten',   x: 0.42, y: 0.50 },
+          { word: 'grow',    type: 'inf',  pp: 'grown',   x: 0.67, y: 0.24 },
+          { word: 'saw',     type: 'past', pp: 'seen',    x: 0.80, y: 0.78 },
+        ],
+      },
+      {
+        name: 'Level 2 — Sky Labyrinth',
+        start: { x: 0.08, y: 0.84 },
+        portal: { x: 0.91, y: 0.18 },
+        walls: [
+          { x: 0.22, y: 0.34, w: 0.04, h: 0.54 },
+          { x: 0.22, y: 0.14, w: 0.24, h: 0.06 },
+          { x: 0.48, y: 0.26, w: 0.04, h: 0.52 },
+          { x: 0.68, y: 0.10, w: 0.04, h: 0.48 },
+          { x: 0.68, y: 0.72, w: 0.20, h: 0.06 },
+        ],
+        items: [
+          { word: 'spoken',  type: 'pp', x: 0.12, y: 0.26 },
+          { word: 'broken',  type: 'pp', x: 0.36, y: 0.36 },
+          { word: 'given',   type: 'pp', x: 0.36, y: 0.82 },
+          { word: 'chosen',  type: 'pp', x: 0.59, y: 0.22 },
+          { word: 'done',    type: 'pp', x: 0.59, y: 0.82 },
+          { word: 'gone',    type: 'pp', x: 0.83, y: 0.50 },
+          { word: 'spoke',   type: 'past', pp: 'spoken', x: 0.13, y: 0.56 },
+          { word: 'broke',   type: 'past', pp: 'broken', x: 0.36, y: 0.60 },
+          { word: 'give',    type: 'inf',  pp: 'given',  x: 0.58, y: 0.52 },
+          { word: 'chose',   type: 'past', pp: 'chosen', x: 0.79, y: 0.26 },
+          { word: 'went',    type: 'past', pp: 'gone',   x: 0.82, y: 0.86 },
+        ],
+      },
+      {
+        name: 'Level 3 — Luminous Nebula',
+        start: { x: 0.08, y: 0.18 },
+        portal: { x: 0.91, y: 0.82 },
+        walls: [
+          { x: 0.20, y: 0.08, w: 0.04, h: 0.44 },
+          { x: 0.36, y: 0.42, w: 0.04, h: 0.48 },
+          { x: 0.36, y: 0.20, w: 0.22, h: 0.06 },
+          { x: 0.60, y: 0.20, w: 0.04, h: 0.46 },
+          { x: 0.76, y: 0.36, w: 0.04, h: 0.46 },
+        ],
+        items: [
+          { word: 'known',   type: 'pp', x: 0.11, y: 0.76 },
+          { word: 'drawn',   type: 'pp', x: 0.29, y: 0.26 },
+          { word: 'driven',  type: 'pp', x: 0.27, y: 0.82 },
+          { word: 'drunk',   type: 'pp', x: 0.49, y: 0.42 },
+          { word: 'flown',   type: 'pp', x: 0.49, y: 0.84 },
+          { word: 'stolen',  type: 'pp', x: 0.69, y: 0.24 },
+          { word: 'shown',   type: 'pp', x: 0.85, y: 0.22 },
+          { word: 'knew',    type: 'past', pp: 'known',  x: 0.12, y: 0.48 },
+          { word: 'drew',    type: 'past', pp: 'drawn',  x: 0.28, y: 0.56 },
+          { word: 'drove',   type: 'past', pp: 'driven', x: 0.49, y: 0.62 },
+          { word: 'drank',   type: 'past', pp: 'drunk',  x: 0.68, y: 0.58 },
+          { word: 'flew',    type: 'past', pp: 'flown',  x: 0.68, y: 0.84 },
+          { word: 'show',    type: 'inf',  pp: 'shown',  x: 0.86, y: 0.52 },
+        ],
+      },
+    ];
+
+    // ── DOM References ──
+    const arena = document.getElementById('arena');
+    const wallsLayer = document.getElementById('walls-layer');
+    const diamondsLayer = document.getElementById('diamonds-layer');
+    const portalEl = document.getElementById('portal');
+    const portalIcon = document.getElementById('portal-icon');
+    const portalLabel = document.getElementById('portal-label');
+    const tapRing = document.getElementById('tap-ring');
+    const playerEl = document.getElementById('player');
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalBtn = document.getElementById('modal-btn');
+    const dxBar = document.getElementById('dx-bar');
+    const dxText = document.getElementById('dx-text');
+    const dxStreak = document.getElementById('dx-streak');
+    const statLevel = document.getElementById('stat-level');
+    const statDiamonds = document.getElementById('stat-diamonds');
+    const statScore = document.getElementById('stat-score');
+
+    // ── Game State ──
+    let levelIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let running = false;
+    let collectedCount = 0;
+    let totalPP = 0;
+    let portalUnlocked = false;
+    let stateResetTimer = null;
+
+    const player = { x: 80, y: 240, vx: 0, vy: 0, r: 24 };
+    let clickTarget = null;
+    let wallsPx = [];
+    let itemsState = [];
+    let portalPx = { x: 0, y: 0, r: 36 };
+    const keys = { up: false, down: false, left: false, right: false };
+
+    function setBanner(html, tone = 'neutral') {
+      dxBar.dataset.tone = tone;
+      dxText.innerHTML = html;
+      dxStreak.textContent = `Streak: ${streak}`;
+    }
+
+    function flashSpriteState(stateName, ms = 950) {
+      playerEl.setState(stateName);
+      if (stateResetTimer) clearTimeout(stateResetTimer);
+      stateResetTimer = setTimeout(() => {
+        if (running) playerEl.setState('02_idle');
+      }, ms);
+    }
+
+    function spawnPopup(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'pop-text';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 840);
+    }
+
+    function layoutLevel(idx) {
+      const lv = LEVELS[idx];
+      const W = arena.clientWidth || 880;
+      const H = arena.clientHeight || 550;
+
+      player.x = lv.start.x * W;
+      player.y = lv.start.y * H;
+      player.vx = 0;
+      player.vy = 0;
+      clickTarget = null;
+
+      portalPx = { x: lv.portal.x * W, y: lv.portal.y * H, r: 38 };
+      portalEl.style.left = `${portalPx.x}px`;
+      portalEl.style.top = `${portalPx.y}px`;
+      portalUnlocked = false;
+      portalEl.classList.remove('unlocked');
+      portalIcon.textContent = '🔒';
+      portalLabel.textContent = 'LOCKED';
+
+      // Build Obstacles
+      wallsLayer.innerHTML = '';
+      wallsPx = lv.walls.map(w => {
+        const rect = { x: w.x * W, y: w.y * H, w: w.w * W, h: w.h * H };
+        const div = document.createElement('div');
+        div.className = 'wall';
+        div.style.left = `${rect.x}px`;
+        div.style.top = `${rect.y}px`;
+        div.style.width = `${rect.w}px`;
+        div.style.height = `${rect.h}px`;
+        wallsLayer.appendChild(div);
+        return rect;
+      });
+
+      // Build Word Diamonds
+      diamondsLayer.innerHTML = '';
+      collectedCount = 0;
+      totalPP = lv.items.filter(i => i.type === 'pp').length;
+      itemsState = lv.items.map(item => {
+        const ix = item.x * W;
+        const iy = item.y * H;
+        const div = document.createElement('div');
+        div.className = 'diamond';
+        div.style.left = `${ix}px`;
+        div.style.top = `${iy}px`;
+        div.innerHTML = `<div class="diamond-inner"><span class="diamond-gem"></span><span>${item.word}</span></div>`;
+        diamondsLayer.appendChild(div);
+        return { ...item, x: ix, y: iy, el: div, collected: false, cooldownUntil: 0 };
+      });
+
+      statLevel.textContent = `Level ${idx + 1} / ${LEVELS.length}`;
+      updateHUD();
+      playerEl.placeAt(player.x, player.y, 1);
+      playerEl.setState('02_idle');
+      setBanner(`<strong>${lv.name}:</strong> Collect all <strong>${totalPP} Past Participle</strong> diamonds, then fly to the Portal!`);
+    }
+
+    function updateHUD() {
+      statDiamonds.textContent = `💎 ${collectedCount} / ${totalPP}`;
+      statDiamonds.classList.toggle('ready', collectedCount >= totalPP && totalPP > 0);
+      statScore.textContent = `⭐ ${score}`;
+      dxStreak.textContent = `Streak: ${streak}`;
+    }
+
+    // Circle vs AABB collision push-out (smooth wall sliding!)
+    function resolveWalls() {
+      const W = arena.clientWidth;
+      const H = arena.clientHeight;
+      const r = player.r;
+      player.x = Math.max(r + 6, Math.min(W - r - 6, player.x));
+      player.y = Math.max(r + 6, Math.min(H - r - 6, player.y));
+
+      for (const wall of wallsPx) {
+        const cx = Math.max(wall.x, Math.min(player.x, wall.x + wall.w));
+        const cy = Math.max(wall.y, Math.min(player.y, wall.y + wall.h));
+        const dx = player.x - cx;
+        const dy = player.y - cy;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const overlap = r - dist;
+          player.x += (dx / dist) * overlap;
+          player.y += (dy / dist) * overlap;
+          if (Math.abs(dx) > Math.abs(dy)) player.vx *= 0.25;
+          else player.vy *= 0.25;
+        }
+      }
+    }
+
+    function checkCollisions(now) {
+      for (const item of itemsState) {
+        if (item.collected || now < item.cooldownUntil) continue;
+        const dx = player.x - item.x;
+        const dy = player.y - item.y;
+        // Generous rounded hitbox matching word pill
+        if (Math.abs(dx) < 48 && Math.abs(dy) < 28) {
+          if (item.type === 'pp') {
+            item.collected = true;
+            item.el.classList.add('collected');
+            collectedCount++;
+            streak++;
+            score += 100 + streak * 15;
+            playTone([523.25, 659.25, 783.99], 0.16, 'triangle', 0.13);
+            spawnPopup(item.x, item.y - 18, `+${100 + streak * 15} ✓`, '#138A6E');
+            flashSpriteState(streak >= 3 ? '14_giving_star' : '12_thumbs_up', 850);
+            setBanner(`<strong>Great!</strong> <em>"${item.word}"</em> is a Past Participle!`, 'ok');
+
+            if (collectedCount >= totalPP && !portalUnlocked) {
+              portalUnlocked = true;
+              portalEl.classList.add('unlocked');
+              portalIcon.textContent = '✨';
+              portalLabel.textContent = 'ENTER!';
+              playTone([523.25, 659.25, 783.99, 1046.5], 0.22, 'sine', 0.14);
+              setBanner('<strong>Portal Unlocked!</strong> All Past Participles collected — fly into the glowing Goal Portal!', 'ok');
+            }
+            updateHUD();
+          } else {
+            // Wrong verb form: gentle knockback + diagnostic explanation
+            item.cooldownUntil = now + 1100;
+            item.el.classList.remove('wrong-hit');
+            void item.el.offsetWidth;
+            item.el.classList.add('wrong-hit');
+            streak = 0;
+            score = Math.max(0, score - 25);
+            const dist = Math.hypot(dx, dy) || 1;
+            player.vx = (dx / dist) * 320;
+            player.vy = (dy / dist) * 320;
+            clickTarget = null;
+            playTone([240, 195], 0.16, 'sawtooth', 0.08);
+            spawnPopup(item.x, item.y - 18, 'Avoid!', '#8E5CA0');
+
+            const label = item.type === 'inf' ? 'Infinitive' : 'Past Simple (different from Past Participle)';
+            flashSpriteState(item.type === 'past' ? '18_misconception' : '17_try_again', 1100);
+            setBanner(
+              `<strong>Watch out!</strong> <em>"${item.word}"</em> is <strong>${label}</strong> — look for <strong>"${item.pp}"</strong> instead.`,
+              'dx'
+            );
+            updateHUD();
+          }
+        }
+      }
+
+      // Check Destination Portal
+      const pd = Math.hypot(player.x - portalPx.x, player.y - portalPx.y);
+      if (pd < portalPx.r + 12) {
+        if (portalUnlocked) {
+          completeLevel();
+        } else if (!portalEl.dataset.nudged) {
+          portalEl.dataset.nudged = '1';
+          setTimeout(() => delete portalEl.dataset.nudged, 1600);
+          flashSpriteState('06_gentle_nudge', 1000);
+          const rem = totalPP - collectedCount;
+          setBanner(`<strong>Portal locked!</strong> Collect <strong>${rem}</strong> more Past Participle diamond${rem > 1 ? 's' : ''} first.`, 'warn');
+        }
+      }
+    }
+
+    function completeLevel() {
+      running = false;
+      clickTarget = null;
+      playerEl._controller?.setTravelMotion({ active: false });
+      playTone([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.25, 'triangle', 0.14);
+
+      const isFinal = levelIdx >= LEVELS.length - 1;
+      playerEl.setState(isFinal ? '05_mastery' : '15_applause');
+
+      if (isFinal) {
+        // Bayan LMS sims/ completion contract + SCORM 1.2 hook
+        try { window.parent.postMessage({ bayanSim: 'done' }, '*'); } catch (_) {}
+        modalTitle.textContent = 'Mission Complete! 🏆';
+        modalBody.innerHTML = `You mastered all 3 levels and collected every Past Participle diamond with a final score of <strong>${score}</strong>!`;
+        modalBtn.textContent = 'Play Again from Level 1';
+      } else {
+        modalTitle.textContent = `${LEVELS[levelIdx].name} Complete! ⭐`;
+        modalBody.innerHTML = `Awesome flight! Current score: <strong>${score}</strong>. Ready for <strong>${LEVELS[levelIdx + 1].name}</strong>?`;
+        modalBtn.textContent = `Start Level ${levelIdx + 2}`;
+      }
+      overlay.classList.remove('hidden');
+    }
+
+    // ── Main 60fps Game Loop ──
+    let lastFrame = 0;
+    function tick(now) {
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.04) : 0.016;
+      lastFrame = now;
+
+      if (running) {
+        const accel = 1150;
+        const maxSpeed = 310;
+        let ax = 0;
+        let ay = 0;
+
+        if (keys.left) ax -= 1;
+        if (keys.right) ax += 1;
+        if (keys.up) ay -= 1;
+        if (keys.down) ay += 1;
+
+        if (ax !== 0 || ay !== 0) {
+          clickTarget = null;
+          const len = Math.hypot(ax, ay);
+          player.vx += (ax / len) * accel * dt;
+          player.vy += (ay / len) * accel * dt;
+        } else if (clickTarget) {
+          const dx = clickTarget.x - player.x;
+          const dy = clickTarget.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 10) {
+            clickTarget = null;
+          } else {
+            const desiredSpeed = Math.min(maxSpeed, dist * 5.2);
+            player.vx += ((dx / dist) * desiredSpeed - player.vx) * Math.min(1, dt * 9.5);
+            player.vy += ((dy / dist) * desiredSpeed - player.vy) * Math.min(1, dt * 9.5);
+          }
+        }
+
+        // Smooth air damping
+        const drag = Math.pow(0.06, dt);
+        player.vx *= drag;
+        player.vy *= drag;
+
+        const speed = Math.hypot(player.vx, player.vy);
+        if (speed > maxSpeed) {
+          player.vx = (player.vx / speed) * maxSpeed;
+          player.vy = (player.vy / speed) * maxSpeed;
+        }
+
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+        resolveWalls();
+        checkCollisions(now);
+
+        // Drive Compa's aerodynamic banking, wing sweep, and leading gaze!
+        playerEl.placeAt(player.x, player.y, 1);
+        playerEl._controller?.setTravelMotion({
+          active: speed > 14,
+          bankDeg: Math.max(-20, Math.min(20, player.vx * 0.068)),
+          sweepDeg: Math.min(24, speed * 0.078),
+          gazeX: Math.max(-8, Math.min(8, player.vx * 0.028)),
+          gazeY: Math.max(-5, Math.min(5, player.vy * 0.022)),
+        });
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ── Input Handlers ──
+    const keyMap = {
+      ArrowUp: 'up', KeyW: 'up',
+      ArrowDown: 'down', KeyS: 'down',
+      ArrowLeft: 'left', KeyA: 'left',
+      ArrowRight: 'right', KeyD: 'right',
+    };
+    window.addEventListener('keydown', e => {
+      if (keyMap[e.code]) {
+        keys[keyMap[e.code]] = true;
+        if (running) e.preventDefault();
+      }
+    });
+    window.addEventListener('keyup', e => {
+      if (keyMap[e.code]) keys[keyMap[e.code]] = false;
+    });
+
+    // Click / Tap anywhere in arena to fly there
+    arena.addEventListener('pointerdown', e => {
+      if (!running || !overlay.classList.contains('hidden')) return;
+      const r = arena.getBoundingClientRect();
+      clickTarget = { x: e.clientX - r.left, y: e.clientY - r.top };
+      tapRing.style.left = `${clickTarget.x}px`;
+      tapRing.style.top = `${clickTarget.y}px`;
+      tapRing.classList.remove('show');
+      void tapRing.offsetWidth;
+      tapRing.classList.add('show');
+    });
+
+    // Touch D-Pad
+    document.querySelectorAll('.dpad button').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = () => { keys[dir] = true; };
+      const off = () => { keys[dir] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
+    });
+
+    // Modal Start / Next Level
+    modalBtn.addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      if (modalBtn.textContent.includes('Play Again')) {
+        levelIdx = 0;
+        score = 0;
+        streak = 0;
+      } else if (modalBtn.textContent.includes('Start Level 2')) {
+        levelIdx = 1;
+      } else if (modalBtn.textContent.includes('Start Level 3')) {
+        levelIdx = 2;
+      }
+      layoutLevel(levelIdx);
+      running = true;
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      streak = 0;
+      layoutLevel(levelIdx);
+      running = true;
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? '🔊 SFX' : '🔇 Muted';
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', e => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      e.currentTarget.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+    });
+
+    window.addEventListener('resize', () => {
+      if (!running) layoutLevel(levelIdx);
+    });
+
+    // Initial layout & start loop
+    requestAnimationFrame(() => {
+      layoutLevel(0);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

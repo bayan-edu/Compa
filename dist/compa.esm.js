@@ -1,4 +1,4 @@
-/* @bayan-edu/compa v1.4.0 — The Luminous Sprite (Zero-Dependency Companion) */
+/* @bayan-edu/compa v1.5.0 — The Luminous Sprite (Zero-Dependency Companion) */
 /**
  * The Luminous Sprite — Canonical Rig Specification & State Table (v1.3.0)
  * 19 states:
