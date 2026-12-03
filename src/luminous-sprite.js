@@ -153,7 +153,7 @@ export class LuminousSpriteController {
       hearts: qa('[data-heart]'),
       starBody: q('[data-star-body]'),
       starTwinkles: qa('[data-star-twinkle]'),
-      clapSpark: q('[data-clap-spark]'),
+      clapBadge: q('[data-clap-badge]'),
       confetti: qa('[data-confetti]'),
       burstRing: q('[data-burst-ring]'),
       retryArrow: q('[data-retry-arrow]'),
@@ -546,13 +546,12 @@ export class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause: Crisp rectified chest-clap (tips physically meet at center, joyful upward hop, zero head-shake)
-    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.6)), 2) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 6.8 * gestureAmp : 0;
-    const clapTilt = !this.reducedMotion && isApplause ? -clapBeat * 2.5 * gestureAmp : 0;
-    // As clapBeat -> 1, left leaf shifts right (+10px) & rotates inward (+14deg), right leaf mirrors (-10px, -14deg)
-    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 10.5 * Math.min(1.2, gestureAmp) : 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.2, gestureAmp) : 0;
+    // 15_applause (Ovation): Joyful raised V-cheer wing flutter + upbeat celebratory hop
+    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 8.4) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 8.5 * gestureAmp : 0;
+    const clapTilt = !this.reducedMotion && isApplause ? Math.sin(t * 4.2) * 3.2 * gestureAmp : 0;
+    const clapInwardTx = 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? (clapBeat - 0.5) * 18 * gestureAmp : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -741,12 +740,15 @@ export class LuminousSpriteController {
       });
     }
 
-    // 15: Applause Impact Spark + Confetti
+    // 15: Ovation Clapping Badge + Confetti
     if (isApplause) {
-      if (this.els.clapSpark) {
-        const sparkVis = !this.reducedMotion && clapBeat > 0.65 ? (clapBeat - 0.65) / 0.35 : 0;
-        this.els.clapSpark.setAttribute('opacity', sparkVis.toFixed(2));
-        this.els.clapSpark.setAttribute('transform', `translate(0,22) scale(${(0.6 + sparkVis * 0.65).toFixed(2)})`);
+      if (this.els.clapBadge) {
+        const badgePulse = this.reducedMotion ? 1 : 0.94 + clapBeat * 0.14;
+        const badgeBob = this.reducedMotion ? 0 : -clapBeat * 4.5;
+        this.els.clapBadge.setAttribute(
+          'transform',
+          `translate(0,${(-108 + badgeBob).toFixed(2)}) scale(${(ps * badgePulse).toFixed(3)})`
+        );
       }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {

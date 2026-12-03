@@ -395,22 +395,22 @@ const STATES = Object.freeze({
     id: '15_applause',
     alias: 'applause',
     category: 'encouragement',
-    label: '15 / APPLAUSE',
-    labelAr: '15 / تصفيق',
+    label: '15 / OVATION',
+    labelAr: '15 / تصفيق واحتفال',
     body_tx: 200,
-    body_ty: 182,
-    body_rot: -3,
-    // Leaves angled inward in front of chest so tips physically meet on each clap beat
-    l_leaf: [-22, 62, 26, 0.94],
-    r_leaf: [22, 62, -26, 0.94],
+    body_ty: 178,
+    body_rot: 0,
+    // Joyful raised V-cheer wings behind body (clear visor, unmistakable celebration)
+    l_leaf: [-56, 8, -14, 1.04],
+    r_leaf: [56, 8, 14, 1.04],
     eyes: 'happy',
     eye_dx: 0,
     eye_dy: -2,
     spark: null,
     spark_mode: 'none',
     prop: 'applause',
-    shadow_scale: 0.84,
-    leaves_in_front: true,
+    shadow_scale: 0.82,
+    leaves_in_front: false,
   },
   '16_high_five': {
     id: '16_high_five',
@@ -904,19 +904,26 @@ function buildSpriteSvg(prefix) {
         <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
       </g>
 
-      <!-- 15: Applause Chest-Clap Impact Spark + Confetti -->
+      <!-- 15: Ovation / Applause — Luminous Clapping Badge + Rising Confetti -->
       <g data-prop="applause" opacity="0">
-        <!-- Micro impact starburst right where the two leaf tips meet -->
-        <g data-clap-spark transform="translate(0,18) scale(0)" opacity="0">
-          <line x1="-18" y1="-8" x2="-9" y2="-4" stroke="#F6DF98" stroke-width="2.8" stroke-linecap="round"/>
-          <line x1="18" y1="-8" x2="9" y2="-4" stroke="#5EF2DF" stroke-width="2.8" stroke-linecap="round"/>
-          <line x1="0" y1="-20" x2="0" y2="-10" stroke="#FFF4CC" stroke-width="2.8" stroke-linecap="round"/>
+        <g data-clap-badge transform="translate(0,-108) scale(0)">
+          <circle r="24" fill="#112E54" stroke="#5EF2DF" stroke-width="2" opacity="0.94"/>
+          <!-- Back hand (turquoise) -->
+          <path d="M -9,9 L -13,-2 C -14,-5 -11,-7 -9,-5 L -4,1 L -6,-9 C -6,-12 -3,-13 -2,-10 L 1,-1 L 2,-9 C 3,-12 6,-11 6,-8 L 5,5 C 4,10 -1,13 -6,12 Z"
+                fill="#5EF2DF" opacity="0.72" transform="translate(-3,-2) rotate(-14)"/>
+          <!-- Front hand (gold) -->
+          <path d="M -8,9 L -12,-2 C -13,-5 -10,-7 -8,-5 L -3,1 L -5,-9 C -5,-12 -2,-13 -1,-10 L 2,-1 L 3,-9 C 4,-12 7,-11 7,-8 L 6,5 C 5,10 0,13 -5,12 Z"
+                fill="#F6DF98" transform="translate(4,1) rotate(12)"/>
+          <!-- Tiny clap motion rays -->
+          <line x1="-14" y1="-15" x2="-9" y2="-11" stroke="#FFF4CC" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="14" y1="-15" x2="9" y2="-11" stroke="#5EF2DF" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="0" y1="-19" x2="0" y2="-14" stroke="#F6DF98" stroke-width="2.2" stroke-linecap="round"/>
         </g>
-        <rect data-confetti="0" x="-52" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
-        <circle data-confetti="1" cx="50" cy="-94" r="4.8" fill="#F6DF98"/>
-        <rect data-confetti="2" x="-24" y="-108" width="7" height="11" rx="2.5" fill="#F5D076"/>
-        <circle data-confetti="3" cx="24" cy="-106" r="4.2" fill="#40B4B4"/>
-        <path data-confetti="4" d="M 0,-116 L 3,-109 L 10,-106 L 3,-103 L 0,-96 L -3,-103 L -10,-106 L -3,-109 Z" fill="#FF6B8A"/>
+        <rect data-confetti="0" x="-58" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
+        <circle data-confetti="1" cx="56" cy="-94" r="4.8" fill="#F6DF98"/>
+        <rect data-confetti="2" x="-38" y="-116" width="7" height="11" rx="2.5" fill="#F5D076"/>
+        <circle data-confetti="3" cx="38" cy="-114" r="4.2" fill="#40B4B4"/>
+        <path data-confetti="4" d="M -62,-62 L -59,-56 L -53,-54 L -59,-52 L -62,-46 L -65,-52 L -71,-54 L -65,-56 Z" fill="#FF6B8A"/>
       </g>
 
       <!-- 16: High-Five Radial Burst Ring -->
@@ -1114,7 +1121,7 @@ class LuminousSpriteController {
       hearts: qa('[data-heart]'),
       starBody: q('[data-star-body]'),
       starTwinkles: qa('[data-star-twinkle]'),
-      clapSpark: q('[data-clap-spark]'),
+      clapBadge: q('[data-clap-badge]'),
       confetti: qa('[data-confetti]'),
       burstRing: q('[data-burst-ring]'),
       retryArrow: q('[data-retry-arrow]'),
@@ -1507,13 +1514,12 @@ class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause: Crisp rectified chest-clap (tips physically meet at center, joyful upward hop, zero head-shake)
-    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.6)), 2) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 6.8 * gestureAmp : 0;
-    const clapTilt = !this.reducedMotion && isApplause ? -clapBeat * 2.5 * gestureAmp : 0;
-    // As clapBeat -> 1, left leaf shifts right (+10px) & rotates inward (+14deg), right leaf mirrors (-10px, -14deg)
-    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 10.5 * Math.min(1.2, gestureAmp) : 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.2, gestureAmp) : 0;
+    // 15_applause (Ovation): Joyful raised V-cheer wing flutter + upbeat celebratory hop
+    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 8.4) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 8.5 * gestureAmp : 0;
+    const clapTilt = !this.reducedMotion && isApplause ? Math.sin(t * 4.2) * 3.2 * gestureAmp : 0;
+    const clapInwardTx = 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? (clapBeat - 0.5) * 18 * gestureAmp : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -1702,12 +1708,15 @@ class LuminousSpriteController {
       });
     }
 
-    // 15: Applause Impact Spark + Confetti
+    // 15: Ovation Clapping Badge + Confetti
     if (isApplause) {
-      if (this.els.clapSpark) {
-        const sparkVis = !this.reducedMotion && clapBeat > 0.65 ? (clapBeat - 0.65) / 0.35 : 0;
-        this.els.clapSpark.setAttribute('opacity', sparkVis.toFixed(2));
-        this.els.clapSpark.setAttribute('transform', `translate(0,22) scale(${(0.6 + sparkVis * 0.65).toFixed(2)})`);
+      if (this.els.clapBadge) {
+        const badgePulse = this.reducedMotion ? 1 : 0.94 + clapBeat * 0.14;
+        const badgeBob = this.reducedMotion ? 0 : -clapBeat * 4.5;
+        this.els.clapBadge.setAttribute(
+          'transform',
+          `translate(0,${(-108 + badgeBob).toFixed(2)}) scale(${(ps * badgePulse).toFixed(3)})`
+        );
       }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {
