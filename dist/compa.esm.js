@@ -892,25 +892,26 @@ function buildSpriteSvg(prefix) {
         </g>
       </g>
 
-      <!-- 14: Giving Golden Star -->
-      <g data-prop="star" transform="translate(0,-108) scale(0)" opacity="0">
-        <circle r="34" fill="url(#${p}-spark-halo)" opacity="0.72"/>
+      <!-- 14: Giving Golden Star (enlarged 1.28x) -->
+      <g data-prop="star" transform="translate(0,-114) scale(0)" opacity="0">
+        <circle r="44" fill="url(#${p}-spark-halo)" opacity="0.78"/>
         <g data-star-body>
-          <path d="M 0,-26 L 7.4,-8.6 L 26,-6.8 L 11.8,5.4 L 16.1,23.8 L 0,13.8 L -16.1,23.8 L -11.8,5.4 L -26,-6.8 L -7.4,-8.6 Z"
-                fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M 0,-21 L 4.5,-7 L 0,-2 L -4.5,-7 Z" fill="#FFFFFF" opacity="0.55"/>
+          <g transform="scale(1.28)">
+            <path d="M 0,-26 L 7.4,-8.6 L 26,-6.8 L 11.8,5.4 L 16.1,23.8 L 0,13.8 L -16.1,23.8 L -11.8,5.4 L -26,-6.8 L -7.4,-8.6 Z"
+                  fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M 0,-21 L 4.5,-7 L 0,-2 L -4.5,-7 Z" fill="#FFFFFF" opacity="0.55"/>
+          </g>
         </g>
-        <circle data-star-twinkle="0" cx="-34" cy="-12" r="3.4" fill="#5EF2DF"/>
-        <circle data-star-twinkle="1" cx="35" cy="-10" r="3.8" fill="#F6DF98"/>
-        <circle data-star-twinkle="2" cx="-24" cy="20" r="2.6" fill="#F6DF98"/>
-        <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
+        <circle data-star-twinkle="0" cx="-44" cy="-16" r="4.2" fill="#5EF2DF"/>
+        <circle data-star-twinkle="1" cx="45" cy="-14" r="4.6" fill="#F6DF98"/>
+        <circle data-star-twinkle="2" cx="-32" cy="25" r="3.3" fill="#F6DF98"/>
+        <circle data-star-twinkle="3" cx="34" cy="23" r="3.5" fill="#5EF2DF"/>
       </g>
 
       <!-- 15: Applause — Clean Sonic Clap Ripple where tilted leaf tips meet + subtle festive dots -->
       <g data-prop="applause" opacity="0">
-        <g data-clap-ripple transform="translate(0,36) scale(0)" opacity="0">
-          <circle r="16" fill="none" stroke="#F6DF98" stroke-width="2.6"/>
-          <circle r="24" fill="none" stroke="#5EF2DF" stroke-width="1.8" opacity="0.7"/>
+        <g data-clap-ripple transform="translate(0,36) scale(0.9)" opacity="0">
+          <circle r="22" fill="url(#${p}-spark-halo)" opacity="0.55"/>
         </g>
         <circle data-confetti="0" cx="-52" cy="-78" r="4.4" fill="#5EF2DF"/>
         <circle data-confetti="1" cx="52" cy="-82" r="4.8" fill="#F6DF98"/>
@@ -1507,12 +1508,12 @@ class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause: Crisp percussive tilted-leaf clap below visor (48deg -> 68deg snap at y=+36)
-    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.8)), 3) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 5.5 * gestureAmp : 0;
+    // 15_applause: Soft, gentle sinusoidal tilted-leaf clap below visor (no sharp pulse)
+    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 5.0) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 2.6 * gestureAmp : 0;
     const clapTilt = 0;
-    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 3.5 : 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 20 * Math.min(1.15, gestureAmp) : 0;
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 2.4 : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.1, gestureAmp) : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -1691,7 +1692,7 @@ class LuminousSpriteController {
     if (isStar && this.els.props.star) {
       const starBob = this.reducedMotion ? 0 : Math.sin(t * 3.4) * 5;
       const starTilt = this.reducedMotion ? 0 : Math.sin(t * 2.6) * 11 * gestureAmp;
-      this.els.props.star.setAttribute('transform', `translate(0,${(-108 + starBob).toFixed(2)}) scale(${ps.toFixed(3)})`);
+      this.els.props.star.setAttribute('transform', `translate(0,${(-114 + starBob).toFixed(2)}) scale(${ps.toFixed(3)})`);
       if (this.els.starBody) {
         this.els.starBody.setAttribute('transform', `rotate(${starTilt.toFixed(2)})`);
       }
@@ -1701,13 +1702,13 @@ class LuminousSpriteController {
       });
     }
 
-    // 15: Tilted-Leaf Applause Sonic Ripple + Confetti
+    // 15: Soft Tilted-Leaf Applause Glow + Confetti
     if (isApplause) {
       if (this.els.clapRipple) {
-        const ripVis = !this.reducedMotion && clapBeat > 0.5 ? (clapBeat - 0.5) / 0.5 : 0;
-        const ripScale = 0.55 + ripVis * 0.85;
-        this.els.clapRipple.setAttribute('opacity', (ripVis * 0.9).toFixed(2));
-        this.els.clapRipple.setAttribute('transform', `translate(0,36) scale(${ripScale.toFixed(2)})`);
+        const glowOp = this.reducedMotion ? 0.25 : 0.14 + clapBeat * 0.34;
+        const glowScale = 0.85 + clapBeat * 0.22;
+        this.els.clapRipple.setAttribute('opacity', glowOp.toFixed(2));
+        this.els.clapRipple.setAttribute('transform', `translate(0,36) scale(${glowScale.toFixed(2)})`);
       }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {

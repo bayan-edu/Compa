@@ -327,25 +327,26 @@ export function buildSpriteSvg(prefix) {
         </g>
       </g>
 
-      <!-- 14: Giving Golden Star -->
-      <g data-prop="star" transform="translate(0,-108) scale(0)" opacity="0">
-        <circle r="34" fill="url(#${p}-spark-halo)" opacity="0.72"/>
+      <!-- 14: Giving Golden Star (enlarged 1.28x) -->
+      <g data-prop="star" transform="translate(0,-114) scale(0)" opacity="0">
+        <circle r="44" fill="url(#${p}-spark-halo)" opacity="0.78"/>
         <g data-star-body>
-          <path d="M 0,-26 L 7.4,-8.6 L 26,-6.8 L 11.8,5.4 L 16.1,23.8 L 0,13.8 L -16.1,23.8 L -11.8,5.4 L -26,-6.8 L -7.4,-8.6 Z"
-                fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M 0,-21 L 4.5,-7 L 0,-2 L -4.5,-7 Z" fill="#FFFFFF" opacity="0.55"/>
+          <g transform="scale(1.28)">
+            <path d="M 0,-26 L 7.4,-8.6 L 26,-6.8 L 11.8,5.4 L 16.1,23.8 L 0,13.8 L -16.1,23.8 L -11.8,5.4 L -26,-6.8 L -7.4,-8.6 Z"
+                  fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M 0,-21 L 4.5,-7 L 0,-2 L -4.5,-7 Z" fill="#FFFFFF" opacity="0.55"/>
+          </g>
         </g>
-        <circle data-star-twinkle="0" cx="-34" cy="-12" r="3.4" fill="#5EF2DF"/>
-        <circle data-star-twinkle="1" cx="35" cy="-10" r="3.8" fill="#F6DF98"/>
-        <circle data-star-twinkle="2" cx="-24" cy="20" r="2.6" fill="#F6DF98"/>
-        <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
+        <circle data-star-twinkle="0" cx="-44" cy="-16" r="4.2" fill="#5EF2DF"/>
+        <circle data-star-twinkle="1" cx="45" cy="-14" r="4.6" fill="#F6DF98"/>
+        <circle data-star-twinkle="2" cx="-32" cy="25" r="3.3" fill="#F6DF98"/>
+        <circle data-star-twinkle="3" cx="34" cy="23" r="3.5" fill="#5EF2DF"/>
       </g>
 
       <!-- 15: Applause — Clean Sonic Clap Ripple where tilted leaf tips meet + subtle festive dots -->
       <g data-prop="applause" opacity="0">
-        <g data-clap-ripple transform="translate(0,36) scale(0)" opacity="0">
-          <circle r="16" fill="none" stroke="#F6DF98" stroke-width="2.6"/>
-          <circle r="24" fill="none" stroke="#5EF2DF" stroke-width="1.8" opacity="0.7"/>
+        <g data-clap-ripple transform="translate(0,36) scale(0.9)" opacity="0">
+          <circle r="22" fill="url(#${p}-spark-halo)" opacity="0.55"/>
         </g>
         <circle data-confetti="0" cx="-52" cy="-78" r="4.4" fill="#5EF2DF"/>
         <circle data-confetti="1" cx="52" cy="-82" r="4.8" fill="#F6DF98"/>

@@ -546,12 +546,12 @@ export class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause: Crisp percussive tilted-leaf clap below visor (48deg -> 68deg snap at y=+36)
-    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.8)), 3) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 5.5 * gestureAmp : 0;
+    // 15_applause: Soft, gentle sinusoidal tilted-leaf clap below visor (no sharp pulse)
+    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 5.0) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 2.6 * gestureAmp : 0;
     const clapTilt = 0;
-    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 3.5 : 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 20 * Math.min(1.15, gestureAmp) : 0;
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 2.4 : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.1, gestureAmp) : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -730,7 +730,7 @@ export class LuminousSpriteController {
     if (isStar && this.els.props.star) {
       const starBob = this.reducedMotion ? 0 : Math.sin(t * 3.4) * 5;
       const starTilt = this.reducedMotion ? 0 : Math.sin(t * 2.6) * 11 * gestureAmp;
-      this.els.props.star.setAttribute('transform', `translate(0,${(-108 + starBob).toFixed(2)}) scale(${ps.toFixed(3)})`);
+      this.els.props.star.setAttribute('transform', `translate(0,${(-114 + starBob).toFixed(2)}) scale(${ps.toFixed(3)})`);
       if (this.els.starBody) {
         this.els.starBody.setAttribute('transform', `rotate(${starTilt.toFixed(2)})`);
       }
@@ -740,13 +740,13 @@ export class LuminousSpriteController {
       });
     }
 
-    // 15: Tilted-Leaf Applause Sonic Ripple + Confetti
+    // 15: Soft Tilted-Leaf Applause Glow + Confetti
     if (isApplause) {
       if (this.els.clapRipple) {
-        const ripVis = !this.reducedMotion && clapBeat > 0.5 ? (clapBeat - 0.5) / 0.5 : 0;
-        const ripScale = 0.55 + ripVis * 0.85;
-        this.els.clapRipple.setAttribute('opacity', (ripVis * 0.9).toFixed(2));
-        this.els.clapRipple.setAttribute('transform', `translate(0,36) scale(${ripScale.toFixed(2)})`);
+        const glowOp = this.reducedMotion ? 0.25 : 0.14 + clapBeat * 0.34;
+        const glowScale = 0.85 + clapBeat * 0.22;
+        this.els.clapRipple.setAttribute('opacity', glowOp.toFixed(2));
+        this.els.clapRipple.setAttribute('transform', `translate(0,36) scale(${glowScale.toFixed(2)})`);
       }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {
