@@ -1508,12 +1508,12 @@ class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause: Soft, gentle sinusoidal tilted-leaf clap below visor (no sharp pulse)
-    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 5.0) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 2.6 * gestureAmp : 0;
-    const clapTilt = 0;
-    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 2.4 : 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 14 * Math.min(1.1, gestureAmp) : 0;
+    // 15_applause: Lively, upbeat celebratory clap (~2.3 claps/sec, smooth sine — zero harsh strobe)
+    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 14.5) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 5.4 * gestureAmp : 0;
+    const clapTilt = !this.reducedMotion && isApplause ? Math.sin(t * 7.25) * 2.4 * gestureAmp : 0;
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 4.0 : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 21 * Math.min(1.15, gestureAmp) : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -1715,7 +1715,7 @@ class LuminousSpriteController {
           cEl.setAttribute('opacity', '0.9');
           return;
         }
-        const cycle = (stElapsed * 0.85 + idx * 0.2) % 1;
+        const cycle = (stElapsed * 1.25 + idx * 0.2) % 1;
         const dy = -cycle * 24 * gestureAmp;
         const dx = Math.sin(t * 5 + idx * 1.7) * 5;
         const op = cycle < 0.2 ? cycle / 0.2 : cycle > 0.75 ? (1 - cycle) / 0.25 : 1;
