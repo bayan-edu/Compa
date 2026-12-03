@@ -1,0 +1,23 @@
+{
+  "name": "@bayan-edu/compa",
+  "version": "1.0.0",
+  "description": "The Luminous Sprite — Zero-dependency interactive e-learning companion for Bayan LMS (bayanclass.com) and SCORM 1.2 lessons.",
+  "type": "module",
+  "main": "dist/compa.scorm.js",
+  "module": "dist/compa.esm.js",
+  "exports": {
+    ".": {
+      "import": "./dist/compa.esm.js",
+      "default": "./dist/compa.scorm.js"
+    },
+    "./rig-spec": "./spec/luminous_sprite_rig_spec.json"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/compa.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

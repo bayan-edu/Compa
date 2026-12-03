@@ -1,0 +1,300 @@
+{
+  "companion": "The Luminous Sprite",
+  "version": "1.0.0",
+  "leafGeometrySource": "Direct 1:1 contour extraction from bayan-horizontal-lockup.png",
+  "colors": {
+    "bg": "#F6F7FA",
+    "surface": "#FFFFFF",
+    "grid": "#E1E6EE",
+    "navy": "#184478",
+    "navy_deep": "#0D2747",
+    "turquoise": "#40B4B4",
+    "turquoise_glow": "#5EF2DF",
+    "gold": "#D4B46C",
+    "gold_glow": "#F5D076",
+    "ceramic_light": "#FFFFFF",
+    "ceramic_mid": "#F2F4F7",
+    "ceramic_shade": "#DCE2EA",
+    "muted": "#64748B"
+  },
+  "rigLayers": [
+    "ground-shadow",
+    "leaf-left-turquoise",
+    "leaf-right-gold",
+    "body-ceramic",
+    "visor-glass",
+    "visor-eyes",
+    "spark-accent"
+  ],
+  "motionPhysics": {
+    "primaryCurve": [
+      0.22,
+      1.0,
+      0.36,
+      1.0
+    ],
+    "leafFollowThroughLagMs": 60,
+    "blinkIntervalMs": [
+      3200,
+      5400
+    ],
+    "ageTuning": {
+      "youngLearners_6_11": {
+        "idleFloatPx": 6,
+        "springOvershoot": 1.08,
+        "masteryBounce": true
+      },
+      "teensAndOlder_12_18": {
+        "idleFloatPx": 3,
+        "springOvershoot": 1.0,
+        "masteryBounce": false
+      }
+    },
+    "reducedMotionFallback": {
+      "transition": "opacity",
+      "durationMs": 180,
+      "disableIdleFloat": true
+    }
+  },
+  "states": [
+    {
+      "id": "01_parked",
+      "label": "01 / PARKED",
+      "rigParams": {
+        "body_ty": 214,
+        "body_rot": 0,
+        "l_leaf": [
+          -44,
+          72,
+          -16,
+          0.88
+        ],
+        "r_leaf": [
+          44,
+          72,
+          16,
+          0.88
+        ],
+        "eyes": "sleep",
+        "shadow_scale": 1.08,
+        "leaves_in_front": true
+      }
+    },
+    {
+      "id": "02_idle",
+      "label": "02 / IDLE",
+      "rigParams": {
+        "body_ty": 198,
+        "body_rot": 0,
+        "l_leaf": [
+          -56,
+          26,
+          -34,
+          0.92
+        ],
+        "r_leaf": [
+          56,
+          26,
+          34,
+          0.92
+        ],
+        "eyes": "normal",
+        "shadow_scale": 0.95
+      }
+    },
+    {
+      "id": "03_directing",
+      "label": "03 / DIRECTING",
+      "rigParams": {
+        "body_tx": 196,
+        "body_ty": 196,
+        "body_rot": 14,
+        "l_leaf": [
+          -48,
+          36,
+          -68,
+          0.88
+        ],
+        "r_leaf": [
+          54,
+          18,
+          72,
+          0.95
+        ],
+        "eyes": "normal",
+        "eye_dx": 10,
+        "eye_dy": 0,
+        "shadow_scale": 0.94,
+        "leaves_in_front": true
+      }
+    },
+    {
+      "id": "04_thinking",
+      "label": "04 / THINKING",
+      "rigParams": {
+        "body_ty": 194,
+        "body_rot": -8,
+        "l_leaf": [
+          -52,
+          54,
+          -142,
+          0.9
+        ],
+        "r_leaf": [
+          56,
+          24,
+          58,
+          0.9
+        ],
+        "eyes": "normal",
+        "eye_dx": 5,
+        "eye_dy": -5,
+        "spark": [
+          48,
+          -64
+        ],
+        "shadow_scale": 0.92
+      }
+    },
+    {
+      "id": "05_mastery",
+      "label": "05 / MASTERY",
+      "rigParams": {
+        "body_ty": 172,
+        "body_rot": 0,
+        "l_leaf": [
+          -58,
+          12,
+          -24,
+          1.05
+        ],
+        "r_leaf": [
+          58,
+          12,
+          24,
+          1.05
+        ],
+        "eyes": "happy",
+        "shadow_scale": 0.78
+      }
+    },
+    {
+      "id": "06_gentle_nudge",
+      "label": "06 / GENTLE NUDGE",
+      "rigParams": {
+        "body_ty": 202,
+        "body_rot": 11,
+        "l_leaf": [
+          -54,
+          48,
+          -120,
+          0.88
+        ],
+        "r_leaf": [
+          54,
+          48,
+          120,
+          0.88
+        ],
+        "eyes": "nudge",
+        "eye_dx": 2,
+        "eye_dy": 2,
+        "shadow_scale": 0.98
+      }
+    },
+    {
+      "id": "07_listening",
+      "label": "07 / LISTENING",
+      "rigParams": {
+        "body_ty": 194,
+        "body_rot": -4,
+        "l_leaf": [
+          -54,
+          10,
+          -14,
+          0.94
+        ],
+        "r_leaf": [
+          54,
+          10,
+          14,
+          0.94
+        ],
+        "eyes": "wide",
+        "eye_dy": -2,
+        "shadow_scale": 0.92
+      }
+    },
+    {
+      "id": "08_insight",
+      "label": "08 / INSIGHT",
+      "rigParams": {
+        "body_ty": 178,
+        "body_rot": 0,
+        "l_leaf": [
+          -56,
+          14,
+          -18,
+          0.98
+        ],
+        "r_leaf": [
+          56,
+          14,
+          18,
+          0.98
+        ],
+        "eyes": "wide",
+        "eye_dy": -3,
+        "spark": [
+          0,
+          -96
+        ],
+        "shadow_scale": 0.82
+      }
+    },
+    {
+      "id": "09_loading",
+      "label": "09 / LOADING",
+      "rigParams": {
+        "body_ty": 196,
+        "body_rot": 0,
+        "l_leaf": [
+          -60,
+          22,
+          -46,
+          0.9
+        ],
+        "r_leaf": [
+          60,
+          22,
+          46,
+          0.9
+        ],
+        "eyes": "loading",
+        "shadow_scale": 0.94
+      }
+    },
+    {
+      "id": "10_welcome",
+      "label": "10 / WELCOME",
+      "rigParams": {
+        "body_ty": 188,
+        "body_rot": -6,
+        "l_leaf": [
+          -54,
+          34,
+          -42,
+          0.92
+        ],
+        "r_leaf": [
+          56,
+          -4,
+          18,
+          1.0
+        ],
+        "eyes": "happy",
+        "shadow_scale": 0.88
+      }
+    }
+  ]
+}

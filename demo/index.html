@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compa — The Luminous Sprite Motion Studio</title>
+  <style>
+    :root {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --surface-2: #EEF2F7;
+      --border: #DCE2EA;
+      --text: #0D2747;
+      --muted: #5A6B82;
+      --accent: #184478;
+      --teal: #40B4B4;
+      --gold: #D4B46C;
+      --grid: rgba(24, 68, 120, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0A1525;
+      --surface: #112138;
+      --surface-2: #182C4A;
+      --border: #243C61;
+      --text: #EBF2FA;
+      --muted: #93A7C2;
+      --accent: #5EF2DF;
+      --grid: rgba(94, 242, 223, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Readex Pro', 'Almarai', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 220ms ease, color 220ms ease;
+    }
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .pill:hover { border-color: var(--teal); }
+    .pill[aria-pressed="true"] {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    html[data-theme="dark"] .pill[aria-pressed="true"] {
+      background: #40B4B4;
+      color: #061524;
+      border-color: #40B4B4;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      box-shadow: 0 14px 36px rgba(13, 39, 71, 0.06);
+    }
+    .stage-meta {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+    .stage-hint {
+      position: absolute;
+      bottom: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .state-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .state-btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .state-btn.active {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    html[data-theme="dark"] .state-btn.active {
+      background: #40B4B4;
+      color: #061524;
+      border-color: #40B4B4;
+    }
+    .state-btn small {
+      font-weight: 600;
+      opacity: 0.72;
+      font-size: 11px;
+    }
+    .scenario-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--teal);
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <header>
+      <div>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio</h1>
+        <p class="brand-sub">Zero-dependency Bayan LMS &amp; SCORM 1.2 companion • +60ms leaf follow-through • 2.5D gaze parallax</p>
+      </div>
+      <div class="toggles">
+        <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
+        <button class="pill" id="btn-age" aria-pressed="true">Age: Young (6–11)</button>
+        <button class="pill" id="btn-reduced" aria-pressed="false">Reduced Motion</button>
+        <button class="pill" id="btn-blink">Trigger Blink</button>
+      </div>
+    </header>
+
+    <section class="stage-card" id="stage">
+      <div class="stage-meta">
+        <span class="badge" id="active-label">02 / IDLE</span>
+        <span class="badge" id="physics-label">Young • +60ms leaf lag</span>
+      </div>
+
+      <luminous-sprite id="sprite" state="02_idle" age-tier="young" size="250"></luminous-sprite>
+
+      <div class="stage-hint">Move cursor across the stage to test live 2.5D visor &amp; eye gaze tracking</div>
+    </section>
+
+    <aside class="panel">
+      <div>
+        <p class="section-label">10 Canonical Rig States</p>
+        <div class="state-grid" id="state-grid"></div>
+      </div>
+
+      <div>
+        <p class="section-label">Audio Envelope (AUDIO_ENV)</p>
+        <div class="slider-row">
+          <input type="range" id="audio-slider" min="0" max="1" step="0.02" value="0" />
+          <button class="pill" id="btn-voice" aria-pressed="false">Simulate Voice</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="section-label">Bayan LMS &amp; SCORM Scenario Presets</p>
+        <div class="scenario-row">
+          <button class="pill" data-preset="nudge-en">Gentle Nudge (EN)</button>
+          <button class="pill" data-preset="dx-ar">تشخيص dx_codes (AR)</button>
+          <button class="pill" data-preset="listen-ar">قراءة صوتية (AR)</button>
+          <button class="pill" data-preset="mastery-ar">إتقان + نجوم (AR)</button>
+          <button class="pill" data-preset="parked">Parked Reading</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../dist/compa.scorm.js"></script>
+  <script>
+    const { STATE_LIST, bindBayanEvents } = window.Compa;
+    const sprite = document.getElementById('sprite');
+    const stage = document.getElementById('stage');
+    const grid = document.getElementById('state-grid');
+    const activeLabel = document.getElementById('active-label');
+    const physicsLabel = document.getElementById('physics-label');
+    const audioSlider = document.getElementById('audio-slider');
+    const btnVoice = document.getElementById('btn-voice');
+
+    bindBayanEvents(sprite);
+
+    const buttons = new Map();
+    for (const st of STATE_LIST) {
+      const btn = document.createElement('button');
+      btn.className = 'state-btn' + (st.id === '02_idle' ? ' active' : '');
+      btn.innerHTML = `<span>${st.label}</span><small>${st.eyes}</small>`;
+      btn.addEventListener('click', () => selectState(st.id));
+      grid.appendChild(btn);
+      buttons.set(st.id, btn);
+    }
+
+    function selectState(id) {
+      sprite.setState(id);
+      const st = STATE_LIST.find(s => s.id === id);
+      activeLabel.textContent = st ? st.label : id;
+      for (const [k, b] of buttons) b.classList.toggle('active', k === id);
+    }
+
+    // Live 2.5D cursor gaze tracking
+    stage.addEventListener('pointermove', e => {
+      const r = stage.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      sprite.lookAt(nx, ny);
+    });
+    stage.addEventListener('pointerleave', () => sprite.resetGaze());
+
+    // Theme toggle (syncs via Bayan's document.documentElement.dataset.theme)
+    const btnTheme = document.getElementById('btn-theme');
+    btnTheme.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      btnTheme.setAttribute('aria-pressed', String(!isDark));
+    });
+
+    // Age tier toggle
+    const btnAge = document.getElementById('btn-age');
+    let isYoung = true;
+    btnAge.addEventListener('click', () => {
+      isYoung = !isYoung;
+      sprite.setAgeTier(isYoung ? 'young' : 'teen');
+      btnAge.textContent = isYoung ? 'Age: Young (6–11)' : 'Age: Teen (12–18)';
+      btnAge.setAttribute('aria-pressed', String(isYoung));
+      physicsLabel.textContent = isYoung ? 'Young • +60ms leaf lag' : 'Teen • Critically damped';
+    });
+
+    // Reduced motion toggle
+    const btnReduced = document.getElementById('btn-reduced');
+    let isReduced = false;
+    btnReduced.addEventListener('click', () => {
+      isReduced = !isReduced;
+      sprite.setReducedMotion(isReduced);
+      btnReduced.setAttribute('aria-pressed', String(isReduced));
+    });
+
+    document.getElementById('btn-blink').addEventListener('click', () => sprite.blink());
+
+    // Audio envelope control
+    let voiceRaf = null;
+    audioSlider.addEventListener('input', () => {
+      sprite.setAudioLevel(parseFloat(audioSlider.value));
+    });
+    btnVoice.addEventListener('click', () => {
+      if (voiceRaf) {
+        cancelAnimationFrame(voiceRaf);
+        voiceRaf = null;
+        btnVoice.setAttribute('aria-pressed', 'false');
+        audioSlider.value = '0';
+        sprite.setAudioLevel(0);
+        return;
+      }
+      btnVoice.setAttribute('aria-pressed', 'true');
+      const start = performance.now();
+      const loop = ts => {
+        const s = (ts - start) / 1000;
+        const env = Math.max(0, Math.min(1, 0.45 + 0.35 * Math.sin(s * 9.5) + 0.2 * Math.sin(s * 23)));
+        audioSlider.value = env.toFixed(2);
+        sprite.setAudioLevel(env);
+        voiceRaf = requestAnimationFrame(loop);
+      };
+      voiceRaf = requestAnimationFrame(loop);
+    });
+
+    // Bayan LMS scenario presets via CustomEvent('bayan:companion')
+    const PRESETS = {
+      'nudge-en': {
+        state: '06_gentle_nudge',
+        tone: 'neutral',
+        dir: 'ltr',
+        text: 'Almost there — look at the second step.',
+      },
+      'dx-ar': {
+        state: '06_gentle_nudge',
+        tone: 'dx',
+        dir: 'rtl',
+        text: 'تلميح تشخيصي: انتبه إلى الفاعل عند التحويل للمبني للمجهول.',
+      },
+      'listen-ar': {
+        state: '07_listening',
+        tone: 'neutral',
+        dir: 'rtl',
+        text: 'أستمع إلى قراءتك الآن… تفضّل بالنطق بوضوح.',
+      },
+      'mastery-ar': {
+        state: '05_mastery',
+        tone: 'ok',
+        dir: 'rtl',
+        text: 'ممتاز! أتقنت المفهوم واستحققت النجمة الذهبية.',
+      },
+      parked: {
+        state: '01_parked',
+        hideBubble: true,
+      },
+    };
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        window.dispatchEvent(new CustomEvent('bayan:companion', { detail: p }));
+        selectState(p.state);
+      });
+    });
+  </script>
+</body>
+</html>
