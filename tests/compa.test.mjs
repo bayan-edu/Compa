@@ -13,9 +13,9 @@ import {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('all 10 canonical states exist with valid leaf & eye definitions', () => {
-  assert.equal(STATE_LIST.length, 10);
-  const validEyes = new Set(['sleep', 'normal', 'wide', 'happy', 'nudge', 'loading']);
+test('all 11 canonical states exist with valid leaf & eye definitions', () => {
+  assert.equal(STATE_LIST.length, 11);
+  const validEyes = new Set(['sleep', 'normal', 'wide', 'thinking', 'speaking', 'happy', 'nudge', 'loading']);
   for (const st of STATE_LIST) {
     assert.equal(st.l_leaf.length, 4, `${st.id} l_leaf must have 4 params`);
     assert.equal(st.r_leaf.length, 4, `${st.id} r_leaf must have 4 params`);
@@ -23,9 +23,14 @@ test('all 10 canonical states exist with valid leaf & eye definitions', () => {
   }
 });
 
-test('state aliases resolve accurately and unknown names fall back to 02_idle', () => {
+test('state aliases resolve accurately including thinking & speaking gestures', () => {
   assert.equal(resolveState('nudge').id, '06_gentle_nudge');
   assert.equal(resolveState('mastery').id, '05_mastery');
+  assert.equal(resolveState('speaking').id, '11_speaking');
+  assert.equal(resolveState('talking').id, '11_speaking');
+  assert.equal(resolveState('04_thinking').leaves_in_front, 'right');
+  assert.equal(resolveState('04_thinking').eyes, 'thinking');
+  assert.equal(resolveState('11_speaking').eyes, 'speaking');
   assert.equal(resolveState('03_directing').leaves_in_front, true);
   assert.equal(resolveState('01_parked').leaves_in_front, true);
   assert.equal(resolveState('02_idle').leaves_in_front, false);
@@ -39,13 +44,16 @@ test('motion physics preserves exact design kit parameters', () => {
   assert.equal(MOTION_PHYSICS.ageTuning.teen.idleFloatPx, 3);
 });
 
-test('buildSpriteSvg produces unique instance-scoped IDs with zero collisions', () => {
+test('buildSpriteSvg produces unique instance-scoped IDs and voice waveform bars', () => {
   const svgA = buildSpriteSvg('a1');
   const svgB = buildSpriteSvg('b2');
 
   const idsA = [...svgA.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.ok(idsA.length >= 10, 'expected gradient/filter defs IDs');
   assert.equal(new Set(idsA).size, idsA.length, 'duplicate IDs found inside single SVG');
+  assert.ok(svgA.includes('data-layer="voice-wave"'), 'expected live visor voice waveform');
+  assert.ok(svgA.includes('data-eyes="thinking"'), 'expected expressive thinking eyes');
+  assert.ok(svgA.includes('data-eyes="speaking"'), 'expected expressive speaking eyes');
 
   const idsB = [...svgB.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   for (const id of idsA) {

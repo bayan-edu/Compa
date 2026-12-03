@@ -1,6 +1,7 @@
 /**
- * The Luminous Sprite — Canonical Rig Specification & State Table
- * Derived 1:1 from The_Luminous_Sprite_Full_Design_Kit (luminous_sprite_rig_spec.json)
+ * The Luminous Sprite — Canonical Rig Specification & State Table (v1.1.0)
+ * Derived from The_Luminous_Sprite_Full_Design_Kit (luminous_sprite_rig_spec.json)
+ * Upgraded with expressive 04_thinking chin-ponder gesture and 11_speaking state.
  * Exact BAYAN dual-leaf silhouette: #40B4B4 (turquoise) & #D4B46C (gold).
  */
 
@@ -50,7 +51,7 @@ export const MOTION_PHYSICS = Object.freeze({
 });
 
 /**
- * Exact 10 states from luminous_sprite_rig_spec.json.
+ * 11 canonical states (01_parked through 11_speaking).
  * l_leaf / r_leaf format: [tx, ty, rotDeg, scale]
  */
 export const STATES = Object.freeze({
@@ -68,6 +69,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 1.08,
     leaves_in_front: true,
   },
@@ -85,6 +87,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.95,
     leaves_in_front: false,
   },
@@ -102,6 +105,7 @@ export const STATES = Object.freeze({
     eye_dx: 10,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.94,
     leaves_in_front: true,
   },
@@ -110,17 +114,19 @@ export const STATES = Object.freeze({
     alias: 'thinking',
     label: '04 / THINKING',
     labelAr: '04 / تفكير',
-    body_tx: 200,
-    body_ty: 194,
-    body_rot: -8,
-    l_leaf: [-52, 54, -142, 0.9],
-    r_leaf: [56, 24, 58, 0.9],
-    eyes: 'normal',
-    eye_dx: 5,
-    eye_dy: -5,
-    spark: [48, -64],
-    shadow_scale: 0.92,
-    leaves_in_front: false,
+    body_tx: 196,
+    body_ty: 190,
+    body_rot: -12,
+    // Turquoise leaf rests low behind; Gold leaf tucks up in front of chin in a classic pondering gesture
+    l_leaf: [-54, 48, -148, 0.86],
+    r_leaf: [36, 74, -42, 0.94],
+    eyes: 'thinking',
+    eye_dx: 7,
+    eye_dy: -6,
+    spark: [54, -68],
+    spark_mode: 'thought',
+    shadow_scale: 0.9,
+    leaves_in_front: 'right',
   },
   '05_mastery': {
     id: '05_mastery',
@@ -136,6 +142,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.78,
     leaves_in_front: false,
   },
@@ -153,6 +160,7 @@ export const STATES = Object.freeze({
     eye_dx: 2,
     eye_dy: 2,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.98,
     leaves_in_front: false,
   },
@@ -170,6 +178,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: -2,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.92,
     leaves_in_front: false,
   },
@@ -187,6 +196,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: -3,
     spark: [0, -96],
+    spark_mode: 'insight',
     shadow_scale: 0.82,
     leaves_in_front: false,
   },
@@ -204,6 +214,7 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.94,
     leaves_in_front: false,
   },
@@ -221,7 +232,27 @@ export const STATES = Object.freeze({
     eye_dx: 0,
     eye_dy: 0,
     spark: null,
+    spark_mode: 'none',
     shadow_scale: 0.88,
+    leaves_in_front: false,
+  },
+  '11_speaking': {
+    id: '11_speaking',
+    alias: 'speaking',
+    label: '11 / SPEAKING',
+    labelAr: '11 / يتحدث',
+    body_tx: 200,
+    body_ty: 190,
+    body_rot: 2,
+    // Expressive open conversational presenter posture
+    l_leaf: [-56, 16, -28, 0.96],
+    r_leaf: [58, 12, 32, 0.98],
+    eyes: 'speaking',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    shadow_scale: 0.9,
     leaves_in_front: false,
   },
 });
@@ -240,6 +271,8 @@ export const STATE_ALIASES = Object.freeze({
   insight: '08_insight',
   loading: '09_loading',
   welcome: '10_welcome',
+  speaking: '11_speaking',
+  talking: '11_speaking',
 });
 
 export function resolveState(name) {

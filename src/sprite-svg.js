@@ -1,10 +1,12 @@
 /**
- * The Luminous Sprite — Upgraded 3D-Shaded 7-Layer Inline SVG Rig
+ * The Luminous Sprite — Upgraded 3D-Shaded 7-Layer Inline SVG Rig (v1.1.0)
  *
- * Fixes the duplicate #visor-glass ID bug from the flat export and upgrades
- * ceramic specular lighting, glossy dark-navy glass visor depth, dimensional
- * BAYAN dual-leaf shading, and instance-scoped <defs> IDs so multiple sprites
- * can coexist safely on any page or Shadow DOM.
+ * Includes:
+ *  - Expressive 'thinking' eyes (curious asymmetrical brow + saccade-ready gaze)
+ *  - Expressive 'speaking' eyes + live 5-bar glowing cyan visor voice-waveform
+ *  - Dual-mode gold spark accent (3-bubble rising thought trail vs. radiant insight orb)
+ *  - Per-leaf front/back z-ordering ('left' | 'right' | true | false)
+ *  - Unique instance-scoped <defs> IDs for multi-instance & Shadow DOM safety
  */
 
 // Exact 1:1 traced BAYAN leaf silhouette contour
@@ -61,7 +63,7 @@ export function buildSpriteSvg(prefix) {
 
     <!-- Subtle Cyan Ambient Bounce Inside Visor -->
     <radialGradient id="${p}-visor-bounce" cx="50%" cy="55%" r="55%">
-      <stop offset="0%" stop-color="#5EF2DF" stop-opacity="0.24"/>
+      <stop offset="0%" stop-color="#5EF2DF" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#5EF2DF" stop-opacity="0"/>
     </radialGradient>
 
@@ -95,7 +97,7 @@ export function buildSpriteSvg(prefix) {
 
     <!-- Emissive Cyan Eye Bloom -->
     <filter id="${p}-eye-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="3.8" result="blur"/>
+      <feGaussianBlur stdDeviation="3.6" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -128,20 +130,18 @@ export function buildSpriteSvg(prefix) {
     <!-- Layer 3: Ceramic Teardrop Body -->
     <g data-layer="body-ceramic">
       <path d="${BODY_PATH}" fill="url(#${p}-ceramic)" stroke="url(#${p}-ceramic-rim)" stroke-width="1.6"/>
-      <!-- Soft Top Ceramic Specular Highlight -->
       <ellipse cx="-16" cy="-54" rx="18" ry="8" transform="rotate(-14 -16 -54)" fill="#FFFFFF" opacity="0.72"/>
     </g>
 
-    <!-- Layer 4: Curved Dark-Navy Glass Visor (moves with 2.5D parallax) -->
+    <!-- Layer 4: Curved Dark-Navy Glass Visor (2.5D parallax) -->
     <g data-layer="visor-glass">
       <path d="${VISOR_PATH}" fill="url(#${p}-visor)" stroke="#08182E" stroke-width="1.4"/>
       <path d="${VISOR_PATH}" fill="url(#${p}-visor-bounce)" data-layer="visor-bounce" opacity="0.65"/>
-      <!-- Glossy Curved Glass Reflection -->
       <path d="M -31,-36 C -14,-50 14,-50 31,-36 C 25,-26 12,-24 0,-24 C -12,-24 -25,-26 -31,-36 Z" fill="url(#${p}-visor-sheen)"/>
       <path d="M -26,-40 C -11,-48 11,-48 26,-40 C 12,-43 -12,-43 -26,-40 Z" fill="#FFFFFF" opacity="0.32"/>
     </g>
 
-    <!-- Layer 5: Expressive Glowing Cyan Eyes (2.5D parallax x1.35 + blink + audio glow) -->
+    <!-- Layer 5: Expressive Glowing Cyan Eyes + Live Voice Equalizer -->
     <g data-layer="visor-eyes" transform="translate(0,-18)" filter="url(#${p}-eye-glow)">
       <g data-layer="eyes-blink">
         <!-- Normal Eyes -->
@@ -151,6 +151,7 @@ export function buildSpriteSvg(prefix) {
           <circle cx="-19.5" cy="-3.2" r="2.2" fill="#E6FFFC" opacity="0.85"/>
           <circle cx="15.5" cy="-3.2" r="2.2" fill="#E6FFFC" opacity="0.85"/>
         </g>
+
         <!-- Wide / Attentive Eyes (Listening, Insight) -->
         <g data-eyes="wide" opacity="0">
           <ellipse cx="-17.5" cy="0" rx="9.2" ry="11.4" fill="#5EF2DF"/>
@@ -158,22 +159,46 @@ export function buildSpriteSvg(prefix) {
           <circle cx="-20" cy="-4" r="2.7" fill="#E6FFFC" opacity="0.9"/>
           <circle cx="15" cy="-4" r="2.7" fill="#E6FFFC" opacity="0.9"/>
         </g>
+
+        <!-- Expressive Thinking Eyes (Curious raised brow + asymmetric ponder squint) -->
+        <g data-eyes="thinking" opacity="0">
+          <!-- Left eye: slightly squinted ponder -->
+          <path d="M -25,-10 Q -17.5,-13 -10,-9" fill="none" stroke="#5EF2DF" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
+          <ellipse cx="-17.5" cy="1" rx="7.8" ry="6.4" transform="rotate(-6 -17.5 1)" fill="#5EF2DF"/>
+          <circle cx="-15.5" cy="-1.2" r="1.8" fill="#E6FFFC" opacity="0.85"/>
+          <!-- Right eye: lifted curious eye with arched brow -->
+          <path d="M 10,-13 Q 18,-19 26,-12" fill="none" stroke="#5EF2DF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+          <ellipse cx="17.5" cy="-1.5" rx="8.4" ry="9.8" fill="#5EF2DF"/>
+          <circle cx="19.5" cy="-4.5" r="2.3" fill="#E6FFFC" opacity="0.9"/>
+        </g>
+
+        <!-- Speaking Eyes (Warm friendly engaged gaze, raised slightly to make room for voice wave) -->
+        <g data-eyes="speaking" opacity="0">
+          <path d="M -24.5,-2 C -24.5,-11.5 -10.5,-11.5 -10.5,-2 C -10.5,2.5 -13,4.2 -17.5,2.8 C -22,4.2 -24.5,2.5 -24.5,-2 Z" fill="#5EF2DF"/>
+          <path d="M 10.5,-2 C 10.5,-11.5 24.5,-11.5 24.5,-2 C 24.5,2.5 22,4.2 17.5,2.8 C 13,4.2 10.5,2.5 10.5,-2 Z" fill="#5EF2DF"/>
+          <circle cx="-19.5" cy="-5.2" r="2.1" fill="#E6FFFC" opacity="0.88"/>
+          <circle cx="15.5" cy="-5.2" r="2.1" fill="#E6FFFC" opacity="0.88"/>
+        </g>
+
         <!-- Happy Arched Eyes (Mastery, Welcome) -->
         <g data-eyes="happy" opacity="0">
           <path d="M -27,5 Q -17.5,-8.5 -8,5" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
           <path d="M 8,5 Q 17.5,-8.5 27,5" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
+
         <!-- Sleep / Parked Eyes -->
         <g data-eyes="sleep" opacity="0">
           <path d="M -26,2 Q -17.5,11 -9,2" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round"/>
           <path d="M 9,2 Q 17.5,11 26,2" fill="none" stroke="#5EF2DF" stroke-width="4.4" stroke-linecap="round"/>
         </g>
-        <!-- Empathetic Gentle Nudge Eyes (matches 06 / GENTLE NUDGE render) -->
+
+        <!-- Empathetic Gentle Nudge Eyes -->
         <g data-eyes="nudge" opacity="0">
           <path d="M -25,-8 Q -17,-13 -10,-6" fill="none" stroke="#5EF2DF" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
           <ellipse cx="-17.5" cy="2" rx="7.6" ry="7.4" transform="rotate(-10 -17.5 2)" fill="#5EF2DF"/>
           <ellipse cx="17.5" cy="1" rx="8.2" ry="9" transform="rotate(6 17.5 1)" fill="#5EF2DF"/>
         </g>
+
         <!-- Loading 3-Dot Wave -->
         <g data-eyes="loading" opacity="0">
           <circle data-dot="0" cx="-21" cy="1" r="5" fill="#5EF2DF"/>
@@ -181,16 +206,31 @@ export function buildSpriteSvg(prefix) {
           <circle data-dot="2" cx="21" cy="1" r="5" fill="#5EF2DF"/>
         </g>
       </g>
+
+      <!-- Live 5-Bar Luminous Voice Waveform (visible in 11_speaking or when audioLevel > 0.04) -->
+      <g data-layer="voice-wave" transform="translate(0,17)" opacity="0">
+        <rect data-vbar="0" x="-16" y="-2" width="4" height="4" rx="2" fill="#5EF2DF"/>
+        <rect data-vbar="1" x="-9"  y="-2" width="4" height="4" rx="2" fill="#5EF2DF"/>
+        <rect data-vbar="2" x="-2"  y="-2" width="4" height="4" rx="2" fill="#E6FFFC"/>
+        <rect data-vbar="3" x="5"   y="-2" width="4" height="4" rx="2" fill="#5EF2DF"/>
+        <rect data-vbar="4" x="12"  y="-2" width="4" height="4" rx="2" fill="#5EF2DF"/>
+      </g>
     </g>
 
-    <!-- Layer 6 (Front Slot): Leaves move here when leaves_in_front is true -->
+    <!-- Layer 6 (Front Slot): Leaves move here when leaves_in_front is true / 'left' / 'right' -->
     <g data-slot="leaves-front"></g>
 
-    <!-- Layer 7: Gold Insight / Thinking Spark Accent -->
+    <!-- Layer 7: Gold Insight Orb + Rising Thought Bubbles -->
     <g data-layer="spark-accent" transform="translate(0,-96) scale(0)" opacity="0">
-      <circle r="18" fill="url(#${p}-spark-halo)"/>
-      <circle r="6" fill="#F5D076"/>
-      <circle cx="-1.8" cy="-1.8" r="2.2" fill="#FFFDF5" opacity="0.9"/>
+      <!-- Rising trailing thought bubbles (shown in 04_thinking) -->
+      <g data-spark-trail="thought" opacity="0">
+        <circle data-bubble="0" cx="-18" cy="24" r="3.4" fill="#F5D076" opacity="0.72"/>
+        <circle data-bubble="1" cx="-10" cy="12" r="4.8" fill="#F5D076" opacity="0.86"/>
+      </g>
+      <!-- Main luminous gold spark -->
+      <circle r="19" fill="url(#${p}-spark-halo)"/>
+      <circle r="6.5" fill="#F5D076"/>
+      <circle cx="-1.9" cy="-1.9" r="2.3" fill="#FFFDF5" opacity="0.92"/>
     </g>
   </g>
 </svg>`.trim();

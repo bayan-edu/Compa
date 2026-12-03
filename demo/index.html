@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compa — The Luminous Sprite Motion Studio</title>
+  <title>Compa — The Luminous Sprite Motion Studio (v1.1)</title>
   <style>
     :root {
       --bg: #F6F7FA;
@@ -37,11 +37,11 @@
       transition: background 220ms ease, color 220ms ease;
     }
     .layout {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 24px 20px 40px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 24px;
       align-items: start;
     }
@@ -103,7 +103,7 @@
       padding: 24px;
       position: relative;
       overflow: hidden;
-      min-height: 440px;
+      min-height: 460px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -183,6 +183,9 @@
       color: #FFFFFF;
       border-color: #184478;
     }
+    .state-btn.featured {
+      border-color: rgba(64, 180, 180, 0.55);
+    }
     html[data-theme="dark"] .state-btn.active {
       background: #40B4B4;
       color: #061524;
@@ -215,8 +218,8 @@
   <main class="layout">
     <header>
       <div>
-        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio</h1>
-        <p class="brand-sub">Zero-dependency Bayan LMS &amp; SCORM 1.2 companion • +60ms leaf follow-through • 2.5D gaze parallax</p>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.1</h1>
+        <p class="brand-sub">Expressive Thinking chin-ponder + Live 5-bar Speaking equalizer • +60ms leaf lag • 2.5D gaze parallax</p>
       </div>
       <div class="toggles">
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
@@ -228,23 +231,23 @@
 
     <section class="stage-card" id="stage">
       <div class="stage-meta">
-        <span class="badge" id="active-label">02 / IDLE</span>
+        <span class="badge" id="active-label">11 / SPEAKING</span>
         <span class="badge" id="physics-label">Young • +60ms leaf lag</span>
       </div>
 
-      <luminous-sprite id="sprite" state="02_idle" age-tier="young" size="250"></luminous-sprite>
+      <luminous-sprite id="sprite" state="11_speaking" age-tier="young" size="255"></luminous-sprite>
 
       <div class="stage-hint">Move cursor across the stage to test live 2.5D visor &amp; eye gaze tracking</div>
     </section>
 
     <aside class="panel">
       <div>
-        <p class="section-label">10 Canonical Rig States</p>
+        <p class="section-label">11 Canonical Rig States (Try 04 Thinking &amp; 11 Speaking)</p>
         <div class="state-grid" id="state-grid"></div>
       </div>
 
       <div>
-        <p class="section-label">Audio Envelope (AUDIO_ENV)</p>
+        <p class="section-label">Live Audio Envelope (AUDIO_ENV)</p>
         <div class="slider-row">
           <input type="range" id="audio-slider" min="0" max="1" step="0.02" value="0" />
           <button class="pill" id="btn-voice" aria-pressed="false">Simulate Voice</button>
@@ -254,9 +257,10 @@
       <div>
         <p class="section-label">Bayan LMS &amp; SCORM Scenario Presets</p>
         <div class="scenario-row">
+          <button class="pill" data-preset="speak-ar">شرح صوتي (AR)</button>
+          <button class="pill" data-preset="think-ar">تفكير عميق (AR)</button>
           <button class="pill" data-preset="nudge-en">Gentle Nudge (EN)</button>
           <button class="pill" data-preset="dx-ar">تشخيص dx_codes (AR)</button>
-          <button class="pill" data-preset="listen-ar">قراءة صوتية (AR)</button>
           <button class="pill" data-preset="mastery-ar">إتقان + نجوم (AR)</button>
           <button class="pill" data-preset="parked">Parked Reading</button>
         </div>
@@ -280,7 +284,8 @@
     const buttons = new Map();
     for (const st of STATE_LIST) {
       const btn = document.createElement('button');
-      btn.className = 'state-btn' + (st.id === '02_idle' ? ' active' : '');
+      const isFeatured = st.id === '04_thinking' || st.id === '11_speaking';
+      btn.className = 'state-btn' + (st.id === '11_speaking' ? ' active' : '') + (isFeatured ? ' featured' : '');
       btn.innerHTML = `<span>${st.label}</span><small>${st.eyes}</small>`;
       btn.addEventListener('click', () => selectState(st.id));
       grid.appendChild(btn);
@@ -303,7 +308,7 @@
     });
     stage.addEventListener('pointerleave', () => sprite.resetGaze());
 
-    // Theme toggle (syncs via Bayan's document.documentElement.dataset.theme)
+    // Theme toggle
     const btnTheme = document.getElementById('btn-theme');
     btnTheme.addEventListener('click', () => {
       const isDark = document.documentElement.dataset.theme === 'dark';
@@ -333,7 +338,7 @@
 
     document.getElementById('btn-blink').addEventListener('click', () => sprite.blink());
 
-    // Audio envelope control
+    // Live Audio Envelope control
     let voiceRaf = null;
     audioSlider.addEventListener('input', () => {
       sprite.setAudioLevel(parseFloat(audioSlider.value));
@@ -347,11 +352,13 @@
         sprite.setAudioLevel(0);
         return;
       }
+      selectState('11_speaking');
       btnVoice.setAttribute('aria-pressed', 'true');
       const start = performance.now();
       const loop = ts => {
         const s = (ts - start) / 1000;
-        const env = Math.max(0, Math.min(1, 0.45 + 0.35 * Math.sin(s * 9.5) + 0.2 * Math.sin(s * 23)));
+        const phrase = Math.sin(s * 1.6) > -0.6 ? 1 : 0.12;
+        const env = Math.max(0.08, Math.min(1, (0.48 + 0.34 * Math.sin(s * 10.5) + 0.18 * Math.sin(s * 23)) * phrase));
         audioSlider.value = env.toFixed(2);
         sprite.setAudioLevel(env);
         voiceRaf = requestAnimationFrame(loop);
@@ -359,8 +366,20 @@
       voiceRaf = requestAnimationFrame(loop);
     });
 
-    // Bayan LMS scenario presets via CustomEvent('bayan:companion')
+    // Bayan LMS scenario presets
     const PRESETS = {
+      'speak-ar': {
+        state: '11_speaking',
+        tone: 'neutral',
+        dir: 'rtl',
+        text: 'دعنا نلاحظ معاً كيف يتغيّر الفعل عند بناء الجملة للمجهول.',
+      },
+      'think-ar': {
+        state: '04_thinking',
+        tone: 'warn',
+        dir: 'rtl',
+        text: 'همم… لنفكّر معاً: أيُّ خطوةٍ تأتي أولاً؟',
+      },
       'nudge-en': {
         state: '06_gentle_nudge',
         tone: 'neutral',
@@ -372,12 +391,6 @@
         tone: 'dx',
         dir: 'rtl',
         text: 'تلميح تشخيصي: انتبه إلى الفاعل عند التحويل للمبني للمجهول.',
-      },
-      'listen-ar': {
-        state: '07_listening',
-        tone: 'neutral',
-        dir: 'rtl',
-        text: 'أستمع إلى قراءتك الآن… تفضّل بالنطق بوضوح.',
       },
       'mastery-ar': {
         state: '05_mastery',
