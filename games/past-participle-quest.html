@@ -377,6 +377,16 @@
       pointer-events: none;
       will-change: transform;
     }
+    #smogblot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 280ms ease;
+    }
 
     /* Floating score popups */
     .pop-text {
@@ -567,6 +577,7 @@
       </div>
       <div class="tap-ring" id="tap-ring"></div>
       <luminous-sprite id="player" state="02_idle" motion-style="energetic" size="86"></luminous-sprite>
+      <smogblot-rival id="smogblot" state="04_taunt" motion-style="sneaky" size="88"></smogblot-rival>
 
       <div class="overlay" id="overlay">
         <div class="modal">
@@ -579,7 +590,8 @@
           <div class="rule-chips">
             <span class="chip">✓ Collect: written · eaten · seen</span>
             <span class="chip">✕ Avoid: write · wrote · ate · saw</span>
-            <span class="chip">❤️ 3 Hearts &amp; ⏱ Countdown Timer</span>
+            <span class="chip">❤️ 3 Hearts &amp; ⏱ Timer</span>
+            <span class="chip">🧱 Wrong verbs wake Smogblot!</span>
           </div>
           <button class="primary-btn" id="modal-btn">Start Level 1</button>
         </div>
@@ -598,6 +610,7 @@
   </div>
 
   <script src="../dist/compa.scorm.js"></script>
+  <script src="./assets/smogblot.scorm.js"></script>
   <script>
     // ── Studio Crystal & Sanctuary SFX Engine (Web Audio Buffer + Combo Pitch Escalation) ──
     const SFX_URLS = {
@@ -606,6 +619,8 @@
       victory: './assets/sfx/gate_enter.mp3',
       wrong:   './assets/sfx/wrong_bump.mp3',
       gameover:'./assets/sfx/game_over.mp3',
+      laugh:   './assets/sfx/smog_laugh.mp3',
+      banish:  './assets/sfx/smog_banish.mp3',
     };
     let audioCtx = null;
     let soundOn = true;
@@ -749,6 +764,7 @@
     const portalLabel = document.getElementById('portal-label');
     const tapRing = document.getElementById('tap-ring');
     const playerEl = document.getElementById('player');
+    const smogEl = document.getElementById('smogblot');
     const overlay = document.getElementById('overlay');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -777,6 +793,7 @@
     let stateResetTimer = null;
 
     const player = { x: 80, y: 240, vx: 0, vy: 0, r: 24 };
+    const smog = { active: false, chasing: false, banishing: false, x: 0, y: 0, vx: 0, vy: 0, r: 24, scale: 1, chaseStartsAt: 0, catchCooldownUntil: 0, flinchUntil: 0 };
     let clickTarget = null;
     let wallsPx = [];
     let itemsState = [];
@@ -864,6 +881,8 @@
       updateHUD();
       playerEl.placeAt(player.x, player.y, 1);
       playerEl.setState('02_idle');
+      smog.active = false; smog.chasing = false; smog.banishing = false; smog.scale = 1;
+      smogEl.style.opacity = '0'; smogEl.hideBubble();
       setBanner(`<strong>${lv.name}:</strong> Collect all <strong>${totalPP} Past Participle</strong> diamonds, then fly to the Portal!`);
     }
 
@@ -898,6 +917,99 @@
       modalBtn.textContent = `Retry Level ${levelIdx + 1}`;
       overlay.classList.remove('hidden');
       updateHUD();
+    }
+
+    function spawnSmogblot(now) {
+      if (smog.active || smog.banishing) return;
+      const W = arena.clientWidth || 880;
+      const H = arena.clientHeight || 500;
+      // Pick a safe spawn corner far from Compa
+      const candidates = [
+        { x: W * 0.84, y: H * 0.22 },
+        { x: W * 0.84, y: H * 0.78 },
+        { x: W * 0.16, y: H * 0.22 },
+        { x: W * 0.16, y: H * 0.78 },
+      ];
+      let best = candidates[0];
+      let bestD = -1;
+      for (const c of candidates) {
+        const d = Math.hypot(c.x - player.x, c.y - player.y);
+        if (d > bestD) { bestD = d; best = c; }
+      }
+      smog.active = true;
+      smog.chasing = false;
+      smog.banishing = false;
+      smog.x = best.x;
+      smog.y = best.y;
+      smog.vx = 0;
+      smog.vy = 0;
+      smog.scale = Math.max(0.58, 1.0 - collectedCount * 0.1);
+      smog.chaseStartsAt = now + 1400; // 1.4s mischievous laugh telegraph before chase
+      smog.catchCooldownUntil = now + 1800;
+      smog.flinchUntil = 0;
+
+      smogEl.placeAt(smog.x, smog.y, smog.scale);
+      smogEl.style.opacity = '1';
+      smogEl.setState('04_taunt');
+      smogEl.say('Heh-heh-heh! Wrong verb — here I come!', { durationMs: 2200, dir: 'ltr' });
+      playSfx('laugh', { volume: 0.92 });
+      spawnPopup(smog.x, smog.y - 36, 'SMOGBLOT APPEARS!', '#D98E2B');
+    }
+
+    function weakenSmogblot(now) {
+      if (!smog.active || smog.banishing) return;
+      const ratio = totalPP > 0 ? collectedCount / totalPP : 0;
+      smog.scale = Math.max(0.52, 1.0 - ratio * 0.48);
+      smog.flinchUntil = now + 620;
+      smog.vx *= -0.35;
+      smog.vy *= -0.35;
+      smogEl.setState('10_hit');
+      spawnPopup(smog.x, smog.y - 30, 'Weakened!', '#40B4B4');
+    }
+
+    function banishSmogblot() {
+      if (!smog.active || smog.banishing) return;
+      smog.chasing = false;
+      smog.banishing = true;
+      smog.vx = 0;
+      smog.vy = 0;
+      smogEl.setState('11_defeated');
+      smogEl.say('Grr… you know them all!', { durationMs: 750, dir: 'ltr' });
+      setTimeout(() => {
+        if (!smog.banishing) return;
+        smogEl.setState('12_banished');
+        playSfx('banish', { volume: 0.92 });
+        spawnPopup(smog.x, smog.y - 24, 'BANISHED! ✨', '#138A6E');
+        setTimeout(() => {
+          smogEl.style.opacity = '0';
+          smogEl.hideBubble();
+          smog.active = false;
+          smog.banishing = false;
+        }, 950);
+      }, 650);
+    }
+
+    function resolveEntityWalls(ent) {
+      const W = arena.clientWidth;
+      const H = arena.clientHeight;
+      const r = ent.r * (ent.scale || 1);
+      ent.x = Math.max(r + 6, Math.min(W - r - 6, ent.x));
+      ent.y = Math.max(r + 6, Math.min(H - r - 6, ent.y));
+      for (const wall of wallsPx) {
+        const cx = Math.max(wall.x, Math.min(ent.x, wall.x + wall.w));
+        const cy = Math.max(wall.y, Math.min(ent.y, wall.y + wall.h));
+        const dx = ent.x - cx;
+        const dy = ent.y - cy;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const overlap = r - dist;
+          ent.x += (dx / dist) * overlap;
+          ent.y += (dy / dist) * overlap;
+          if (Math.abs(dx) > Math.abs(dy)) ent.vx *= 0.25;
+          else ent.vy *= 0.25;
+        }
+      }
     }
 
     // Circle vs AABB collision push-out (smooth wall sliding!)
@@ -944,13 +1056,14 @@
             flashSpriteState(streak >= 3 ? '14_giving_star' : '12_thumbs_up', 850);
             setBanner(`<strong>Great!</strong> <em>"${item.word}"</em> is a Past Participle!`, 'ok');
 
-            if (collectedCount < totalPP) { portalLabel.textContent = `${totalPP - collectedCount} LEFT`; }
+            if (collectedCount < totalPP) { portalLabel.textContent = `${totalPP - collectedCount} LEFT`; weakenSmogblot(now); }
             if (collectedCount >= totalPP && !portalUnlocked) {
               portalUnlocked = true;
               portalEl.classList.add('unlocked');
               portalIcon.textContent = '✨';
               portalLabel.textContent = 'ENTER!';
               playSfx('unlock', { volume: 0.92 });
+              banishSmogblot();
               setBanner('<strong>Portal Unlocked!</strong> All Past Participles collected — fly into the glowing Goal Portal!', 'ok');
             }
             updateHUD();
@@ -982,6 +1095,8 @@
               triggerGameOver('lives');
               return;
             }
+            if (!smog.active) spawnSmogblot(now);
+            else { playSfx('laugh', { volume: 0.72, rate: 1.08 }); smogEl.setState('04_taunt'); }
           }
         }
       }
@@ -1095,6 +1210,63 @@
           gazeX: Math.max(-8, Math.min(8, player.vx * 0.028)),
           gazeY: Math.max(-5, Math.min(5, player.vy * 0.022)),
         });
+
+        // ── Smogblot Rival Chase AI (gets smaller & slower as Compa collects diamonds!) ──
+        if (smog.active && !smog.banishing) {
+          if (!smog.chasing && now >= smog.chaseStartsAt) {
+            smog.chasing = true;
+            smogEl.setState('05_sneak');
+          }
+          if (smog.chasing) {
+            const dx = player.x - smog.x;
+            const dy = player.y - smog.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const ratio = totalPP > 0 ? collectedCount / totalPP : 0;
+            const maxSmogSpeed = (205 - ratio * 85) * (now < smog.flinchUntil ? 0.35 : 1);
+            smog.vx += ((dx / dist) * maxSmogSpeed - smog.vx) * Math.min(1, dt * 4.2);
+            smog.vy += ((dy / dist) * maxSmogSpeed - smog.vy) * Math.min(1, dt * 4.2);
+            smog.x += smog.vx * dt;
+            smog.y += smog.vy * dt;
+            resolveEntityWalls(smog);
+
+            if (now >= smog.flinchUntil && smogEl.getAttribute('state') === '10_hit') {
+              smogEl.setState('05_sneak');
+            }
+
+            // Check if Smogblot catches Compa
+            if (dist < (player.r + smog.r * smog.scale) * 0.85 && now >= smog.catchCooldownUntil) {
+              smog.catchCooldownUntil = now + 2200;
+              streak = 0;
+              lives = Math.max(0, lives - 1);
+              score = Math.max(0, score - 25);
+              player.vx = (dx / dist) * 360;
+              player.vy = (dy / dist) * 360;
+              clickTarget = null;
+              playSfx('wrong', { volume: 0.9 });
+              playSfx('laugh', { volume: 0.65, rate: 1.12 });
+              smogEl.setState('06_fog_cast');
+              smogEl.say('Heh! Caught you!', { durationMs: 1200, dir: 'ltr' });
+              setTimeout(() => { if (smog.active && smog.chasing && !smog.banishing) smogEl.setState('05_sneak'); }, 900);
+              flashSpriteState('19_oops', 950);
+              spawnPopup(player.x, player.y - 24, 'Smog Hit! -1 ❤️', '#8E5CA0');
+              setBanner(`<strong>Smogblot caught you!</strong> Collect Past Participles to shrink and banish it! (${lives} heart${lives === 1 ? '' : 's'} left)`, 'warn');
+              updateHUD();
+              if (lives <= 0) {
+                triggerGameOver('lives');
+                requestAnimationFrame(tick);
+                return;
+              }
+            }
+          }
+          smogEl.placeAt(smog.x, smog.y, smog.scale);
+          smogEl._controller?.setTravelMotion({
+            active: smog.chasing,
+            bankDeg: Math.max(-14, Math.min(14, smog.vx * 0.06)),
+            sweepDeg: Math.min(18, Math.hypot(smog.vx, smog.vy) * 0.07),
+            gazeX: Math.max(-6, Math.min(6, (player.x - smog.x) * 0.03)),
+            gazeY: Math.max(-4, Math.min(4, (player.y - smog.y) * 0.02)),
+          });
+        }
       }
       requestAnimationFrame(tick);
     }
