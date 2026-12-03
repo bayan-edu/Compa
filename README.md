@@ -1,33 +1,24 @@
-# Compa — The Luminous Sprite (v1.4.0)
+# Compa — The Luminous Sprite (v1.6.0)
 
 Zero-dependency, Shadow-DOM-isolated interactive e-learning companion built **Bayan-first** (`bayanclass.com`) and **100% SCORM 1.2 / WordPress safe** (`int-elearning.com`).
 
 ## Highlights
 
-- **~17 KB brotli total** — zero WASM, zero WebGL, zero `fetch()`.
-- **Locomotion Engine (`moveTo`):** Smooth, interruptible GPU-composited movement between UI elements or coordinates with **4 travel styles**:
-  - `glide` (signature curved Bézier flight with aerodynamic banking & wing sweep)
-  - `dart` (snappy anticipation pullback + hummingbird zip for `03_directing`, `08_insight`, `18_misconception`)
-  - `float` (serene zero-gravity drift for docking into `01_parked` reading mode)
-  - `blink` (luminous light teleport for long cross-screen jumps & automatic `prefers-reduced-motion` fallback)
-- **4 Motion Styles:** `playful`, `calm`, `energetic`, `minimal`.
-- **19 Canonical States:** Core (`01`–`11`), Encouragement (`12`–`16`), and Supportive Negative Feedback (`17`–`19`).
+- **~18.7 KB brotli total** — zero WASM, zero WebGL, zero `fetch()`.
+- **22 Canonical States:**
+  - **Core (`01`–`11`):** `01_parked`, `02_idle`, `03_directing`, `04_thinking` (chin-ponder + gaze scan + rising thought trail), `05_mastery`, `06_gentle_nudge`, `07_listening`, `08_insight`, `09_loading`, `10_welcome`, `11_speaking` (live 5-bar visor equalizer).
+  - **Encouragement (`12`–`16`):** Flying `12_thumbs_up`, floating-hearts `13_giving_like`, enlarged Bayan gold `14_giving_star`, upbeat tilted-leaf `15_applause`, and `16_high_five`.
+  - **Supportive Negative Feedback (`17`–`19`):** `17_try_again`, `18_misconception` (Bayan plum `dx_codes` diagnostic lens), `19_oops`.
+  - **Enhanced Acrobatics & Movements (`20`–`22`):** `20_spinning` (3D Y-axis leaf-orbiting twirl), `21_head_shake_no` (2.5D foreshortened head-turn), `22_cartwheel` (360° parabolic roll).
+- **4 Motion Styles:** `playful`, `calm`, `energetic`, `minimal` (+ `prefers-reduced-motion` and Light/Dark theme sync).
+- **Locomotion Engine (`moveTo`):** `glide`, `dart`, `float`, `blink`, and `auto` smart routing.
+- **Included Demos & Games:**
+  - `demo/index.html` — **Compa Motion Studio** (Lesson Stage Playground + Close-Up Studio).
+  - `games/past-participle-quest.html` — **Luminous Quest: Past Participle Diamonds** (3-level playable educational game).
 
-## Locomotion API
+## Quick Start
 
-```js
-await compa.moveTo('#option-b', {
-  travelStyle: 'auto', // 'auto' | 'glide' | 'dart' | 'float' | 'blink'
-  side: 'right',
-  arriveState: '18_misconception',
-  arriveScale: 0.95,
-});
-compa.say('Almost there — look at the second step.', { tone: 'dx' });
-
-// Dock quietly into reading corner
-await compa.moveTo({ x: 560, y: 420 }, {
-  travelStyle: 'float',
-  arriveState: '01_parked',
-  arriveScale: 0.58,
-});
+```bash
+npm run build
+npm test
 ```
