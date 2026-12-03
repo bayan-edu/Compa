@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compa — The Luminous Sprite Motion Studio (v1.1)</title>
+  <title>Compa — The Luminous Sprite Motion Studio (v1.2)</title>
   <style>
     :root {
       --bg: #F6F7FA;
@@ -37,15 +37,15 @@
       transition: background 220ms ease, color 220ms ease;
     }
     .layout {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 20px 40px;
+      padding: 20px 20px 40px;
       display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 24px;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
       align-items: start;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
     }
     header {
@@ -79,22 +79,29 @@
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 14px;
+      padding: 7px 13px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
     }
-    .pill:hover { border-color: var(--teal); }
-    .pill[aria-pressed="true"] {
+    .pill:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .pill[aria-pressed="true"],
+    .pill.active {
       background: #184478;
       color: #FFFFFF;
       border-color: #184478;
     }
-    html[data-theme="dark"] .pill[aria-pressed="true"] {
+    html[data-theme="dark"] .pill[aria-pressed="true"],
+    html[data-theme="dark"] .pill.active {
       background: #40B4B4;
       color: #061524;
       border-color: #40B4B4;
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
     .stage-card {
       background: var(--surface);
@@ -144,10 +151,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .section-label {
       font-size: 11.5px;
@@ -157,19 +164,51 @@
       color: var(--muted);
       margin: 0 0 8px;
     }
+    .style-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .encourage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .encourage-btn {
+      border: 1px solid rgba(212, 180, 108, 0.55);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .encourage-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .encourage-btn.active {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    html[data-theme="dark"] .encourage-btn.active {
+      background: #D4B46C;
+      color: #0A1525;
+      border-color: #D4B46C;
+    }
     .state-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
     .state-btn {
       text-align: left;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 9px 11px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -183,9 +222,6 @@
       color: #FFFFFF;
       border-color: #184478;
     }
-    .state-btn.featured {
-      border-color: rgba(64, 180, 180, 0.55);
-    }
     html[data-theme="dark"] .state-btn.active {
       background: #40B4B4;
       color: #061524;
@@ -194,12 +230,7 @@
     .state-btn small {
       font-weight: 600;
       opacity: 0.72;
-      font-size: 11px;
-    }
-    .scenario-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      font-size: 10.5px;
     }
     .slider-row {
       display: flex;
@@ -218,50 +249,69 @@
   <main class="layout">
     <header>
       <div>
-        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.1</h1>
-        <p class="brand-sub">Expressive Thinking chin-ponder + Live 5-bar Speaking equalizer • +60ms leaf lag • 2.5D gaze parallax</p>
+        <h1 class="brand-title">The Luminous Sprite — Compa Motion Studio v1.2</h1>
+        <p class="brand-sub">4 Motion Styles • 5 Encouragement Gestures (Thumbs Up, Like, Star, Applause, High Five) • 16 States</p>
       </div>
       <div class="toggles">
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
-        <button class="pill" id="btn-age" aria-pressed="true">Age: Young (6–11)</button>
         <button class="pill" id="btn-reduced" aria-pressed="false">Reduced Motion</button>
         <button class="pill" id="btn-blink">Trigger Blink</button>
+        <button class="pill" id="btn-hide-bubble">Clear Bubble</button>
       </div>
     </header>
 
-    <section class="stage-card" id="stage">
-      <div class="stage-meta">
-        <span class="badge" id="active-label">11 / SPEAKING</span>
-        <span class="badge" id="physics-label">Young • +60ms leaf lag</span>
+    <div class="stage-col">
+      <section class="stage-card" id="stage">
+        <div class="stage-meta">
+          <span class="badge" id="active-label">14 / GIVING STAR</span>
+          <span class="badge" id="style-label">Style: Playful (6–11)</span>
+        </div>
+
+        <luminous-sprite id="sprite" state="14_giving_star" motion-style="playful" size="260"></luminous-sprite>
+
+        <div class="stage-hint">Move cursor across the stage for live 2.5D visor &amp; eye gaze tracking</div>
+      </section>
+
+      <div class="panel">
+        <div>
+          <p class="section-label">Motion Style Profiles</p>
+          <div class="style-bar" id="style-bar"></div>
+        </div>
+        <div>
+          <p class="section-label">Live Audio Envelope (AUDIO_ENV)</p>
+          <div class="slider-row">
+            <input type="range" id="audio-slider" min="0" max="1" step="0.02" value="0" />
+            <button class="pill" id="btn-voice" aria-pressed="false">Simulate Voice</button>
+          </div>
+        </div>
       </div>
-
-      <luminous-sprite id="sprite" state="11_speaking" age-tier="young" size="255"></luminous-sprite>
-
-      <div class="stage-hint">Move cursor across the stage to test live 2.5D visor &amp; eye gaze tracking</div>
-    </section>
+    </div>
 
     <aside class="panel">
       <div>
-        <p class="section-label">11 Canonical Rig States (Try 04 Thinking &amp; 11 Speaking)</p>
-        <div class="state-grid" id="state-grid"></div>
-      </div>
-
-      <div>
-        <p class="section-label">Live Audio Envelope (AUDIO_ENV)</p>
-        <div class="slider-row">
-          <input type="range" id="audio-slider" min="0" max="1" step="0.02" value="0" />
-          <button class="pill" id="btn-voice" aria-pressed="false">Simulate Voice</button>
+        <p class="section-label">Encouragement Gestures (with Holographic Props)</p>
+        <div class="encourage-bar" id="encourage-bar">
+          <button class="encourage-btn" data-enc="thumbs_up" data-msg="أحسنت! خطوة ممتازة 👍">👍 Thumbs Up</button>
+          <button class="encourage-btn" data-enc="like" data-msg="أعجبني تركيزك وإصرارك!">❤️ Give Like</button>
+          <button class="encourage-btn active" data-enc="star" data-msg="نجمة ذهبية مستحقّة ⭐">⭐ Give Star</button>
+          <button class="encourage-btn" data-enc="applause" data-msg="تصفيق حار! إجابة رائعة 👏">👏 Applause</button>
+          <button class="encourage-btn" data-enc="high_five" data-msg="رائع! تحيّة نجاح عالية 🙌">🙌 High Five</button>
+          <button class="encourage-btn" data-enc="random" data-msg="عملٌ مذهل — استمرّ!">🎲 Random Cheer</button>
         </div>
       </div>
 
       <div>
-        <p class="section-label">Bayan LMS &amp; SCORM Scenario Presets</p>
-        <div class="scenario-row">
+        <p class="section-label">Core Companion States (01–11)</p>
+        <div class="state-grid" id="core-grid"></div>
+      </div>
+
+      <div>
+        <p class="section-label">Bayan LMS Scenario Presets</p>
+        <div class="encourage-bar">
           <button class="pill" data-preset="speak-ar">شرح صوتي (AR)</button>
           <button class="pill" data-preset="think-ar">تفكير عميق (AR)</button>
-          <button class="pill" data-preset="nudge-en">Gentle Nudge (EN)</button>
           <button class="pill" data-preset="dx-ar">تشخيص dx_codes (AR)</button>
-          <button class="pill" data-preset="mastery-ar">إتقان + نجوم (AR)</button>
+          <button class="pill" data-preset="nudge-en">Gentle Nudge (EN)</button>
           <button class="pill" data-preset="parked">Parked Reading</button>
         </div>
       </div>
@@ -270,34 +320,68 @@
 
   <script src="../dist/compa.scorm.js"></script>
   <script>
-    const { STATE_LIST, bindBayanEvents } = window.Compa;
+    const { STATE_LIST, MOTION_STYLES, bindBayanEvents } = window.Compa;
     const sprite = document.getElementById('sprite');
     const stage = document.getElementById('stage');
-    const grid = document.getElementById('state-grid');
+    const coreGrid = document.getElementById('core-grid');
+    const styleBar = document.getElementById('style-bar');
     const activeLabel = document.getElementById('active-label');
-    const physicsLabel = document.getElementById('physics-label');
+    const styleLabel = document.getElementById('style-label');
     const audioSlider = document.getElementById('audio-slider');
     const btnVoice = document.getElementById('btn-voice');
 
     bindBayanEvents(sprite);
 
-    const buttons = new Map();
-    for (const st of STATE_LIST) {
+    // Build Motion Style buttons
+    const styleBtns = new Map();
+    for (const style of Object.values(MOTION_STYLES)) {
       const btn = document.createElement('button');
-      const isFeatured = st.id === '04_thinking' || st.id === '11_speaking';
-      btn.className = 'state-btn' + (st.id === '11_speaking' ? ' active' : '') + (isFeatured ? ' featured' : '');
+      btn.className = 'pill' + (style.id === 'playful' ? ' active' : '');
+      btn.textContent = style.id[0].toUpperCase() + style.id.slice(1);
+      btn.addEventListener('click', () => {
+        sprite.setMotionStyle(style.id);
+        styleLabel.textContent = `Style: ${style.label}`;
+        for (const [k, b] of styleBtns) b.classList.toggle('active', k === style.id);
+      });
+      styleBar.appendChild(btn);
+      styleBtns.set(style.id, btn);
+    }
+
+    // Build Core States grid (01–11)
+    const stateBtns = new Map();
+    for (const st of STATE_LIST.filter(s => s.category === 'core')) {
+      const btn = document.createElement('button');
+      btn.className = 'state-btn';
       btn.innerHTML = `<span>${st.label}</span><small>${st.eyes}</small>`;
       btn.addEventListener('click', () => selectState(st.id));
-      grid.appendChild(btn);
-      buttons.set(st.id, btn);
+      coreGrid.appendChild(btn);
+      stateBtns.set(st.id, btn);
+    }
+
+    const encBtns = Array.from(document.querySelectorAll('[data-enc]'));
+
+    function syncActiveUI(id) {
+      const st = STATE_LIST.find(s => s.id === id);
+      activeLabel.textContent = st ? st.label : id;
+      for (const [k, b] of stateBtns) b.classList.toggle('active', k === id);
+      for (const b of encBtns) {
+        const alias = b.dataset.enc;
+        b.classList.toggle('active', st && st.alias === alias);
+      }
     }
 
     function selectState(id) {
-      sprite.setState(id);
-      const st = STATE_LIST.find(s => s.id === id);
-      activeLabel.textContent = st ? st.label : id;
-      for (const [k, b] of buttons) b.classList.toggle('active', k === id);
+      const resolved = sprite.setState(id);
+      syncActiveUI(resolved);
     }
+
+    // Encouragement buttons
+    encBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = sprite.encourage(btn.dataset.enc, btn.dataset.msg, { tone: 'ok', dir: 'rtl' });
+        syncActiveUI(id);
+      });
+    });
 
     // Live 2.5D cursor gaze tracking
     stage.addEventListener('pointermove', e => {
@@ -308,7 +392,7 @@
     });
     stage.addEventListener('pointerleave', () => sprite.resetGaze());
 
-    // Theme toggle
+    // Theme, Reduced Motion, Blink, Clear Bubble
     const btnTheme = document.getElementById('btn-theme');
     btnTheme.addEventListener('click', () => {
       const isDark = document.documentElement.dataset.theme === 'dark';
@@ -316,18 +400,6 @@
       btnTheme.setAttribute('aria-pressed', String(!isDark));
     });
 
-    // Age tier toggle
-    const btnAge = document.getElementById('btn-age');
-    let isYoung = true;
-    btnAge.addEventListener('click', () => {
-      isYoung = !isYoung;
-      sprite.setAgeTier(isYoung ? 'young' : 'teen');
-      btnAge.textContent = isYoung ? 'Age: Young (6–11)' : 'Age: Teen (12–18)';
-      btnAge.setAttribute('aria-pressed', String(isYoung));
-      physicsLabel.textContent = isYoung ? 'Young • +60ms leaf lag' : 'Teen • Critically damped';
-    });
-
-    // Reduced motion toggle
     const btnReduced = document.getElementById('btn-reduced');
     let isReduced = false;
     btnReduced.addEventListener('click', () => {
@@ -337,6 +409,7 @@
     });
 
     document.getElementById('btn-blink').addEventListener('click', () => sprite.blink());
+    document.getElementById('btn-hide-bubble').addEventListener('click', () => sprite.hideBubble());
 
     // Live Audio Envelope control
     let voiceRaf = null;
@@ -380,23 +453,17 @@
         dir: 'rtl',
         text: 'همم… لنفكّر معاً: أيُّ خطوةٍ تأتي أولاً؟',
       },
-      'nudge-en': {
-        state: '06_gentle_nudge',
-        tone: 'neutral',
-        dir: 'ltr',
-        text: 'Almost there — look at the second step.',
-      },
       'dx-ar': {
         state: '06_gentle_nudge',
         tone: 'dx',
         dir: 'rtl',
         text: 'تلميح تشخيصي: انتبه إلى الفاعل عند التحويل للمبني للمجهول.',
       },
-      'mastery-ar': {
-        state: '05_mastery',
-        tone: 'ok',
-        dir: 'rtl',
-        text: 'ممتاز! أتقنت المفهوم واستحققت النجمة الذهبية.',
+      'nudge-en': {
+        state: '06_gentle_nudge',
+        tone: 'neutral',
+        dir: 'ltr',
+        text: 'Almost there — look at the second step.',
       },
       parked: {
         state: '01_parked',
@@ -408,7 +475,7 @@
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
         window.dispatchEvent(new CustomEvent('bayan:companion', { detail: p }));
-        selectState(p.state);
+        syncActiveUI(p.state);
       });
     });
   </script>

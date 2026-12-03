@@ -1,13 +1,5 @@
 /**
- * Zero-dependency bundler & verifier for @bayan-edu/compa
- * Produces:
- *  - dist/compa.esm.js   (Native ES Module for Bayan LMS / bayanclass.com)
- *  - dist/compa.scorm.js (Self-contained IIFE exposing window.Compa for SCORM 1.2, WordPress, and sandboxed sims/)
- *
- * Verification gates (inspired by Bayan tools/build.mjs):
- *  1. Zero external URLs (http:// or https://) in runtime bundles
- *  2. Zero fetch() or WebAssembly usage (guaranteed safe in Nginx 1.14.0 & opaque-origin iframes)
- *  3. Reports exact raw, gzip, and brotli sizes
+ * Zero-dependency bundler & verifier for @bayan-edu/compa v1.2.0
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -34,7 +26,7 @@ async function build() {
     readFile(join(SRC, 'luminous-sprite.js'), 'utf8'),
   ]);
 
-  const banner = `/* @bayan-edu/compa v1.0.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
+  const banner = `/* @bayan-edu/compa v1.2.0 — The Luminous Sprite (Zero-Dependency Companion) */\n`;
 
   const combinedBody = [
     stripModuleSyntax(rigSpec).trim(),
@@ -43,20 +35,16 @@ async function build() {
   ].join('\n\n');
 
   const exportsList =
-    'COLORS, MOTION_PHYSICS, STATES, STATE_LIST, STATE_ALIASES, resolveState, ' +
-    'BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, ' +
+    'COLORS, MOTION_STYLES, MOTION_PHYSICS, STATES, STATE_LIST, ENCOURAGEMENT_STATES, STATE_ALIASES, ' +
+    'resolveState, resolveMotionStyle, BAYAN_LEAF_PATH, BODY_PATH, VISOR_PATH, buildSpriteSvg, ' +
     'DEFAULT_CSS, LuminousSpriteController, LuminousSpriteElement, registerLuminousSprite, bindBayanEvents';
 
-  // 1. Native ES Module bundle (Bayan LMS)
   const esmOut = `${banner}${combinedBody}\n\nexport { ${exportsList} };\n`;
-
-  // 2. Self-contained SCORM 1.2 / WordPress / Sandboxed Iframe IIFE bundle
   const scormOut =
     `${banner}(function(global){\n"use strict";\n${combinedBody}\n\n` +
     `global.Compa = { ${exportsList} };\n` +
     `})(typeof window !== "undefined" ? window : globalThis);\n`;
 
-  // Verification gates
   for (const [name, content] of [
     ['compa.esm.js', esmOut],
     ['compa.scorm.js', scormOut],

@@ -1,7 +1,6 @@
 /**
- * The Luminous Sprite — Canonical Rig Specification & State Table (v1.1.0)
- * Derived from The_Luminous_Sprite_Full_Design_Kit (luminous_sprite_rig_spec.json)
- * Upgraded with expressive 04_thinking chin-ponder gesture and 11_speaking state.
+ * The Luminous Sprite — Canonical Rig Specification & State Table (v1.2.0)
+ * 16 states (01_parked–16_high_five) + 4 Motion Styles (playful, calm, energetic, minimal).
  * Exact BAYAN dual-leaf silhouette: #40B4B4 (turquoise) & #D4B46C (gold).
  */
 
@@ -15,10 +14,58 @@ export const COLORS = Object.freeze({
   turquoise_glow: '#5EF2DF',
   gold: '#D4B46C',
   gold_glow: '#F5D076',
+  star_hi: '#F6DF98',
+  star_light: '#DEB867',
+  star_mid: '#BB924E',
+  heart: '#FF6B8A',
+  heart_glow: '#FFB3C1',
   ceramic_light: '#FFFFFF',
   ceramic_mid: '#F2F4F7',
   ceramic_shade: '#DCE2EA',
   muted: '#64748B',
+});
+
+export const MOTION_STYLES = Object.freeze({
+  playful: {
+    id: 'playful',
+    label: 'Playful (6–11)',
+    idleFloatPx: 6.5,
+    springStiffness: 170,
+    springDamping: 14.5, // lively ~1.10 overshoot
+    springOvershoot: 1.1,
+    gestureAmp: 1.15,
+    masteryBounce: true,
+  },
+  calm: {
+    id: 'calm',
+    label: 'Calm (12–18)',
+    idleFloatPx: 3,
+    springStiffness: 190,
+    springDamping: 26, // critically damped, 1.0 overshoot
+    springOvershoot: 1.0,
+    gestureAmp: 0.78,
+    masteryBounce: false,
+  },
+  energetic: {
+    id: 'energetic',
+    label: 'Energetic (Quiz)',
+    idleFloatPx: 8,
+    springStiffness: 235,
+    springDamping: 14, // snappy arcade bounce
+    springOvershoot: 1.16,
+    gestureAmp: 1.35,
+    masteryBounce: true,
+  },
+  minimal: {
+    id: 'minimal',
+    label: 'Minimal (Focus)',
+    idleFloatPx: 1.2,
+    springStiffness: 210,
+    springDamping: 32, // overdamped, zero bounce
+    springOvershoot: 1.0,
+    gestureAmp: 0.45,
+    masteryBounce: false,
+  },
 });
 
 export const MOTION_PHYSICS = Object.freeze({
@@ -30,16 +77,18 @@ export const MOTION_PHYSICS = Object.freeze({
       id: 'youngLearners_6_11',
       idleFloatPx: 6,
       springStiffness: 170,
-      springDamping: 15, // ~1.08 overshoot feel
+      springDamping: 15,
       springOvershoot: 1.08,
+      gestureAmp: 1.1,
       masteryBounce: true,
     },
     teen: {
       id: 'teensAndOlder_12_18',
       idleFloatPx: 3,
       springStiffness: 190,
-      springDamping: 26, // critically damped, 1.0 overshoot
+      springDamping: 26,
       springOvershoot: 1.0,
+      gestureAmp: 0.8,
       masteryBounce: false,
     },
   },
@@ -51,13 +100,14 @@ export const MOTION_PHYSICS = Object.freeze({
 });
 
 /**
- * 11 canonical states (01_parked through 11_speaking).
+ * 16 canonical states (01_parked through 16_high_five).
  * l_leaf / r_leaf format: [tx, ty, rotDeg, scale]
  */
 export const STATES = Object.freeze({
   '01_parked': {
     id: '01_parked',
     alias: 'parked',
+    category: 'core',
     label: '01 / PARKED',
     labelAr: '01 / وضع القراءة',
     body_tx: 200,
@@ -70,12 +120,14 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 1.08,
     leaves_in_front: true,
   },
   '02_idle': {
     id: '02_idle',
     alias: 'idle',
+    category: 'core',
     label: '02 / IDLE',
     labelAr: '02 / مستعد',
     body_tx: 200,
@@ -88,12 +140,14 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.95,
     leaves_in_front: false,
   },
   '03_directing': {
     id: '03_directing',
     alias: 'directing',
+    category: 'core',
     label: '03 / DIRECTING',
     labelAr: '03 / توجيه',
     body_tx: 196,
@@ -106,18 +160,19 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.94,
     leaves_in_front: true,
   },
   '04_thinking': {
     id: '04_thinking',
     alias: 'thinking',
+    category: 'core',
     label: '04 / THINKING',
     labelAr: '04 / تفكير',
     body_tx: 196,
     body_ty: 190,
     body_rot: -12,
-    // Turquoise leaf rests low behind; Gold leaf tucks up in front of chin in a classic pondering gesture
     l_leaf: [-54, 48, -148, 0.86],
     r_leaf: [36, 74, -42, 0.94],
     eyes: 'thinking',
@@ -125,12 +180,14 @@ export const STATES = Object.freeze({
     eye_dy: -6,
     spark: [54, -68],
     spark_mode: 'thought',
+    prop: null,
     shadow_scale: 0.9,
     leaves_in_front: 'right',
   },
   '05_mastery': {
     id: '05_mastery',
     alias: 'mastery',
+    category: 'core',
     label: '05 / MASTERY',
     labelAr: '05 / إتقان',
     body_tx: 200,
@@ -143,12 +200,14 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.78,
     leaves_in_front: false,
   },
   '06_gentle_nudge': {
     id: '06_gentle_nudge',
     alias: 'nudge',
+    category: 'core',
     label: '06 / GENTLE NUDGE',
     labelAr: '06 / تلميح لطيف',
     body_tx: 200,
@@ -161,12 +220,14 @@ export const STATES = Object.freeze({
     eye_dy: 2,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.98,
     leaves_in_front: false,
   },
   '07_listening': {
     id: '07_listening',
     alias: 'listening',
+    category: 'core',
     label: '07 / LISTENING',
     labelAr: '07 / استماع',
     body_tx: 200,
@@ -179,12 +240,14 @@ export const STATES = Object.freeze({
     eye_dy: -2,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.92,
     leaves_in_front: false,
   },
   '08_insight': {
     id: '08_insight',
     alias: 'insight',
+    category: 'core',
     label: '08 / INSIGHT',
     labelAr: '08 / فكرة وإلهام',
     body_tx: 200,
@@ -197,12 +260,14 @@ export const STATES = Object.freeze({
     eye_dy: -3,
     spark: [0, -96],
     spark_mode: 'insight',
+    prop: null,
     shadow_scale: 0.82,
     leaves_in_front: false,
   },
   '09_loading': {
     id: '09_loading',
     alias: 'loading',
+    category: 'core',
     label: '09 / LOADING',
     labelAr: '09 / جارٍ التحميل',
     body_tx: 200,
@@ -215,12 +280,14 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.94,
     leaves_in_front: false,
   },
   '10_welcome': {
     id: '10_welcome',
     alias: 'welcome',
+    category: 'core',
     label: '10 / WELCOME',
     labelAr: '10 / ترحيب',
     body_tx: 200,
@@ -233,18 +300,19 @@ export const STATES = Object.freeze({
     eye_dy: 0,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.88,
     leaves_in_front: false,
   },
   '11_speaking': {
     id: '11_speaking',
     alias: 'speaking',
+    category: 'core',
     label: '11 / SPEAKING',
     labelAr: '11 / يتحدث',
     body_tx: 200,
     body_ty: 190,
     body_rot: 2,
-    // Expressive open conversational presenter posture
     l_leaf: [-56, 16, -28, 0.96],
     r_leaf: [58, 12, 32, 0.98],
     eyes: 'speaking',
@@ -252,12 +320,119 @@ export const STATES = Object.freeze({
     eye_dy: -2,
     spark: null,
     spark_mode: 'none',
+    prop: null,
     shadow_scale: 0.9,
     leaves_in_front: false,
+  },
+
+  /* ── Encouragement Gestures (12–16) ── */
+  '12_thumbs_up': {
+    id: '12_thumbs_up',
+    alias: 'thumbs_up',
+    category: 'encouragement',
+    label: '12 / THUMBS UP',
+    labelAr: '12 / ممتاز',
+    body_tx: 192,
+    body_ty: 186,
+    body_rot: -6,
+    l_leaf: [-54, 32, -46, 0.9],
+    r_leaf: [58, 4, 24, 1.02],
+    eyes: 'wink',
+    eye_dx: 4,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'thumbs_up',
+    shadow_scale: 0.86,
+    leaves_in_front: 'right',
+  },
+  '13_giving_like': {
+    id: '13_giving_like',
+    alias: 'like',
+    category: 'encouragement',
+    label: '13 / GIVING LIKE',
+    labelAr: '13 / إعجاب',
+    body_tx: 200,
+    body_ty: 188,
+    body_rot: 4,
+    l_leaf: [-42, 42, -14, 0.95],
+    r_leaf: [42, 42, 14, 0.95],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -2,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'like',
+    shadow_scale: 0.88,
+    leaves_in_front: true,
+  },
+  '14_giving_star': {
+    id: '14_giving_star',
+    alias: 'star',
+    category: 'encouragement',
+    label: '14 / GIVING STAR',
+    labelAr: '14 / نجمة ذهبية',
+    body_tx: 200,
+    body_ty: 176,
+    body_rot: 0,
+    l_leaf: [-60, 10, -20, 1.04],
+    r_leaf: [60, 10, 20, 1.04],
+    eyes: 'starry',
+    eye_dx: 0,
+    eye_dy: -3,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'star',
+    shadow_scale: 0.8,
+    leaves_in_front: false,
+  },
+  '15_applause': {
+    id: '15_applause',
+    alias: 'applause',
+    category: 'encouragement',
+    label: '15 / APPLAUSE',
+    labelAr: '15 / تصفيق',
+    body_tx: 200,
+    body_ty: 182,
+    body_rot: 0,
+    l_leaf: [-38, 48, 12, 0.96],
+    r_leaf: [38, 48, -12, 0.96],
+    eyes: 'happy',
+    eye_dx: 0,
+    eye_dy: -1,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'applause',
+    shadow_scale: 0.84,
+    leaves_in_front: true,
+  },
+  '16_high_five': {
+    id: '16_high_five',
+    alias: 'high_five',
+    category: 'encouragement',
+    label: '16 / HIGH FIVE',
+    labelAr: '16 / تحيّة نجاح',
+    body_tx: 194,
+    body_ty: 174,
+    body_rot: 9,
+    l_leaf: [-56, 26, -54, 0.92],
+    r_leaf: [60, -14, 10, 1.08],
+    eyes: 'wink',
+    eye_dx: 5,
+    eye_dy: -3,
+    spark: null,
+    spark_mode: 'none',
+    prop: 'high_five',
+    shadow_scale: 0.8,
+    leaves_in_front: 'right',
   },
 });
 
 export const STATE_LIST = Object.freeze(Object.values(STATES));
+
+export const ENCOURAGEMENT_STATES = Object.freeze(
+  STATE_LIST.filter(s => s.category === 'encouragement').map(s => s.id)
+);
 
 export const STATE_ALIASES = Object.freeze({
   parked: '01_parked',
@@ -273,6 +448,19 @@ export const STATE_ALIASES = Object.freeze({
   welcome: '10_welcome',
   speaking: '11_speaking',
   talking: '11_speaking',
+  thumbs_up: '12_thumbs_up',
+  thumbsup: '12_thumbs_up',
+  like: '13_giving_like',
+  heart: '13_giving_like',
+  giving_like: '13_giving_like',
+  star: '14_giving_star',
+  award_star: '14_giving_star',
+  giving_star: '14_giving_star',
+  applause: '15_applause',
+  clap: '15_applause',
+  high_five: '16_high_five',
+  highfive: '16_high_five',
+  cheer: '16_high_five',
 });
 
 export function resolveState(name) {
@@ -281,4 +469,11 @@ export function resolveState(name) {
   if (STATES[key]) return STATES[key];
   if (STATE_ALIASES[key]) return STATES[STATE_ALIASES[key]];
   return STATES['02_idle'];
+}
+
+export function resolveMotionStyle(name) {
+  const key = String(name || '').trim().toLowerCase();
+  if (MOTION_STYLES[key]) return MOTION_STYLES[key];
+  if (key === 'teen') return MOTION_STYLES.calm;
+  return MOTION_STYLES.playful;
 }

@@ -1,30 +1,31 @@
 /**
- * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.1.0)
+ * The Luminous Sprite — Zero-Dependency Interactive Companion Engine (v1.2.0)
  *
- * Designed Bayan-first (bayanclass.com ES modules) and SCORM 1.2 / WordPress safe
+ * Bayan-first (bayanclass.com ES modules) and SCORM 1.2 / WordPress safe
  * (Shadow DOM isolation, zero external network calls, zero WASM, zero dependencies).
  *
- * Physics & Motion features:
- *  - Continuous spring-damped state blending (smooth mid-flight interruptions)
- *  - True +60ms leaf follow-through lag ring buffer
- *  - 2.5D head-turn parallax (#visor-glass x0.42, #visor-eyes x1.0)
- *  - Per-leaf front/back z-ordering ('left' | 'right' | true | false)
- *  - Expressive 04_thinking chin-ponder gesture + cognitive gaze scan + rising thought trail
- *  - Expressive 11_speaking state + live 5-bar visor voice equalizer & conversational leaf choreography
- *  - 3.2–5.4s randomized organic blinking
- *  - Young (6–11) vs. Teen (12–18) physics presets
- *  - Full prefers-reduced-motion fallback (180ms opacity/pose settle, no float)
+ * Features:
+ *  - 16 canonical states (01_parked–11_speaking + 12_thumbs_up–16_high_five encouragement gestures)
+ *  - 4 Motion Styles: 'playful' | 'calm' | 'energetic' | 'minimal' (plus ageTier compatibility)
+ *  - Continuous spring-damped state blending + +60ms leaf follow-through lag
+ *  - 2.5D head-turn parallax, per-leaf z-ordering, 3.2–5.4s random blinking
+ *  - Expressive 04_thinking chin-ponder, 11_speaking live 5-bar voice equalizer, and encourage() API
  */
 
-import { MOTION_PHYSICS, resolveState } from './rig-spec.js';
+import {
+  MOTION_PHYSICS,
+  MOTION_STYLES,
+  ENCOURAGEMENT_STATES,
+  resolveState,
+  resolveMotionStyle,
+} from './rig-spec.js';
 import { buildSpriteSvg } from './sprite-svg.js';
 
 export const DEFAULT_CSS = `
 :host{display:inline-block;position:relative;width:var(--compa-size,180px);height:var(--compa-size,180px);user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Readex Pro','Almarai','Cairo',system-ui,-apple-system,sans-serif;contain:layout style}
 .ls-root{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .ls-svg{width:100%;height:100%;overflow:visible;display:block}
-[data-eyes]{transition:opacity 160ms cubic-bezier(0.22,1,0.36,1)}
-[data-layer="voice-wave"]{transition:opacity 150ms cubic-bezier(0.22,1,0.36,1)}
+[data-eyes],[data-layer="voice-wave"]{transition:opacity 160ms cubic-bezier(0.22,1,0.36,1)}
 .ls-bubble{position:absolute;bottom:calc(100% - 14px);inset-inline-start:50%;transform:translateX(-50%) translateY(6px) scale(0.96);min-width:160px;max-width:260px;padding:10px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;font-weight:600;opacity:0;pointer-events:none;box-shadow:0 10px 28px rgba(13,39,71,0.14);transition:opacity 200ms cubic-bezier(0.22,1,0.36,1),transform 240ms cubic-bezier(0.22,1,0.36,1);z-index:4;text-align:start;background:var(--compa-bubble-bg,#F4E1B2);color:var(--compa-bubble-text,#184478);border:1px solid var(--compa-bubble-border,#DEC27E)}
 :host([dir="rtl"]) .ls-bubble,.ls-root[dir="rtl"] .ls-bubble{transform:translateX(50%) translateY(6px) scale(0.96)}
 .ls-bubble.is-visible{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1)}
@@ -57,7 +58,10 @@ function clamp(v, min, max) {
 export class LuminousSpriteController {
   constructor(root, options = {}) {
     this.root = root;
-    this.ageTier = options.ageTier === 'teen' ? 'teen' : 'young';
+    const initStyle = options.motionStyle || (options.ageTier === 'teen' ? 'calm' : 'playful');
+    this.motionStyle = resolveMotionStyle(initStyle).id;
+    this.ageTier = this.motionStyle === 'calm' || this.motionStyle === 'minimal' ? 'teen' : 'young';
+
     this.reducedMotion =
       typeof options.reducedMotion === 'boolean'
         ? options.reducedMotion
@@ -72,11 +76,11 @@ export class LuminousSpriteController {
     this._raf = null;
     this._lastTs = 0;
     this._startTs = 0;
+    this._stateEnteredAt = 0;
     this._blinkTimer = null;
     this._blinkActive = false;
     this._bubbleTimer = null;
-
-    // Delayed target queue for authentic +60ms leaf follow-through lag
+    this._returnTimer = null;
     this._leafQueue = [];
 
     const st = this.state;
@@ -98,11 +102,13 @@ export class LuminousSpriteController {
       sparkX: makeSpring(st.spark ? st.spark[0] : 0),
       sparkY: makeSpring(st.spark ? st.spark[1] : -96),
       sparkScale: makeSpring(st.spark ? 1 : 0),
+      propScale: makeSpring(st.prop ? 1 : 0),
     };
 
     this._queryLayers();
     this._applyEyeMode(st.eyes);
     this._applySparkMode(st.spark_mode || 'none');
+    this._applyPropMode(st.prop || null);
     this._syncLeafSlot(st.leaves_in_front);
     this._renderFrame(0, 0.016);
     this.start();
@@ -110,6 +116,7 @@ export class LuminousSpriteController {
 
   _queryLayers() {
     const q = sel => this.root.querySelector(sel);
+    const qa = sel => Array.from(this.root.querySelectorAll(sel));
     this.els = {
       rootWrap: q('.ls-root'),
       bubble: q('.ls-bubble'),
@@ -124,17 +131,30 @@ export class LuminousSpriteController {
       visorEyes: q('[data-layer="visor-eyes"]'),
       eyesBlink: q('[data-layer="eyes-blink"]'),
       voiceWave: q('[data-layer="voice-wave"]'),
-      voiceBars: Array.from(this.root.querySelectorAll('[data-vbar]')),
+      voiceBars: qa('[data-vbar]'),
       spark: q('[data-layer="spark-accent"]'),
       sparkThoughtTrail: q('[data-spark-trail="thought"]'),
-      thoughtBubbles: Array.from(this.root.querySelectorAll('[data-bubble]')),
-      eyeGroups: Array.from(this.root.querySelectorAll('[data-eyes]')),
-      loadingDots: Array.from(this.root.querySelectorAll('[data-dot]')),
+      thoughtBubbles: qa('[data-bubble]'),
+      eyeGroups: qa('[data-eyes]'),
+      loadingDots: qa('[data-dot]'),
+      props: {
+        thumbs_up: q('[data-prop="thumbs_up"]'),
+        like: q('[data-prop="like"]'),
+        star: q('[data-prop="star"]'),
+        applause: q('[data-prop="applause"]'),
+        high_five: q('[data-prop="high_five"]'),
+      },
+      hearts: qa('[data-heart]'),
+      starBody: q('[data-star-body]'),
+      starTwinkles: qa('[data-star-twinkle]'),
+      confetti: qa('[data-confetti]'),
+      burstRing: q('[data-burst-ring]'),
+      burstRays: q('[data-burst-rays]'),
     };
   }
 
   get tuning() {
-    return MOTION_PHYSICS.ageTuning[this.ageTier] || MOTION_PHYSICS.ageTuning.young;
+    return MOTION_STYLES[this.motionStyle] || MOTION_STYLES.playful;
   }
 
   setState(name, opts = {}) {
@@ -142,7 +162,14 @@ export class LuminousSpriteController {
     const prevId = this.state.id;
     this.state = next;
 
+    if (this._returnTimer && !opts._keepReturnTimer) {
+      clearTimeout(this._returnTimer);
+      this._returnTimer = null;
+    }
+
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this._stateEnteredAt = now;
+
     this.springs.bodyTx.target = next.body_tx;
     this.springs.bodyTy.target = next.body_ty;
     this.springs.bodyRot.target = next.body_rot;
@@ -158,7 +185,14 @@ export class LuminousSpriteController {
       this.springs.sparkScale.target = 0;
     }
 
-    // Queue leaf target with +60ms follow-through lag (or immediate in reducedMotion)
+    if (next.prop) {
+      this.springs.propScale.x = 0.05;
+      this.springs.propScale.v = this.reducedMotion ? 0 : 8 * this.tuning.gestureAmp;
+      this.springs.propScale.target = 1;
+    } else {
+      this.springs.propScale.target = 0;
+    }
+
     const lag = this.reducedMotion ? 0 : MOTION_PHYSICS.leafFollowThroughLagMs;
     this._leafQueue.push({
       applyAt: now + lag,
@@ -167,23 +201,19 @@ export class LuminousSpriteController {
       slotMode: next.leaves_in_front,
     });
 
-    // Mastery bounce impulse for Young learners (6–11)
-    if (next.id === '05_mastery' && prevId !== '05_mastery' && this.tuning.masteryBounce && !this.reducedMotion) {
-      this.springs.bodyTy.v -= 220;
-    }
-
-    // Welcome wave impulse
-    if (next.id === '10_welcome' && !this.reducedMotion) {
-      this.springs.rRot.v += 160;
-    }
-
-    // Thinking chin-lift micro-impulse
-    if (next.id === '04_thinking' && prevId !== '04_thinking' && !this.reducedMotion) {
-      this.springs.bodyRot.v -= 45;
+    const amp = this.tuning.gestureAmp;
+    if (!this.reducedMotion) {
+      if ((next.id === '05_mastery' || next.id === '14_giving_star' || next.id === '16_high_five') && prevId !== next.id && this.tuning.masteryBounce) {
+        this.springs.bodyTy.v -= 220 * amp;
+      }
+      if (next.id === '10_welcome') this.springs.rRot.v += 160 * amp;
+      if (next.id === '04_thinking' && prevId !== '04_thinking') this.springs.bodyRot.v -= 45 * amp;
+      if (next.id === '12_thumbs_up') this.springs.rRot.v += 120 * amp;
     }
 
     this._applyEyeMode(next.eyes);
     this._applySparkMode(next.spark_mode || 'none');
+    this._applyPropMode(next.prop || null);
 
     if (this.reducedMotion || opts.immediate) {
       this._snapToTargets();
@@ -192,8 +222,19 @@ export class LuminousSpriteController {
     return next.id;
   }
 
+  /**
+   * Set motion style profile: 'playful' | 'calm' | 'energetic' | 'minimal'
+   */
+  setMotionStyle(style) {
+    const resolved = resolveMotionStyle(style);
+    this.motionStyle = resolved.id;
+    this.ageTier = resolved.id === 'calm' || resolved.id === 'minimal' ? 'teen' : 'young';
+    return resolved.id;
+  }
+
   setAgeTier(tier) {
     this.ageTier = tier === 'teen' ? 'teen' : 'young';
+    this.motionStyle = this.ageTier === 'teen' ? 'calm' : 'playful';
   }
 
   setReducedMotion(enabled) {
@@ -201,6 +242,32 @@ export class LuminousSpriteController {
     if (this.reducedMotion) {
       this._snapToTargets();
     }
+  }
+
+  /**
+   * One-shot encouragement helper:
+   * type: 'thumbs_up' | 'like' | 'star' | 'applause' | 'high_five' | 'random'
+   */
+  encourage(type = 'random', text = '', opts = {}) {
+    let targetState = type;
+    if (type === 'random' || !type) {
+      const idx = Math.floor(Math.random() * ENCOURAGEMENT_STATES.length);
+      targetState = ENCOURAGEMENT_STATES[idx];
+    }
+    const id = this.setState(targetState);
+    if (text) {
+      this.say(text, {
+        tone: opts.tone || 'ok',
+        dir: opts.dir,
+        durationMs: opts.durationMs || 0,
+      });
+    }
+    if (opts.returnTo && opts.durationMs > 0) {
+      this._returnTimer = setTimeout(() => {
+        this.setState(opts.returnTo);
+      }, opts.durationMs);
+    }
+    return id;
   }
 
   lookAt(nx, ny) {
@@ -213,10 +280,6 @@ export class LuminousSpriteController {
     this.gazeOffset.y = 0;
   }
 
-  /**
-   * Live AUDIO_ENV modulation: level in [0, 1].
-   * Visibly drives the 5-bar luminous voice waveform, visor glow, and conversational leaf motion.
-   */
   setAudioLevel(level) {
     this.audioLevel = clamp(Number(level) || 0, 0, 1);
   }
@@ -253,7 +316,7 @@ export class LuminousSpriteController {
   blink() {
     if (this.reducedMotion) return;
     const eyes = this.state.eyes;
-    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading') return;
+    if (eyes === 'sleep' || eyes === 'happy' || eyes === 'loading' || eyes === 'starry') return;
     this._blinkActive = true;
     setTimeout(() => {
       this._blinkActive = false;
@@ -280,6 +343,7 @@ export class LuminousSpriteController {
     }
     if (this._blinkTimer) clearTimeout(this._blinkTimer);
     if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
+    if (this._returnTimer) clearTimeout(this._returnTimer);
   }
 
   _scheduleBlink() {
@@ -304,13 +368,13 @@ export class LuminousSpriteController {
     }
   }
 
-  /**
-   * Per-leaf front/back slot placement:
-   *  - false: both leaves behind body
-   *  - true: both leaves in front of body (01_parked, 03_directing)
-   *  - 'right': gold right leaf in front (04_thinking chin-ponder), turquoise left leaf behind
-   *  - 'left': turquoise left leaf in front, gold right leaf behind
-   */
+  _applyPropMode(propName) {
+    for (const [key, el] of Object.entries(this.els.props)) {
+      if (!el) continue;
+      el.setAttribute('opacity', key === propName ? '1' : '0');
+    }
+  }
+
   _syncLeafSlot(mode) {
     const normalized = mode === 'left' || mode === 'right' ? mode : Boolean(mode);
     if (normalized === this._leafSlotMode) return;
@@ -372,7 +436,8 @@ export class LuminousSpriteController {
     this._flushLeafQueue(now);
 
     const t = (now - (this._startTs || now)) / 1000;
-    const { springStiffness, springDamping, idleFloatPx } = this.tuning;
+    const stElapsed = (now - (this._stateEnteredAt || now)) / 1000;
+    const { springStiffness, springDamping, idleFloatPx, gestureAmp } = this.tuning;
     const sp = this.springs;
 
     if (!this.reducedMotion) {
@@ -397,20 +462,26 @@ export class LuminousSpriteController {
       stepSpring(sp.sparkX, 200, 20, dt);
       stepSpring(sp.sparkY, 200, 20, dt);
       stepSpring(sp.sparkScale, 210, 18, dt);
+      stepSpring(sp.propScale, 220, 15, dt);
     }
 
-    const isParked = this.state.id === '01_parked';
-    const isThinking = this.state.id === '04_thinking';
-    const isSpeakingState = this.state.id === '11_speaking';
-    const isWelcome = this.state.id === '10_welcome';
+    const id = this.state.id;
+    const isParked = id === '01_parked';
+    const isThinking = id === '04_thinking';
+    const isSpeakingState = id === '11_speaking';
+    const isWelcome = id === '10_welcome';
+    const isThumbsUp = id === '12_thumbs_up';
+    const isLike = id === '13_giving_like';
+    const isStar = id === '14_giving_star';
+    const isApplause = id === '15_applause';
+    const isHighFive = id === '16_high_five';
 
-    // Effective speech envelope: real AUDIO_ENV if > 0.04, or natural syllable cadence in 11_speaking
+    // Voice envelope
     let voiceEnv = this.audioLevel;
     if (isSpeakingState && voiceEnv < 0.05) {
       if (this.reducedMotion) {
         voiceEnv = 0.55;
       } else {
-        // Natural conversational syllable cadence with brief phrase breaths
         const phraseGate = Math.sin(t * 1.45) > -0.68 ? 1 : 0.16;
         const raw = 0.42 + 0.34 * Math.sin(t * 9.8) + 0.22 * Math.sin(t * 17.3 + 0.8);
         voiceEnv = clamp(raw * phraseGate, 0.12, 1);
@@ -418,90 +489,83 @@ export class LuminousSpriteController {
     }
     const isSpeakingActive = isSpeakingState || this.audioLevel > 0.04;
 
-    // Ambient float + state-specific expressive motion
     const floatAmp = this.reducedMotion ? 0 : isParked ? idleFloatPx * 0.25 : idleFloatPx;
     const floatY = Math.sin(t * 2.15) * floatAmp;
     const leafWave = this.reducedMotion ? 0 : Math.sin(t * 2.15 - 0.35);
 
-    // 04_thinking: contemplative head rock, chin-leaf tapping, cognitive eye scan
-    const thinkRock = !this.reducedMotion && isThinking ? Math.sin(t * 1.45) * 3.2 : 0;
-    const thinkChinTapRot = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 6.5 : 0;
-    const thinkChinTapY = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 2.4 : 0;
+    // Expressive state choreography (scaled by motionStyle gestureAmp)
+    const thinkRock = !this.reducedMotion && isThinking ? Math.sin(t * 1.45) * 3.2 * gestureAmp : 0;
+    const thinkChinTapRot = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 6.5 * gestureAmp : 0;
+    const thinkChinTapY = !this.reducedMotion && isThinking ? Math.sin(t * 3.2) * 2.4 * gestureAmp : 0;
     const thinkScanX = !this.reducedMotion && isThinking ? Math.sin(t * 1.15) * 4.5 : 0;
     const thinkScanY = !this.reducedMotion && isThinking ? Math.cos(t * 0.85) * 1.8 : 0;
 
-    // 11_speaking / AUDIO_ENV: expressive conversational head nod & asymmetric presenter leaf gestures
-    const speakNodRot = !this.reducedMotion && isSpeakingActive ? Math.sin(t * 4.4) * 3.2 * voiceEnv : 0;
-    const speakLiftY = !this.reducedMotion && isSpeakingActive ? -voiceEnv * 4.2 : 0;
-    const speakLeftRot = !this.reducedMotion && isSpeakingActive ? -(Math.sin(t * 5.2 - 0.5) * 11 + 5) * voiceEnv : 0;
-    const speakRightRot = !this.reducedMotion && isSpeakingActive ? (Math.sin(t * 5.2) * 14 + 7) * voiceEnv : 0;
-    const speakLeafLift = !this.reducedMotion && isSpeakingActive ? -voiceEnv * 5.5 : 0;
+    const speakNodRot = !this.reducedMotion && isSpeakingActive ? Math.sin(t * 4.4) * 3.2 * voiceEnv * gestureAmp : 0;
+    const speakLiftY = !this.reducedMotion && isSpeakingActive ? -voiceEnv * 4.2 * gestureAmp : 0;
+    const speakLeftRot = !this.reducedMotion && isSpeakingActive ? -(Math.sin(t * 5.2 - 0.5) * 11 + 5) * voiceEnv * gestureAmp : 0;
+    const speakRightRot = !this.reducedMotion && isSpeakingActive ? (Math.sin(t * 5.2) * 14 + 7) * voiceEnv * gestureAmp : 0;
+    const speakLeafLift = !this.reducedMotion && isSpeakingActive ? -voiceEnv * 5.5 * gestureAmp : 0;
 
-    // 10_welcome wave
-    const welcomeWave = !this.reducedMotion && isWelcome ? Math.sin(t * 7.5) * 9 : 0;
+    const welcomeWave = !this.reducedMotion && isWelcome ? Math.sin(t * 7.5) * 9 * gestureAmp : 0;
+
+    // Encouragement body & wing choreography
+    const thumbsNod = !this.reducedMotion && isThumbsUp ? Math.sin(t * 4.2) * 3.5 * gestureAmp : 0;
+    const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
+    const clapPhase = !this.reducedMotion && isApplause ? Math.sin(t * 13.5) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -Math.abs(Math.sin(t * 6.75)) * 7.5 * gestureAmp : 0;
+    const clapLeftRot = !this.reducedMotion && isApplause ? clapPhase * 20 * gestureAmp : 0;
+    const clapRightRot = !this.reducedMotion && isApplause ? -clapPhase * 20 * gestureAmp : 0;
+    const clapTx = !this.reducedMotion && isApplause ? clapPhase * 7 * gestureAmp : 0;
+    const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
     // Apply Rig transform
     if (this.els.rig) {
       const tx = sp.bodyTx.x.toFixed(2);
-      const ty = (sp.bodyTy.x + floatY + speakLiftY).toFixed(2);
-      const rot = (sp.bodyRot.x + this.gazeOffset.x * 0.28 + thinkRock + speakNodRot).toFixed(2);
+      const ty = (sp.bodyTy.x + floatY + speakLiftY + clapHopY).toFixed(2);
+      const rot = (sp.bodyRot.x + this.gazeOffset.x * 0.28 + thinkRock + speakNodRot + thumbsNod + likeSway).toFixed(2);
       this.els.rig.setAttribute('transform', `translate(${tx},${ty}) rotate(${rot})`);
     }
 
-    // Apply Ground Shadow counter-scale
     if (this.els.shadow) {
-      const sScale = Math.max(0.55, sp.shadowScale.x - (floatY + speakLiftY) * 0.008).toFixed(3);
+      const sScale = Math.max(0.55, sp.shadowScale.x - (floatY + speakLiftY + clapHopY) * 0.008).toFixed(3);
       this.els.shadow.setAttribute('transform', `translate(200,328) scale(${sScale},1)`);
     }
 
-    // Apply Left Turquoise Leaf
     if (this.els.leafL) {
-      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot).toFixed(2);
+      const lTx = (sp.lTx.x + clapTx).toFixed(2);
       const lTy = (sp.lTy.x + leafWave * 1.4 + speakLeafLift * 0.7).toFixed(2);
+      const lRot = (sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapLeftRot).toFixed(2);
       const lSc = sp.lScale.x.toFixed(3);
-      this.els.leafL.setAttribute(
-        'transform',
-        `translate(${sp.lTx.x.toFixed(2)},${lTy}) rotate(${lRot}) scale(${lSc})`
-      );
+      this.els.leafL.setAttribute('transform', `translate(${lTx},${lTy}) rotate(${lRot}) scale(${lSc})`);
     }
 
-    // Apply Right Gold Leaf (chin-tap in thinking, expressive arc in speaking, wave in welcome)
     if (this.els.leafR) {
-      const rRot = (sp.rRot.x - leafWave * 3.2 + thinkChinTapRot + speakRightRot + welcomeWave).toFixed(2);
+      const rTx = (sp.rTx.x - clapTx).toFixed(2);
       const rTy = (sp.rTy.x + leafWave * 1.4 + thinkChinTapY + speakLeafLift).toFixed(2);
+      const rRot = (sp.rRot.x - leafWave * 3.2 + thinkChinTapRot + speakRightRot + welcomeWave + clapRightRot + highFiveSweep).toFixed(2);
       const rSc = sp.rScale.x.toFixed(3);
-      this.els.leafR.setAttribute(
-        'transform',
-        `translate(${sp.rTx.x.toFixed(2)},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`
-      );
+      this.els.leafR.setAttribute('transform', `translate(${rTx},${rTy}) rotate(${rRot}) scale(${-rSc},${rSc})`);
     }
 
     // 2.5D Head-Turn Parallax
     const gx = sp.eyeDx.x + this.gazeOffset.x + thinkScanX;
     const gy = sp.eyeDy.x + this.gazeOffset.y + thinkScanY;
     if (this.els.visorGlass) {
-      this.els.visorGlass.setAttribute(
-        'transform',
-        `translate(${(gx * 0.42).toFixed(2)},${(gy * 0.35).toFixed(2)})`
-      );
+      this.els.visorGlass.setAttribute('transform', `translate(${(gx * 0.42).toFixed(2)},${(gy * 0.35).toFixed(2)})`);
     }
     if (this.els.visorEyes) {
       const eyeScale = (1 + voiceEnv * 0.05).toFixed(3);
-      this.els.visorEyes.setAttribute(
-        'transform',
-        `translate(${gx.toFixed(2)},${(-18 + gy).toFixed(2)}) scale(${eyeScale})`
-      );
+      this.els.visorEyes.setAttribute('transform', `translate(${gx.toFixed(2)},${(-18 + gy).toFixed(2)}) scale(${eyeScale})`);
     }
     if (this.els.visorBounce) {
       this.els.visorBounce.setAttribute('opacity', (0.55 + voiceEnv * 0.42).toFixed(2));
     }
 
-    // Organic blink squash
     if (this.els.eyesBlink) {
       this.els.eyesBlink.setAttribute('transform', this._blinkActive ? 'scale(1,0.12)' : 'scale(1,1)');
     }
 
-    // Live 5-Bar Visor Voice Waveform
+    // Live 5-Bar Voice Waveform
     if (this.els.voiceWave) {
       this.els.voiceWave.style.opacity = isSpeakingActive ? '1' : '0';
       if (isSpeakingActive && this.els.voiceBars.length) {
@@ -524,7 +588,7 @@ export class LuminousSpriteController {
       });
     }
 
-    // Spark accent & rising thought bubbles
+    // Spark accent & thought bubbles
     if (this.els.spark) {
       const pulse = this.reducedMotion ? 1 : 1 + Math.sin(t * 4.5) * 0.1;
       const floatSpark = !this.reducedMotion && isThinking ? Math.sin(t * 2.4) * 3.5 : 0;
@@ -541,12 +605,86 @@ export class LuminousSpriteController {
         });
       }
     }
+
+    // ── Layer 8: Encouragement Prop Animations ──
+    const ps = Math.max(0, sp.propScale.x);
+    if (isThumbsUp && this.els.props.thumbs_up) {
+      const rock = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 8 * gestureAmp;
+      const bob = this.reducedMotion ? 0 : Math.sin(t * 4.2) * 3.5;
+      this.els.props.thumbs_up.setAttribute(
+        'transform',
+        `translate(96,${(-44 + bob).toFixed(2)}) rotate(${rock.toFixed(2)}) scale(${ps.toFixed(3)})`
+      );
+    }
+
+    if (isLike && this.els.hearts.length) {
+      const baseCoords = [
+        { x: 0, y: -88, s: 1.05, phase: 0 },
+        { x: -38, y: -70, s: 0.72, phase: 0.34 },
+        { x: 36, y: -74, s: 0.64, phase: 0.67 },
+      ];
+      this.els.hearts.forEach((hEl, i) => {
+        const cfg = baseCoords[i] || baseCoords[0];
+        if (this.reducedMotion) {
+          hEl.setAttribute('transform', `translate(${cfg.x},${cfg.y}) scale(${cfg.s})`);
+          hEl.setAttribute('opacity', '0.95');
+          return;
+        }
+        const cycle = (stElapsed * 0.65 + cfg.phase) % 1;
+        const dy = -cycle * 34 * gestureAmp;
+        const dx = Math.sin(cycle * Math.PI * 2) * 7;
+        const op = cycle < 0.2 ? cycle / 0.2 : cycle > 0.75 ? (1 - cycle) / 0.25 : 1;
+        const sc = cfg.s * (0.85 + 0.25 * Math.sin(cycle * Math.PI)) * ps;
+        hEl.setAttribute('transform', `translate(${(cfg.x + dx).toFixed(2)},${(cfg.y + dy).toFixed(2)}) scale(${sc.toFixed(3)})`);
+        hEl.setAttribute('opacity', clamp(op, 0, 1).toFixed(2));
+      });
+    }
+
+    if (isStar && this.els.props.star) {
+      const starBob = this.reducedMotion ? 0 : Math.sin(t * 3.4) * 5;
+      const starTilt = this.reducedMotion ? 0 : Math.sin(t * 2.6) * 11 * gestureAmp;
+      this.els.props.star.setAttribute('transform', `translate(0,${(-108 + starBob).toFixed(2)}) scale(${ps.toFixed(3)})`);
+      if (this.els.starBody) {
+        this.els.starBody.setAttribute('transform', `rotate(${starTilt.toFixed(2)})`);
+      }
+      this.els.starTwinkles.forEach((tw, idx) => {
+        const op = this.reducedMotion ? 0.9 : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 6.2 + idx * 1.5));
+        tw.setAttribute('opacity', op.toFixed(2));
+      });
+    }
+
+    if (isApplause && this.els.confetti.length) {
+      this.els.confetti.forEach((cEl, idx) => {
+        if (this.reducedMotion) {
+          cEl.setAttribute('opacity', '0.9');
+          return;
+        }
+        const cycle = (stElapsed * 0.85 + idx * 0.2) % 1;
+        const dy = -cycle * 24 * gestureAmp;
+        const dx = Math.sin(t * 5 + idx * 1.7) * 5;
+        const op = cycle < 0.2 ? cycle / 0.2 : cycle > 0.75 ? (1 - cycle) / 0.25 : 1;
+        cEl.setAttribute('transform', `translate(${dx.toFixed(2)},${dy.toFixed(2)})`);
+        cEl.setAttribute('opacity', clamp(op, 0, 1).toFixed(2));
+      });
+    }
+
+    if (isHighFive && this.els.props.high_five) {
+      const burstPulse = this.reducedMotion ? 1 : 0.88 + 0.22 * Math.sin(t * 6.5);
+      const ringSpin = this.reducedMotion ? 0 : (t * 48) % 360;
+      this.els.props.high_five.setAttribute(
+        'transform',
+        `translate(86,-82) scale(${(ps * burstPulse).toFixed(3)})`
+      );
+      if (this.els.burstRing) {
+        this.els.burstRing.setAttribute('transform', `rotate(${ringSpin.toFixed(1)})`);
+      }
+    }
   }
 }
 
 export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ? HTMLElement : class {}) {
   static get observedAttributes() {
-    return ['state', 'age-tier', 'theme', 'dir', 'size', 'reduced-motion'];
+    return ['state', 'motion-style', 'age-tier', 'theme', 'dir', 'size', 'reduced-motion'];
   }
 
   constructor() {
@@ -564,6 +702,7 @@ export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ?
     if (!this._controller) {
       this._controller = new LuminousSpriteController(this._shadow, {
         state: this.getAttribute('state') || '02_idle',
+        motionStyle: this.getAttribute('motion-style') || undefined,
         ageTier: this.getAttribute('age-tier') || 'young',
         reducedMotion: this.hasAttribute('reduced-motion')
           ? this.getAttribute('reduced-motion') !== 'false'
@@ -587,6 +726,7 @@ export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ?
     }
     if (!this._controller) return;
     if (name === 'state') this._controller.setState(newVal);
+    if (name === 'motion-style') this._controller.setMotionStyle(newVal);
     if (name === 'age-tier') this._controller.setAgeTier(newVal);
     if (name === 'reduced-motion') this._controller.setReducedMotion(newVal !== 'false' && newVal !== null);
   }
@@ -608,6 +748,12 @@ export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ?
     return this._controller?.setState(name, opts);
   }
 
+  setMotionStyle(style) {
+    const resolved = resolveMotionStyle(style).id;
+    this.setAttribute('motion-style', resolved);
+    return this._controller?.setMotionStyle(resolved);
+  }
+
   setAgeTier(tier) {
     this.setAttribute('age-tier', tier === 'teen' ? 'teen' : 'young');
     this._controller?.setAgeTier(tier);
@@ -617,6 +763,12 @@ export class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ?
     if (flag) this.setAttribute('reduced-motion', 'true');
     else this.removeAttribute('reduced-motion');
     this._controller?.setReducedMotion(flag);
+  }
+
+  encourage(type, text, opts) {
+    const id = this._controller?.encourage(type, text, opts);
+    if (id) this.setAttribute('state', id);
+    return id;
   }
 
   lookAt(nx, ny) {
@@ -655,6 +807,16 @@ export function bindBayanEvents(spriteEl) {
 
   const applyPayload = payload => {
     if (!payload || typeof payload !== 'object') return;
+    if (payload.motionStyle) spriteEl.setMotionStyle(payload.motionStyle);
+    if (payload.encourage) {
+      spriteEl.encourage(payload.encourage, payload.text || '', {
+        tone: payload.tone || 'ok',
+        dir: payload.dir,
+        durationMs: payload.durationMs || 0,
+        returnTo: payload.returnTo,
+      });
+      return;
+    }
     if (payload.state) spriteEl.setState(payload.state);
     if (typeof payload.audioLevel === 'number') spriteEl.setAudioLevel(payload.audioLevel);
     if (typeof payload.text === 'string') {
