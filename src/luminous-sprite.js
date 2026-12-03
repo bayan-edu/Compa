@@ -153,7 +153,7 @@ export class LuminousSpriteController {
       hearts: qa('[data-heart]'),
       starBody: q('[data-star-body]'),
       starTwinkles: qa('[data-star-twinkle]'),
-      clapBadge: q('[data-clap-badge]'),
+      clapRipple: q('[data-clap-ripple]'),
       confetti: qa('[data-confetti]'),
       burstRing: q('[data-burst-ring]'),
       retryArrow: q('[data-retry-arrow]'),
@@ -546,12 +546,12 @@ export class LuminousSpriteController {
     const likeSway = !this.reducedMotion && isLike ? Math.sin(t * 2.8) * 4.5 * gestureAmp : 0;
     const highFiveSweep = !this.reducedMotion && isHighFive ? Math.sin(t * 5.8) * 10 * gestureAmp : 0;
 
-    // 15_applause (Ovation): Joyful raised V-cheer wing flutter + upbeat celebratory hop
-    const clapBeat = !this.reducedMotion && isApplause ? 0.5 + 0.5 * Math.sin(t * 8.4) : 0;
-    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 8.5 * gestureAmp : 0;
-    const clapTilt = !this.reducedMotion && isApplause ? Math.sin(t * 4.2) * 3.2 * gestureAmp : 0;
-    const clapInwardTx = 0;
-    const clapInwardRot = !this.reducedMotion && isApplause ? (clapBeat - 0.5) * 18 * gestureAmp : 0;
+    // 15_applause: Crisp percussive tilted-leaf clap below visor (48deg -> 68deg snap at y=+36)
+    const clapBeat = !this.reducedMotion && isApplause ? Math.pow(Math.max(0, Math.sin(t * 7.8)), 3) : 0;
+    const clapHopY = !this.reducedMotion && isApplause ? -clapBeat * 5.5 * gestureAmp : 0;
+    const clapTilt = 0;
+    const clapInwardTx = !this.reducedMotion && isApplause ? clapBeat * 3.5 : 0;
+    const clapInwardRot = !this.reducedMotion && isApplause ? clapBeat * 20 * Math.min(1.15, gestureAmp) : 0;
 
     // 17_try_again: Empathetic damped horizontal head-shake on entry, then gentle supportive sway
     const shakeDecay = isTryAgain && !this.reducedMotion ? Math.exp(-stElapsed * 2.6) : 0;
@@ -740,15 +740,13 @@ export class LuminousSpriteController {
       });
     }
 
-    // 15: Ovation Clapping Badge + Confetti
+    // 15: Tilted-Leaf Applause Sonic Ripple + Confetti
     if (isApplause) {
-      if (this.els.clapBadge) {
-        const badgePulse = this.reducedMotion ? 1 : 0.94 + clapBeat * 0.14;
-        const badgeBob = this.reducedMotion ? 0 : -clapBeat * 4.5;
-        this.els.clapBadge.setAttribute(
-          'transform',
-          `translate(0,${(-108 + badgeBob).toFixed(2)}) scale(${(ps * badgePulse).toFixed(3)})`
-        );
+      if (this.els.clapRipple) {
+        const ripVis = !this.reducedMotion && clapBeat > 0.5 ? (clapBeat - 0.5) / 0.5 : 0;
+        const ripScale = 0.55 + ripVis * 0.85;
+        this.els.clapRipple.setAttribute('opacity', (ripVis * 0.9).toFixed(2));
+        this.els.clapRipple.setAttribute('transform', `translate(0,36) scale(${ripScale.toFixed(2)})`);
       }
       this.els.confetti.forEach((cEl, idx) => {
         if (this.reducedMotion) {

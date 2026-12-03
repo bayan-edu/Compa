@@ -72,7 +72,7 @@ test('buildSpriteSvg produces unique instance-scoped IDs, flying thumbs, clap sp
   for (const marker of [
     'data-thumb="0"',
     'data-thumb="2"',
-    'data-clap-badge',
+    'data-clap-ripple',
     'data-prop="try_again"',
     'data-prop="misconception"',
     'data-prop="oops"',

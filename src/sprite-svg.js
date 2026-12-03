@@ -214,12 +214,14 @@ export function buildSpriteSvg(prefix) {
           <path d="M 8,3 Q 17.5,-8 27,3" fill="none" stroke="#5EF2DF" stroke-width="5" stroke-linecap="round"/>
         </g>
 
-        <!-- Starry Eyes -->
+        <!-- Radiant Excited Eyes (for Giving Star — sleek golden-cyan glow, no 4-point stars) -->
         <g data-eyes="starry" opacity="0">
-          <path d="M -17.5,-11 L -14.2,-3.3 L -6.5,0 L -14.2,3.3 L -17.5,11 L -20.8,3.3 L -28.5,0 L -20.8,-3.3 Z" fill="#F6DF98"/>
-          <path d="M 17.5,-11 L 20.8,-3.3 L 28.5,0 L 20.8,3.3 L 17.5,11 L 14.2,3.3 L 6.5,0 L 14.2,-3.3 Z" fill="#F6DF98"/>
-          <circle cx="-17.5" cy="0" r="2.5" fill="#FFFFFF"/>
-          <circle cx="17.5" cy="0" r="2.5" fill="#FFFFFF"/>
+          <ellipse cx="-17.5" cy="-1" rx="9.4" ry="11.2" fill="#F6DF98"/>
+          <ellipse cx="17.5" cy="-1" rx="9.4" ry="11.2" fill="#F6DF98"/>
+          <circle cx="-20.5" cy="-5.2" r="3.1" fill="#FFFFFF" opacity="0.95"/>
+          <circle cx="14.5" cy="-5.2" r="3.1" fill="#FFFFFF" opacity="0.95"/>
+          <circle cx="-14.2" cy="3.4" r="1.6" fill="#5EF2DF" opacity="0.9"/>
+          <circle cx="20.8" cy="3.4" r="1.6" fill="#5EF2DF" opacity="0.9"/>
         </g>
 
         <!-- Sleep / Parked -->
@@ -339,29 +341,17 @@ export function buildSpriteSvg(prefix) {
         <circle data-star-twinkle="3" cx="26" cy="18" r="2.8" fill="#5EF2DF"/>
       </g>
 
-      <!-- 15: Ovation / Applause — Luminous Clapping Badge + Rising Confetti -->
+      <!-- 15: Applause — Clean Sonic Clap Ripple where tilted leaf tips meet + subtle festive dots -->
       <g data-prop="applause" opacity="0">
-        <g data-clap-badge transform="translate(0,-112) scale(0)">
-          <circle r="32" fill="url(#${p}-spark-halo)" opacity="0.68"/>
-          <!-- Curved trophy handles -->
-          <path d="M -14,-12 C -24,-12 -24,2 -12,3" fill="none" stroke="#DEB867" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M 14,-12 C 24,-12 24,2 12,3" fill="none" stroke="#DEB867" stroke-width="3.4" stroke-linecap="round"/>
-          <!-- Trophy cup bowl -->
-          <path d="M -15,-16 L 15,-16 L 13,-1 C 12,8 6,12 0,12 C -6,12 -12,8 -13,-1 Z"
-                fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1.4" stroke-linejoin="round"/>
-          <!-- Gloss highlight on cup -->
-          <path d="M -9,-12 L -5,-12 L -6,3 C -8,1 -9,-4 -9,-12 Z" fill="#FFFFFF" opacity="0.45"/>
-          <!-- Stem & pedestal -->
-          <rect x="-3.2" y="11" width="6.4" height="7" rx="1.5" fill="#BB924E"/>
-          <rect x="-11" y="17.5" width="22" height="5" rx="2.5" fill="url(#${p}-star-gold)" stroke="#FFF4CC" stroke-width="1"/>
-          <!-- Tiny turquoise gem star on cup -->
-          <path d="M 0,-9 L 1.8,-4.6 L 6.2,-2.8 L 1.8,-1 L 0,3.4 L -1.8,-1 L -6.2,-2.8 L -1.8,-4.6 Z" fill="#5EF2DF"/>
+        <g data-clap-ripple transform="translate(0,36) scale(0)" opacity="0">
+          <circle r="16" fill="none" stroke="#F6DF98" stroke-width="2.6"/>
+          <circle r="24" fill="none" stroke="#5EF2DF" stroke-width="1.8" opacity="0.7"/>
         </g>
-        <rect data-confetti="0" x="-58" y="-92" width="8" height="8" rx="2" fill="#5EF2DF"/>
-        <circle data-confetti="1" cx="56" cy="-94" r="4.8" fill="#F6DF98"/>
-        <rect data-confetti="2" x="-38" y="-116" width="7" height="11" rx="2.5" fill="#F5D076"/>
-        <circle data-confetti="3" cx="38" cy="-114" r="4.2" fill="#40B4B4"/>
-        <path data-confetti="4" d="M -62,-62 L -59,-56 L -53,-54 L -59,-52 L -62,-46 L -65,-52 L -71,-54 L -65,-56 Z" fill="#FF6B8A"/>
+        <circle data-confetti="0" cx="-52" cy="-78" r="4.4" fill="#5EF2DF"/>
+        <circle data-confetti="1" cx="52" cy="-82" r="4.8" fill="#F6DF98"/>
+        <rect data-confetti="2" x="-26" y="-98" width="6" height="10" rx="3" fill="#F5D076"/>
+        <circle data-confetti="3" cx="26" cy="-94" r="4.2" fill="#40B4B4"/>
+        <rect data-confetti="4" x="-3" y="-104" width="6" height="6" rx="3" fill="#FF6B8A"/>
       </g>
 
       <!-- 16: High-Five Radial Burst Ring -->
@@ -373,7 +363,7 @@ export function buildSpriteSvg(prefix) {
           <line x1="32" y1="8" x2="21" y2="5"/>
           <line x1="-26" y1="-20" x2="-17" y2="-13"/>
         </g>
-        <path d="M 0,-12 L 3.4,-3.4 L 12,0 L 3.4,3.4 L 0,12 L -3.4,3.4 L -12,0 L -3.4,-3.4 Z" fill="#FFF4CC"/>
+        <circle r="7.5" fill="#F6DF98"/><circle cx="-2" cy="-2" r="2.6" fill="#FFFFFF" opacity="0.9"/>
       </g>
 
       <!-- 17: Try Again — Warm Amber Circular Retry Arrow (growth-mindset feedback) -->
