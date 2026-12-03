@@ -97,6 +97,16 @@
       border-color: #67BFA9;
       color: #0D4B3B;
     }
+    .stat-pill.urgent {
+      background: #FDF3DB;
+      border-color: #E2B857;
+      color: #8A4B08;
+      animation: timerPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
     .icon-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -199,8 +209,28 @@
       transition: opacity 420ms ease;
     }
     .portal .gate-trim {
-      stroke: #94A8C0;
+      stroke: #D4B46C;
       transition: stroke 360ms ease;
+    }
+    .portal .gate-door-l,
+    .portal .gate-door-r {
+      transition: transform 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 650ms ease;
+    }
+    .portal .gate-seal {
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+      transform-origin: 55px 62px;
+    }
+    .portal.unlocked .gate-door-l {
+      transform: translateX(-27px);
+      opacity: 0.15;
+    }
+    .portal.unlocked .gate-door-r {
+      transform: translateX(27px);
+      opacity: 0.15;
+    }
+    .portal.unlocked .gate-seal {
+      transform: scale(1.45);
+      opacity: 0;
     }
     .portal .gate-floor-glow {
       opacity: 0.22;
@@ -453,6 +483,8 @@
       <div class="hud-stats">
         <span class="stat-pill" id="stat-level">Level 1 / 3</span>
         <span class="stat-pill" id="stat-diamonds">💎 0 / 5</span>
+        <span class="stat-pill" id="stat-lives" title="Max 3 wrong words">❤️❤️❤️</span>
+        <span class="stat-pill" id="stat-timer">⏱ 60s</span>
         <span class="stat-pill" id="stat-score">⭐ 0</span>
         <button class="icon-btn" id="btn-sound">🔊 SFX</button>
         <button class="icon-btn" id="btn-theme">🌙 Dark</button>
@@ -494,11 +526,33 @@
           <ellipse cx="55" cy="106" rx="34" ry="7.5" fill="url(#gate-stone)" stroke="#B7C9DE" stroke-width="1.2"/>
           <!-- Inner Luminous Energy Curtain -->
           <path class="gate-energy" d="M 31,103 L 31,52 C 31,31 43,21 55,15 C 67,21 79,31 79,52 L 79,103 Z" fill="url(#gate-curtain)"/>
+          <clipPath id="gate-arch-clip">
+            <path d="M 31,103 L 31,52 C 31,31 43,21 55,15 C 67,21 79,31 79,52 L 79,103 Z"/>
+          </clipPath>
           <!-- Rising Light Motes inside Gate -->
           <g class="gate-motes">
             <circle class="gate-mote m1" cx="44" cy="78" r="2.6" fill="#FFFFFF"/>
             <circle class="gate-mote m2" cx="56" cy="86" r="3.1" fill="#F6DF98"/>
             <circle class="gate-mote m3" cx="66" cy="74" r="2.4" fill="#5EF2DF"/>
+          </g>
+          <!-- Clearly Observable Closed Double Sanctuary Doors (slide apart on unlock!) -->
+          <g clip-path="url(#gate-arch-clip)">
+            <g class="gate-door-l">
+              <rect x="29" y="14" width="26" height="92" fill="#184478" stroke="#D4B46C" stroke-width="1.4"/>
+              <line x1="42" y1="24" x2="42" y2="96" stroke="#2D629E" stroke-width="1.4"/>
+              <circle cx="50" cy="64" r="2.3" fill="#F6DF98"/>
+            </g>
+            <g class="gate-door-r">
+              <rect x="55" y="14" width="26" height="92" fill="#133863" stroke="#D4B46C" stroke-width="1.4"/>
+              <line x1="68" y1="24" x2="68" y2="96" stroke="#2D629E" stroke-width="1.4"/>
+              <circle cx="60" cy="64" r="2.3" fill="#F6DF98"/>
+            </g>
+            <!-- Central Golden Lock Seal -->
+            <g class="gate-seal">
+              <circle cx="55" cy="62" r="10" fill="#0D2747" stroke="#F6DF98" stroke-width="2"/>
+              <rect x="51" y="61" width="8" height="6.5" rx="1.6" fill="#F6DF98"/>
+              <path d="M 52.5,61 L 52.5,58.5 A 2.5,2.5 0 0,1 57.5,58.5 L 57.5,61" fill="none" stroke="#5EF2DF" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
           </g>
           <!-- Sculpted Pointed Archway Frame -->
           <path d="M 21,105 L 21,50 C 21,24 38,11 55,4 C 72,11 89,24 89,50 L 89,105 L 78,105 L 78,52 C 78,32 67,22 55,16 C 43,22 32,32 32,52 L 32,105 Z"
@@ -525,6 +579,7 @@
           <div class="rule-chips">
             <span class="chip">✓ Collect: written · eaten · seen</span>
             <span class="chip">✕ Avoid: write · wrote · ate · saw</span>
+            <span class="chip">❤️ 3 Hearts &amp; ⏱ Countdown Timer</span>
           </div>
           <button class="primary-btn" id="modal-btn">Start Level 1</button>
         </div>
@@ -550,6 +605,7 @@
       unlock:  './assets/sfx/portal_unlock.mp3',
       victory: './assets/sfx/gate_enter.mp3',
       wrong:   './assets/sfx/wrong_bump.mp3',
+      gameover:'./assets/sfx/game_over.mp3',
     };
     let audioCtx = null;
     let soundOn = true;
@@ -608,6 +664,7 @@
     const LEVELS = [
       {
         name: 'Level 1 — Garden Clearing',
+        timeLimit: 60,
         start: { x: 0.09, y: 0.5 },
         portal: { x: 0.91, y: 0.5 },
         walls: [
@@ -629,6 +686,7 @@
       },
       {
         name: 'Level 2 — Sky Labyrinth',
+        timeLimit: 75,
         start: { x: 0.08, y: 0.84 },
         portal: { x: 0.91, y: 0.18 },
         walls: [
@@ -654,6 +712,7 @@
       },
       {
         name: 'Level 3 — Luminous Nebula',
+        timeLimit: 90,
         start: { x: 0.08, y: 0.18 },
         portal: { x: 0.91, y: 0.82 },
         walls: [
@@ -699,6 +758,8 @@
     const dxStreak = document.getElementById('dx-streak');
     const statLevel = document.getElementById('stat-level');
     const statDiamonds = document.getElementById('stat-diamonds');
+    const statLives = document.getElementById('stat-lives');
+    const statTimer = document.getElementById('stat-timer');
     const statScore = document.getElementById('stat-score');
 
     // ── Game State ──
@@ -709,6 +770,10 @@
     let collectedCount = 0;
     let totalPP = 0;
     let portalUnlocked = false;
+    const MAX_LIVES = 3;
+    let lives = MAX_LIVES;
+    let timeLeft = 60;
+    let missedVerbs = [];
     let stateResetTimer = null;
 
     const player = { x: 80, y: 240, vx: 0, vy: 0, r: 24 };
@@ -758,6 +823,9 @@
       portalEl.style.left = `${portalPx.x}px`;
       portalEl.style.top = `${portalPx.y}px`;
       portalUnlocked = false;
+      lives = MAX_LIVES;
+      timeLeft = lv.timeLimit || 60;
+      missedVerbs = [];
       portalEl.classList.remove('unlocked');
       portalIcon.textContent = '🔒';
       portalLabel.textContent = `${lv.items.filter(i => i.type === 'pp').length} LEFT`;
@@ -802,8 +870,34 @@
     function updateHUD() {
       statDiamonds.textContent = `💎 ${collectedCount} / ${totalPP}`;
       statDiamonds.classList.toggle('ready', collectedCount >= totalPP && totalPP > 0);
+      statLives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(Math.max(0, MAX_LIVES - lives));
+      const sec = Math.max(0, Math.ceil(timeLeft));
+      statTimer.textContent = `⏱ ${sec}s`;
+      statTimer.classList.toggle('urgent', sec <= 15 && running);
       statScore.textContent = `⭐ ${score}`;
       dxStreak.textContent = `Streak: ${streak}`;
+    }
+
+    function triggerGameOver(reason) {
+      running = false;
+      clickTarget = null;
+      playerEl._controller?.setTravelMotion({ active: false });
+      playSfx('gameover', { volume: 0.9 });
+      playerEl.setState(reason === 'time' ? '19_oops' : '21_head_shake_no');
+
+      if (reason === 'time') {
+        modalTitle.textContent = "Time's Up! ⏱";
+        modalBody.innerHTML = `You collected <strong>${collectedCount} / ${totalPP}</strong> Past Participle diamonds. Ready for a fresh run?`;
+      } else {
+        const recap = missedVerbs.length
+          ? `<br><br><strong>Quick review:</strong> ${missedVerbs.slice(-3).join(' · ')}`
+          : '';
+        modalTitle.textContent = 'Out of Hearts — Try Again! 💡';
+        modalBody.innerHTML = `You hit ${MAX_LIVES} non–Past Participle verbs.${recap}`;
+      }
+      modalBtn.textContent = `Retry Level ${levelIdx + 1}`;
+      overlay.classList.remove('hidden');
+      updateHUD();
     }
 
     // Circle vs AABB collision push-out (smooth wall sliding!)
@@ -867,7 +961,9 @@
             void item.el.offsetWidth;
             item.el.classList.add('wrong-hit');
             streak = 0;
+            lives = Math.max(0, lives - 1);
             score = Math.max(0, score - 25);
+            missedVerbs.push(`<em>${item.word}</em> → <strong>${item.pp}</strong>`);
             const dist = Math.hypot(dx, dy) || 1;
             player.vx = (dx / dist) * 320;
             player.vy = (dy / dist) * 320;
@@ -878,10 +974,14 @@
             const label = item.type === 'inf' ? 'Infinitive' : 'Past Simple (different from Past Participle)';
             flashSpriteState(item.type === 'past' ? '18_misconception' : '17_try_again', 1100);
             setBanner(
-              `<strong>Watch out!</strong> <em>"${item.word}"</em> is <strong>${label}</strong> — look for <strong>"${item.pp}"</strong> instead.`,
+              `<strong>Watch out!</strong> <em>"${item.word}"</em> is <strong>${label}</strong> — look for <strong>"${item.pp}"</strong> instead. (${lives} heart${lives === 1 ? '' : 's'} left)`,
               'dx'
             );
             updateHUD();
+            if (lives <= 0) {
+              triggerGameOver('lives');
+              return;
+            }
           }
         }
       }
@@ -931,6 +1031,17 @@
       lastFrame = now;
 
       if (running) {
+        timeLeft -= dt;
+        const secNow = Math.max(0, Math.ceil(timeLeft));
+        if (statTimer.textContent !== `⏱ ${secNow}s`) {
+          statTimer.textContent = `⏱ ${secNow}s`;
+          statTimer.classList.toggle('urgent', secNow <= 15);
+        }
+        if (timeLeft <= 0) {
+          triggerGameOver('time');
+          requestAnimationFrame(tick);
+          return;
+        }
         const accel = 1150;
         const maxSpeed = 310;
         let ax = 0;
