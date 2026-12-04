@@ -383,10 +383,90 @@
       top: 0;
       z-index: 5;
       pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity;
-      transition: opacity 280ms ease;
+      opacity: 1;
+      will-change: transform, opacity, filter;
+      transition: opacity 280ms ease, filter 240ms ease;
     }
+    #smogblot.frozen {
+      filter: hue-rotate(165deg) brightness(1.38) drop-shadow(0 0 16px #5EF2DF);
+    }
+
+    /* Entry Gate */
+    .entry-gate {
+      position: absolute;
+      width: 68px;
+      height: 82px;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    /* Sleeping Zzz bubble over Smogblot */
+    .zzz-wrap {
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      display: flex;
+      gap: 3px;
+      font-weight: 900;
+      color: #6B778C;
+      text-shadow: 0 2px 6px rgba(255,255,255,0.85);
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+    .zzz-wrap.show { opacity: 1; }
+    .zzz-wrap span {
+      display: inline-block;
+      animation: zzzFloat 1.8s ease-in-out infinite;
+    }
+    .zzz-wrap span:nth-child(1) { font-size: 12px; animation-delay: 0s; }
+    .zzz-wrap span:nth-child(2) { font-size: 16px; animation-delay: 0.4s; }
+    .zzz-wrap span:nth-child(3) { font-size: 20px; animation-delay: 0.8s; }
+    @keyframes zzzFloat {
+      0%   { transform: translateY(6px) scale(0.85); opacity: 0.25; }
+      50%  { transform: translateY(-6px) scale(1.08); opacity: 1; }
+      100% { transform: translateY(-14px) scale(0.95); opacity: 0.2; }
+    }
+
+    /* FX SVG Overlay (Knowledge Laser Beam & Frost Ring) */
+    #fx-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9;
+      overflow: visible;
+    }
+
+    /* Hero Tool Buttons */
+    .tools-bar {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .tool-btn {
+      border: 1.5px solid #40B4B4;
+      background: linear-gradient(135deg, #FFFFFF, #E8F8F7);
+      color: #0D2747;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(64, 180, 180, 0.2);
+      transition: transform 120ms ease, opacity 160ms ease, box-shadow 160ms ease;
+    }
+    .tool-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(94, 242, 223, 0.42); }
+    .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .tool-btn.laser { border-color: #D4B46C; background: linear-gradient(135deg, #FFFDF5, #FBF0CE); }
+    html[data-theme="dark"] .tool-btn { background: #142D46; color: #E8F4FA; }
+    html[data-theme="dark"] .tool-btn.laser { background: #2D2614; color: #FBE9BD; }
 
     /* Floating score popups */
     .pop-text {
@@ -510,6 +590,16 @@
     <div class="arena-wrap" id="arena">
       <div id="walls-layer"></div>
       <div id="diamonds-layer"></div>
+      <div class="entry-gate" id="entry-gate" aria-label="Entry Gate">
+        <svg viewBox="0 0 80 96" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="40" cy="84" rx="28" ry="6" fill="#40B4B4" opacity="0.28"/>
+          <path d="M 18,82 L 18,38 C 18,20 29,12 40,7 C 51,12 62,20 62,38 L 62,82 Z" fill="#5EF2DF" opacity="0.28"/>
+          <path d="M 12,84 L 12,38 C 12,17 26,7 40,2 C 54,7 68,17 68,38 L 68,84 L 60,84 L 60,39 C 60,23 51,15 40,10 C 29,15 20,23 20,39 L 20,84 Z"
+                fill="#FFFFFF" stroke="#8FB7C7" stroke-width="1.3"/>
+        </svg>
+      </div>
+      <div class="zzz-wrap" id="smog-zzz"><span>z</span><span>Z</span><span>Z</span></div>
+      <svg id="fx-svg"></svg>
       <div class="portal" id="portal" aria-label="Destination Sanctuary Gate">
         <svg viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -591,7 +681,8 @@
             <span class="chip">✓ Collect: written · eaten · seen</span>
             <span class="chip">✕ Avoid: write · wrote · ate · saw</span>
             <span class="chip">❤️ 3 Hearts &amp; ⏱ Timer</span>
-            <span class="chip">🧱 Wrong verbs wake Smogblot!</span>
+            <span class="chip">💤 Wrong verbs wake sleeping Smogblot</span>
+            <span class="chip">❄️ Freeze [F] &amp; ⚡ Knowledge Laser [E]</span>
           </div>
           <button class="primary-btn" id="modal-btn">Start Level 1</button>
         </div>
@@ -599,7 +690,10 @@
     </div>
 
     <div class="controls-footer">
-      <span>Controls: <strong>WASD / Arrow Keys</strong>, <strong>Click/Tap anywhere</strong>, or D-Pad →</span>
+      <div class="tools-bar">
+        <button class="tool-btn" id="btn-freeze" disabled>❄️ Freeze [F] <span id="cnt-freeze">(1)</span></button>
+        <button class="tool-btn laser" id="btn-laser" disabled>⚡ Knowledge Laser [E] <span id="cnt-laser">(1)</span></button>
+      </div>
       <div class="dpad" aria-label="Touch directional pad">
         <button data-dir="left">◀</button>
         <button data-dir="up">▲</button>
@@ -623,6 +717,9 @@
       banish:  './assets/sfx/smog_banish.mp3',
       nudge:   './assets/sfx/fekro_nudge.mp3',
       smoghit: './assets/sfx/smog_hit.mp3',
+      freeze:  './assets/sfx/freeze_cast.mp3',
+      laser:   './assets/sfx/laser_beam.mp3',
+      snore:   './assets/sfx/smog_snore.mp3',
     };
     const VO_URLS = {
       vo_intro:       './assets/vo/vo_intro.mp3',
@@ -755,7 +852,19 @@
         gain.gain.value = volume;
         src.connect(gain).connect(ctx.destination);
         src.start(0);
-      } catch (_) {}
+        return (buffer.duration / rate) * 1000;
+      } catch (_) { return 0; }
+    }
+
+    /**
+     * Strict zero-overlap audio sequencing: plays SFX first, then triggers Sulafat's voice
+     * cleanly AFTER the SFX finishes (or its primary transient clears) so speech never overlaps effects.
+     */
+    function playSfxThenVoice(sfxName, sfxOpts, voiceKey, extraGapMs = 60) {
+      const durMs = playSfx(sfxName, sfxOpts) || 0;
+      // Wait for full SFX duration (capped at 920ms for long reverb tails like portal_unlock) + clean breath gap
+      const waitMs = Math.min(920, Math.round(durMs)) + extraGapMs;
+      playVoice(voiceKey, { delayMs: waitMs });
     }
 
     // ── Curriculum Levels (Normalized 0..1 coordinates so arena scales smoothly) ──
@@ -849,6 +958,13 @@
     const tapRing = document.getElementById('tap-ring');
     const playerEl = document.getElementById('player');
     const smogEl = document.getElementById('smogblot');
+    const entryGateEl = document.getElementById('entry-gate');
+    const zzzEl = document.getElementById('smog-zzz');
+    const fxSvg = document.getElementById('fx-svg');
+    const btnFreeze = document.getElementById('btn-freeze');
+    const btnLaser = document.getElementById('btn-laser');
+    const cntFreeze = document.getElementById('cnt-freeze');
+    const cntLaser = document.getElementById('cnt-laser');
     const overlay = document.getElementById('overlay');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -877,7 +993,10 @@
     let stateResetTimer = null;
 
     const player = { x: 80, y: 240, vx: 0, vy: 0, r: 24 };
-    const smog = { active: false, chasing: false, banishing: false, x: 0, y: 0, vx: 0, vy: 0, r: 24, scale: 1, chaseStartsAt: 0, catchCooldownUntil: 0, flinchUntil: 0 };
+    const smog = { sleeping: true, active: false, chasing: false, banishing: false, x: 0, y: 0, vx: 0, vy: 0, r: 24, scale: 1, chaseStartsAt: 0, catchCooldownUntil: 0, flinchUntil: 0, frozenUntil: 0, knockedUntil: 0, nextSnoreAt: 0 };
+    let freezeCharges = 1;
+    let laserCharges = 1;
+    let enteringUntil = 0;
     let clickTarget = null;
     let wallsPx = [];
     let itemsState = [];
@@ -963,10 +1082,46 @@
 
       statLevel.textContent = `Level ${idx + 1} / ${LEVELS.length}`;
       updateHUD();
-      playerEl.placeAt(player.x, player.y, 1);
-      playerEl.setState('02_idle');
-      smog.active = false; smog.chasing = false; smog.banishing = false; smog.scale = 1;
-      smogEl.style.opacity = '0'; smogEl.hideBubble();
+      // Position Entry Gate at level start and stage Fekro emerging out of it
+      const entryX = lv.start.x * W;
+      const entryY = lv.start.y * H;
+      entryGateEl.style.left = `${entryX}px`;
+      entryGateEl.style.top = `${entryY}px`;
+      player.x = entryX + 26;
+      player.y = entryY;
+      player.vx = 180;
+      player.vy = 0;
+      enteringUntil = performance.now() + 550;
+      playerEl.placeAt(entryX, entryY, 0.52);
+      playerEl.setState('10_welcome');
+      setTimeout(() => { if (running) playerEl.setState('02_idle'); }, 750);
+
+      // Reset Hero Tool charges (1 Freeze + 1 Knowledge Laser per level; +1 every 2 diamonds!)
+      freezeCharges = 1;
+      laserCharges = 1;
+      fxSvg.innerHTML = '';
+
+      // Smogblot starts VISIBLE, sleeping & snoring peacefully near the locked exit gate!
+      smog.sleeping = true;
+      smog.active = false;
+      smog.chasing = false;
+      smog.banishing = false;
+      smog.scale = 0.96;
+      smog.frozenUntil = 0;
+      smog.knockedUntil = 0;
+      smog.x = Math.max(120, portalPx.x - 86);
+      smog.y = portalPx.y > H * 0.5 ? portalPx.y - 64 : portalPx.y + 64;
+      smog.vx = 0;
+      smog.vy = 0;
+      smog.nextSnoreAt = performance.now() + 2200;
+      smogEl.classList.remove('frozen');
+      smogEl.style.opacity = '1';
+      smogEl.hideBubble();
+      smogEl.placeAt(smog.x, smog.y, smog.scale);
+      smogEl.setState('11_defeated');
+      zzzEl.style.left = `${smog.x + 22}px`;
+      zzzEl.style.top = `${smog.y - 34}px`;
+      zzzEl.classList.add('show');
       setBanner(`<strong>${lv.name}:</strong> Collect all <strong>${totalPP} Past Participle</strong> diamonds, then fly to the Portal!`);
     }
 
@@ -979,14 +1134,18 @@
       statTimer.classList.toggle('urgent', sec <= 15 && running);
       statScore.textContent = `⭐ ${score}`;
       dxStreak.textContent = `Streak: ${streak}`;
+      cntFreeze.textContent = `(${freezeCharges})`;
+      cntLaser.textContent = `(${laserCharges})`;
+      const canUseTools = running && smog.active && !smog.banishing;
+      btnFreeze.disabled = !canUseTools || freezeCharges <= 0;
+      btnLaser.disabled = !canUseTools || laserCharges <= 0;
     }
 
     function triggerGameOver(reason) {
       running = false;
       clickTarget = null;
       playerEl._controller?.setTravelMotion({ active: false });
-      playSfx('gameover', { volume: 0.9 });
-      playVoice('vo_game_over', { delayMs: 220 });
+      playSfxThenVoice('gameover', { volume: 0.9 }, 'vo_game_over', 80);
       playerEl.setState(reason === 'time' ? '19_oops' : '21_head_shake_no');
 
       if (reason === 'time') {
@@ -1006,39 +1165,98 @@
 
     function spawnSmogblot(now) {
       if (smog.active || smog.banishing) return;
-      const W = arena.clientWidth || 880;
-      const H = arena.clientHeight || 500;
-      // Pick a safe spawn corner far from Compa
-      const candidates = [
-        { x: W * 0.84, y: H * 0.22 },
-        { x: W * 0.84, y: H * 0.78 },
-        { x: W * 0.16, y: H * 0.22 },
-        { x: W * 0.16, y: H * 0.78 },
-      ];
-      let best = candidates[0];
-      let bestD = -1;
-      for (const c of candidates) {
-        const d = Math.hypot(c.x - player.x, c.y - player.y);
-        if (d > bestD) { bestD = d; best = c; }
-      }
+      smog.sleeping = false;
       smog.active = true;
       smog.chasing = false;
       smog.banishing = false;
-      smog.x = best.x;
-      smog.y = best.y;
+      smog.scale = Math.max(0.62, 1.0 - collectedCount * 0.09);
+      smog.chaseStartsAt = now + 1450;
+      smog.catchCooldownUntil = now + 1850;
+      smog.flinchUntil = 0;
+      zzzEl.classList.remove('show');
+      smogEl.placeAt(smog.x, smog.y, smog.scale);
+      smogEl.setState('04_taunt');
+      smogEl.say('Heh-heh! You woke me up — here I come!', { durationMs: 2200, dir: 'ltr' });
+      playSfx('laugh', { volume: 0.92 });
+      spawnPopup(smog.x, smog.y - 38, 'SMOGBLOT AWOKE!', '#D98E2B');
+      updateHUD();
+    }
+
+    function castFreeze() {
+      if (!running || !smog.active || smog.banishing || freezeCharges <= 0) return;
+      const now = performance.now();
+      freezeCharges--;
+      smog.frozenUntil = now + 3500;
       smog.vx = 0;
       smog.vy = 0;
-      smog.scale = Math.max(0.58, 1.0 - collectedCount * 0.1);
-      smog.chaseStartsAt = now + 1400; // 1.4s mischievous laugh telegraph before chase
-      smog.catchCooldownUntil = now + 1800;
-      smog.flinchUntil = 0;
+      smogEl.classList.add('frozen');
+      smogEl.setState('10_hit');
+      smogEl.say('Brrr! Frozen solid!', { durationMs: 1600, dir: 'ltr' });
+      flashSpriteState('08_insight', 650);
+      playSfx('freeze', { volume: 0.95 });
+      spawnPopup(smog.x, smog.y - 34, '❄️ FROZEN 3.5s!', '#40B4B4');
 
-      smogEl.placeAt(smog.x, smog.y, smog.scale);
-      smogEl.style.opacity = '1';
-      smogEl.setState('04_taunt');
-      smogEl.say('Heh-heh-heh! Wrong verb — here I come!', { durationMs: 2200, dir: 'ltr' });
-      playSfx('laugh', { volume: 0.92 });
-      spawnPopup(smog.x, smog.y - 36, 'SMOGBLOT APPEARS!', '#D98E2B');
+      // Expanding frost ring on FX SVG
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', smog.x);
+      ring.setAttribute('cy', smog.y);
+      ring.setAttribute('r', '18');
+      ring.setAttribute('fill', 'rgba(94, 242, 223, 0.22)');
+      ring.setAttribute('stroke', '#5EF2DF');
+      ring.setAttribute('stroke-width', '3.5');
+      fxSvg.appendChild(ring);
+      ring.animate(
+        [{ transform: 'scale(0.6)', opacity: 1 }, { transform: 'scale(2.8)', opacity: 0 }],
+        { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      ring.style.transformOrigin = `${smog.x}px ${smog.y}px`;
+      setTimeout(() => ring.remove(), 540);
+      updateHUD();
+    }
+
+    function castLaser() {
+      if (!running || !smog.active || smog.banishing || laserCharges <= 0) return;
+      const now = performance.now();
+      laserCharges--;
+      const dx = smog.x - player.x;
+      const dy = smog.y - player.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      smog.vx = (dx / dist) * 440;
+      smog.vy = (dy / dist) * 440;
+      smog.knockedUntil = now + 2800;
+      smog.frozenUntil = 0;
+      smogEl.classList.remove('frozen');
+      smogEl.setState('10_hit');
+      setTimeout(() => {
+        if (smog.active && !smog.banishing && performance.now() < smog.knockedUntil) {
+          smogEl.setState('11_defeated');
+        }
+      }, 450);
+      smogEl.say('Oof! Too much knowledge!', { durationMs: 1700, dir: 'ltr' });
+      flashSpriteState('08_insight', 700);
+      playSfx('laser', { volume: 0.95 });
+      spawnPopup(smog.x, smog.y - 34, '⚡ KNOCKED DOWN!', '#D4B46C');
+
+      // Blazing Turquoise-Gold Knowledge Laser Beam on FX SVG
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const outer = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      outer.setAttribute('x1', player.x); outer.setAttribute('y1', player.y - 6);
+      outer.setAttribute('x2', smog.x);   outer.setAttribute('y2', smog.y);
+      outer.setAttribute('stroke', '#5EF2DF'); outer.setAttribute('stroke-width', '11');
+      outer.setAttribute('stroke-linecap', 'round'); outer.setAttribute('opacity', '0.78');
+      const core = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      core.setAttribute('x1', player.x); core.setAttribute('y1', player.y - 6);
+      core.setAttribute('x2', smog.x);   core.setAttribute('y2', smog.y);
+      core.setAttribute('stroke', '#FFF4CC'); core.setAttribute('stroke-width', '4.5');
+      core.setAttribute('stroke-linecap', 'round');
+      const flash = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      flash.setAttribute('cx', smog.x); flash.setAttribute('cy', smog.y); flash.setAttribute('r', '26');
+      flash.setAttribute('fill', '#F6DF98'); flash.setAttribute('opacity', '0.85');
+      g.appendChild(outer); g.appendChild(core); g.appendChild(flash);
+      fxSvg.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+      setTimeout(() => g.remove(), 440);
+      updateHUD();
     }
 
     function weakenSmogblot(now) {
@@ -1054,7 +1272,10 @@
     }
 
     function banishSmogblot() {
-      if (!smog.active || smog.banishing) return;
+      if ((!smog.active && !smog.sleeping) || smog.banishing) return;
+      smog.sleeping = false;
+      zzzEl.classList.remove('show');
+      smogEl.classList.remove('frozen');
       smog.chasing = false;
       smog.banishing = true;
       smog.vx = 0;
@@ -1137,8 +1358,8 @@
             streak++;
             score += 100 + streak * 15;
             const comboRate = Math.min(1.36, 1.0 + Math.min(streak - 1, 6) * 0.055);
-            playSfx('diamond', { rate: comboRate, volume: 0.82 });
-            playVoice('word_' + item.word, { delayMs: 140 });
+            playSfxThenVoice('diamond', { rate: comboRate, volume: 0.82 }, 'word_' + item.word, 40);
+            if (collectedCount % 2 === 0) { freezeCharges = Math.min(3, freezeCharges + 1); laserCharges = Math.min(3, laserCharges + 1); }
             spawnPopup(item.x, item.y - 18, `+${100 + streak * 15} ✓`, '#138A6E');
             flashSpriteState(streak >= 3 ? '14_giving_star' : '12_thumbs_up', 850);
             setBanner(`<strong>Great!</strong> <em>"${item.word}"</em> is a Past Participle!`, 'ok');
@@ -1149,9 +1370,8 @@
               portalEl.classList.add('unlocked');
               portalIcon.textContent = '✨';
               portalLabel.textContent = 'ENTER!';
-              playSfx('unlock', { volume: 0.9 });
               banishSmogblot();
-              playVoice('vo_gate_open', { delayMs: 420 });
+              playSfxThenVoice('unlock', { volume: 0.9 }, 'vo_gate_open', 140);
               setBanner('<strong>Portal Unlocked!</strong> All Past Participles collected — fly into the glowing Goal Portal!', 'ok');
             }
             updateHUD();
@@ -1169,12 +1389,12 @@
             player.vx = (dx / dist) * 320;
             player.vy = (dy / dist) * 320;
             clickTarget = null;
-            playSfx('wrong', { volume: 0.85 });
+            const wrongSfxDur = playSfx('wrong', { volume: 0.85 }) || 340;
             spawnPopup(item.x, item.y - 18, 'Avoid!', '#8E5CA0');
 
             const label = item.type === 'inf' ? 'Infinitive' : 'Past Simple (different from Past Participle)';
             flashSpriteState(item.type === 'past' ? '18_misconception' : '17_try_again', 1100);
-            if (lives > 0) playVoice(item.type === 'past' ? 'vo_past_simple' : 'vo_infinitive', { delayMs: 140 });
+            if (lives > 0) playVoice(item.type === 'past' ? 'vo_past_simple' : 'vo_infinitive', { delayMs: Math.round(wrongSfxDur) + 90 });
             setBanner(
               `<strong>Watch out!</strong> <em>"${item.word}"</em> is <strong>${label}</strong> — look for <strong>"${item.pp}"</strong> instead. (${lives} heart${lives === 1 ? '' : 's'} left)`,
               'dx'
@@ -1199,8 +1419,7 @@
           portalEl.dataset.nudged = '1';
           setTimeout(() => delete portalEl.dataset.nudged, 1600);
           flashSpriteState('06_gentle_nudge', 1000);
-          playSfx('nudge', { volume: 0.85 });
-          playVoice('vo_gate_locked', { delayMs: 140 });
+          playSfxThenVoice('nudge', { volume: 0.85 }, 'vo_gate_locked', 60);
           const rem = totalPP - collectedCount;
           setBanner(`<strong>Portal locked!</strong> Collect <strong>${rem}</strong> more Past Participle diamond${rem > 1 ? 's' : ''} first.`, 'warn');
         }
@@ -1211,8 +1430,7 @@
       running = false;
       clickTarget = null;
       playerEl._controller?.setTravelMotion({ active: false });
-      playSfx('victory', { volume: 0.92 });
-      playVoice(levelIdx >= LEVELS.length - 1 ? 'vo_victory' : 'vo_level_clear', { delayMs: 260 });
+      playSfxThenVoice('victory', { volume: 0.92 }, levelIdx >= LEVELS.length - 1 ? 'vo_victory' : 'vo_level_clear', 80);
 
       const isFinal = levelIdx >= LEVELS.length - 1;
       playerEl.setState(isFinal ? '05_mastery' : '15_applause');
@@ -1303,13 +1521,43 @@
           gazeY: Math.max(-5, Math.min(5, player.vy * 0.022)),
         });
 
-        // ── Smogblot Rival Chase AI (gets smaller & slower as Compa collects diamonds!) ──
+        // Smooth scale-in while Fekro emerges from Entry Gate
+        const enterScale = now < enteringUntil ? Math.min(1, 0.55 + 0.45 * (1 - (enteringUntil - now) / 550)) : 1;
+        playerEl.placeAt(player.x, player.y, enterScale);
+
+        // ── Smogblot Sleeping & Snoring before first wrong verb ──
+        if (smog.sleeping && !smog.banishing) {
+          const snoreBreath = 1 + Math.sin(now * 0.0028) * 0.03;
+          smogEl.placeAt(smog.x, smog.y, smog.scale * snoreBreath);
+          zzzEl.style.left = `${smog.x + 22}px`;
+          zzzEl.style.top = `${smog.y - 34}px`;
+          if (now >= smog.nextSnoreAt) {
+            smog.nextSnoreAt = now + 3800;
+            if (!activeVoiceSrc) playSfx('snore', { volume: 0.28 });
+          }
+        }
+
+        // ── Smogblot Rival Chase AI (respects Freeze & Knowledge Laser Knockdown!) ──
         if (smog.active && !smog.banishing) {
           if (!smog.chasing && now >= smog.chaseStartsAt) {
             smog.chasing = true;
             smogEl.setState('05_sneak');
           }
-          if (smog.chasing) {
+          const isFrozen = now < smog.frozenUntil;
+          const isKnocked = now < smog.knockedUntil;
+          if (!isFrozen && smogEl.classList.contains('frozen')) {
+            smogEl.classList.remove('frozen');
+            if (smog.chasing) smogEl.setState('05_sneak');
+          }
+          if (isKnocked) {
+            // Knockback slide & stunned on floor
+            smog.vx *= Math.pow(0.05, dt);
+            smog.vy *= Math.pow(0.05, dt);
+            smog.x += smog.vx * dt;
+            smog.y += smog.vy * dt;
+            resolveEntityWalls(smog);
+          } else if (smog.chasing && !isFrozen) {
+            if (smogEl.getAttribute('state') === '11_defeated') smogEl.setState('05_sneak');
             const dx = player.x - smog.x;
             const dy = player.y - smog.y;
             const dist = Math.hypot(dx, dy) || 1;
@@ -1340,7 +1588,7 @@
               smogEl.say('Heh! Caught you!', { durationMs: 1200, dir: 'ltr' });
               setTimeout(() => { if (smog.active && smog.chasing && !smog.banishing) smogEl.setState('05_sneak'); }, 900);
               flashSpriteState('19_oops', 950);
-              if (lives > 0) playVoice('vo_smog_catch', { delayMs: 180 });
+              if (lives > 0) playVoice('vo_smog_catch', { delayMs: 420 });
               spawnPopup(player.x, player.y - 24, 'Smog Hit! -1 ❤️', '#8E5CA0');
               setBanner(`<strong>Smogblot caught you!</strong> Collect Past Participles to shrink and banish it! (${lives} heart${lives === 1 ? '' : 's'} left)`, 'warn');
               updateHUD();
@@ -1385,8 +1633,16 @@
       if (keyMap[e.code]) {
         keys[keyMap[e.code]] = true;
         if (running) e.preventDefault();
+      } else if ((e.code === 'KeyF' || e.code === 'Space') && running) {
+        e.preventDefault();
+        castFreeze();
+      } else if (e.code === 'KeyE' && running) {
+        e.preventDefault();
+        castLaser();
       }
     });
+    btnFreeze.addEventListener('click', castFreeze);
+    btnLaser.addEventListener('click', castLaser);
     window.addEventListener('keyup', e => {
       if (keyMap[e.code]) keys[keyMap[e.code]] = false;
     });
