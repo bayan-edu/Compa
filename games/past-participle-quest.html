@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="fs-mode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -637,6 +637,69 @@
     }
     .primary-btn:hover { background: #215796; }
 
+
+    /* Stage Frame keeps exact 16:9 ratio so built-in archway coordinates stay pixel-locked */
+    .stage-frame {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Full-Screen Mode (Default on start; toggleable anytime via Exit Full Screen button) */
+    html.fs-mode,
+    html.fs-mode body {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      padding: 0;
+    }
+    html.fs-mode .shell {
+      max-width: none;
+      width: 100vw;
+      height: 100dvh;
+      padding: 8px 14px 10px;
+      gap: 6px;
+    }
+    html.fs-mode .hud {
+      padding: 6px 14px;
+      border-radius: 14px;
+      gap: 8px;
+    }
+    html.fs-mode .hud-title h1 { font-size: 14.5px; }
+    html.fs-mode .hud-title p { display: none; }
+    html.fs-mode .dx-bar {
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      border-radius: 12px;
+    }
+    html.fs-mode .stage-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      container-type: size;
+    }
+    html.fs-mode .arena-wrap {
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      height: min(100cqh, calc(100cqw * 9 / 16));
+      max-height: none;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+    }
+    html.fs-mode .controls-footer {
+      padding: 0 2px;
+    }
+    .icon-btn.fs-active {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    .icon-btn.fs-active:hover {
+      background: #215796;
+      border-color: #5EF2DF;
+    }
+
     /* Controls Footer */
     .controls-footer {
       display: flex;
@@ -681,6 +744,7 @@
         <button class="icon-btn" id="btn-sound">🔊 Audio</button>
         <button class="icon-btn" id="btn-theme">🌙 Dark</button>
         <button class="icon-btn" id="btn-restart">↻ Reset</button>
+        <button class="icon-btn fs-active" id="btn-fullscreen" title="Exit or Enter Full Screen">⤡ Exit Full Screen</button>
       </div>
     </header>
 
@@ -693,6 +757,7 @@
       <span id="dx-streak">Streak: 0</span>
     </div>
 
+    <div class="stage-frame" id="stage-frame">
     <div class="arena-wrap" id="arena">
       <div id="walls-layer"></div>
       <div id="diamonds-layer"></div>
@@ -777,6 +842,7 @@
         </div>
       </div>
     </div>
+    </div>
 
     <div class="controls-footer">
       <div class="tools-bar">
@@ -843,16 +909,34 @@
     let voiceAnalyser = null;
     let voiceTimeData = null;
     let activeVoiceSrc = null;
+    let activeVoiceEl = null;
     let voiceDelayTimer = null;
     let soundOn = true;
     const sfxBuffers = {};
     const voBuffers = {};
-    let sfxLoaded = false;
+    let sfxLoadingPromise = null;
+    let useHtmlAudioFallback = false;
 
     function ensureAudioCtx() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && !voiceAnalyser) {
+        voiceAnalyser = audioCtx.createAnalyser();
+        voiceAnalyser.fftSize = 256;
+        voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
+        voiceAnalyser.connect(audioCtx.destination);
+      }
       return audioCtx;
+    }
+
+    async function unlockAudio() {
+      const ctx = ensureAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch (_) {}
+      }
+      return ctx;
     }
 
     async function decodeUrl(ctx, url) {
@@ -865,27 +949,42 @@
         buf = bytes.buffer;
       } else {
         const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         buf = await res.arrayBuffer();
       }
-      return ctx.decodeAudioData(buf);
+      return await ctx.decodeAudioData(buf.slice(0));
     }
 
     async function preloadSfx() {
-      if (sfxLoaded) return;
-      sfxLoaded = true;
-      try {
-        const ctx = ensureAudioCtx();
-        if (!voiceAnalyser) {
-          voiceAnalyser = ctx.createAnalyser();
-          voiceAnalyser.fftSize = 256;
-          voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
-          voiceAnalyser.connect(ctx.destination);
-        }
-        await Promise.all([
-          ...Object.entries(SFX_URLS).map(async ([k, u]) => { sfxBuffers[k] = await decodeUrl(ctx, u); }),
-          ...Object.entries(VO_URLS).map(async ([k, u]) => { voBuffers[k] = await decodeUrl(ctx, u); }),
-        ]);
-      } catch (_) {}
+      const ctx = await unlockAudio();
+      if (!ctx) { useHtmlAudioFallback = true; return; }
+      if (Object.keys(sfxBuffers).length === Object.keys(SFX_URLS).length &&
+          Object.keys(voBuffers).length === Object.keys(VO_URLS).length) {
+        return;
+      }
+      if (sfxLoadingPromise) return sfxLoadingPromise;
+      sfxLoadingPromise = (async () => {
+        const sfxJobs = Object.entries(SFX_URLS).map(async ([k, u]) => {
+          if (sfxBuffers[k]) return;
+          try {
+            sfxBuffers[k] = await decodeUrl(ctx, u);
+          } catch (_) {
+            useHtmlAudioFallback = true;
+          }
+        });
+        const voJobs = Object.entries(VO_URLS).map(async ([k, u]) => {
+          if (voBuffers[k]) return;
+          try {
+            voBuffers[k] = await decodeUrl(ctx, u);
+          } catch (_) {
+            useHtmlAudioFallback = true;
+          }
+        });
+        await Promise.allSettled([...sfxJobs, ...voJobs]);
+      })().finally(() => {
+        sfxLoadingPromise = null;
+      });
+      return sfxLoadingPromise;
     }
 
     function stopVoice() {
@@ -894,55 +993,97 @@
         try { activeVoiceSrc.stop(); } catch (_) {}
         activeVoiceSrc = null;
       }
-      coachPill?.classList.remove('speaking'); coachBars.forEach(b => b.style.height = '4px');
+      if (activeVoiceEl) {
+        try { activeVoiceEl.pause(); activeVoiceEl.currentTime = 0; } catch (_) {}
+        activeVoiceEl = null;
+      }
+      coachPill?.classList.remove('speaking');
+      coachBars.forEach(b => b.style.height = '4px');
+    }
+
+    function playHtmlAudioVoice(url, volume = 1.0) {
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        activeVoiceEl = el;
+        const cleanup = () => {
+          if (activeVoiceEl === el) {
+            activeVoiceEl = null;
+            coachPill?.classList.remove('speaking');
+            coachBars.forEach(b => b.style.height = '4px');
+          }
+        };
+        el.addEventListener('ended', cleanup);
+        el.addEventListener('error', cleanup);
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(cleanup);
+      } catch (_) {}
     }
 
     function playVoice(key, { delayMs = 0, volume = 1.0 } = {}) {
       if (!soundOn) return;
       stopVoice();
-      const fire = () => {
+      const fire = async () => {
         if (!soundOn) return;
+        const url = VO_URLS[key];
+        if (!url) return;
         try {
-          const ctx = ensureAudioCtx();
+          const ctx = await unlockAudio();
           const buffer = voBuffers[key];
-          if (!buffer) return;
-          const src = ctx.createBufferSource();
-          const gain = ctx.createGain();
-          src.buffer = buffer;
-          gain.gain.value = volume;
-          src.connect(gain).connect(voiceAnalyser || ctx.destination);
-          activeVoiceSrc = src;
-          src.onended = () => {
-            if (activeVoiceSrc === src) {
-              activeVoiceSrc = null;
-              coachPill?.classList.remove('speaking'); coachBars.forEach(b => b.style.height = '4px');
-            }
-          };
-          src.start(0);
+          if (ctx && buffer && ctx.state === 'running') {
+            const src = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            src.buffer = buffer;
+            gain.gain.value = volume;
+            src.connect(gain).connect(voiceAnalyser || ctx.destination);
+            activeVoiceSrc = src;
+            src.onended = () => {
+              if (activeVoiceSrc === src) {
+                activeVoiceSrc = null;
+                coachPill?.classList.remove('speaking');
+                coachBars.forEach(b => b.style.height = '4px');
+              }
+            };
+            src.start(0);
+            return;
+          }
         } catch (_) {}
+        // Seamless HTMLAudio fallback (works on file:// and if Web Audio is still decoding)
+        playHtmlAudioVoice(url, volume);
       };
       if (delayMs > 0) voiceDelayTimer = setTimeout(fire, delayMs);
       else fire();
     }
 
     function playSfx(name, { rate = 1.0, volume = 0.85 } = {}) {
-      if (!soundOn) return;
+      if (!soundOn) return 0;
+      const url = SFX_URLS[name];
+      if (!url) return 0;
       try {
         const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
         const buffer = sfxBuffers[name];
-        if (!buffer) {
-          preloadSfx();
-          return;
+        if (ctx && buffer && ctx.state === 'running') {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = buffer;
+          src.playbackRate.value = rate;
+          gain.gain.value = volume;
+          src.connect(gain).connect(ctx.destination);
+          src.start(0);
+          return (buffer.duration / rate) * 1000;
         }
-        const src = ctx.createBufferSource();
-        const gain = ctx.createGain();
-        src.buffer = buffer;
-        src.playbackRate.value = rate;
-        gain.gain.value = volume;
-        src.connect(gain).connect(ctx.destination);
-        src.start(0);
-        return (buffer.duration / rate) * 1000;
-      } catch (_) { return 0; }
+      } catch (_) {}
+      // Seamless HTMLAudio fallback (works on file:// or before decode completes)
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        if (!useHtmlAudioFallback) preloadSfx();
+      } catch (_) {}
+      return name === 'unlock' ? 880 : name === 'victory' ? 720 : 420;
     }
 
     /**
@@ -951,7 +1092,6 @@
      */
     function playSfxThenVoice(sfxName, sfxOpts, voiceKey, extraGapMs = 60) {
       const durMs = playSfx(sfxName, sfxOpts) || 0;
-      // Wait for full SFX duration (capped at 920ms for long reverb tails like portal_unlock) + clean breath gap
       const waitMs = Math.min(920, Math.round(durMs)) + extraGapMs;
       playVoice(voiceKey, { delayMs: waitMs });
     }
@@ -1102,6 +1242,8 @@
     let wallsPx = [];
     let itemsState = [];
     let portalPx = { x: 0, y: 0, r: 36 };
+    let lastArenaW = 0;
+    let lastArenaH = 0;
     const keys = { up: false, down: false, left: false, right: false };
 
     function setBanner(html, tone = 'neutral') {
@@ -1134,8 +1276,12 @@
       arena.dataset.level = String(idx);
       arena.style.backgroundImage = `url('${lv.bg}')`;
       player.faceX = 1; player.faceY = 0;
+      stopVoice();
+      playerEl.style.opacity = '1';
       const W = arena.clientWidth || 880;
       const H = arena.clientHeight || 550;
+      lastArenaW = W;
+      lastArenaH = H;
 
       player.x = lv.start.x * W;
       player.y = lv.start.y * H;
@@ -1672,7 +1818,7 @@
           zzzEl.style.top = `${smog.y - 34}px`;
           if (now >= smog.nextSnoreAt) {
             smog.nextSnoreAt = now + 3800;
-            if (!activeVoiceSrc) playSfx('snore', { volume: 0.28 });
+            if (!activeVoiceSrc && !activeVoiceEl) playSfx('snore', { volume: 0.28 });
           }
         }
 
@@ -1763,7 +1909,13 @@
           });
         }
       }
-      if (activeVoiceSrc && voiceAnalyser && voiceTimeData) {
+      if (activeVoiceEl && !activeVoiceEl.paused) {
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 4 + 9 * (0.4 + 0.6 * Math.abs(Math.sin(now * 0.015 + i * 1.25)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
+      } else if (activeVoiceSrc && voiceAnalyser && voiceTimeData) {
         voiceAnalyser.getByteTimeDomainData(voiceTimeData);
         let sum = 0;
         for (let i = 0; i < voiceTimeData.length; i++) {
@@ -1841,8 +1993,119 @@
       btn.addEventListener('pointercancel', off);
     });
 
+    // ── Full-Screen Mode Controller (starts in full screen; toggleable anytime without losing progress) ──
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    let fsMode = true;
+
+    function isNativeFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function requestNativeFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          const pr = el.requestFullscreen();
+          if (pr && pr.catch) pr.catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    function exitNativeFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          const pr = document.exitFullscreen();
+          if (pr && pr.catch) pr.catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    function syncFullscreenBtn() {
+      document.documentElement.classList.toggle('fs-mode', fsMode);
+      btnFullscreen.classList.toggle('fs-active', fsMode);
+      btnFullscreen.textContent = fsMode ? '⤡ Exit Full Screen' : '⤢ Full Screen';
+    }
+
+    function rescaleArena() {
+      const W = arena.clientWidth;
+      const H = arena.clientHeight;
+      if (!W || !H) return;
+      if (!running || !lastArenaW || !lastArenaH) {
+        layoutLevel(levelIdx);
+        return;
+      }
+      const sx = W / lastArenaW;
+      const sy = H / lastArenaH;
+      if (Math.abs(sx - 1) < 0.002 && Math.abs(sy - 1) < 0.002) return;
+      lastArenaW = W;
+      lastArenaH = H;
+
+      player.x *= sx; player.y *= sy;
+      smog.x *= sx; smog.y *= sy;
+      portalPx.x *= sx; portalPx.y *= sy;
+      portalEl.style.left = `${portalPx.x}px`;
+      portalEl.style.top = `${portalPx.y}px`;
+      if (clickTarget) { clickTarget.x *= sx; clickTarget.y *= sy; }
+
+      const lv = LEVELS[levelIdx];
+      entryGateEl.style.left = `${lv.start.x * W}px`;
+      entryGateEl.style.top = `${lv.start.y * H}px`;
+
+      const wallEls = wallsLayer.children;
+      wallsPx.forEach((w, i) => {
+        w.x *= sx; w.y *= sy; w.w *= sx; w.h *= sy;
+        const el = wallEls[i];
+        if (el) {
+          el.style.left = `${w.x}px`;
+          el.style.top = `${w.y}px`;
+          el.style.width = `${w.w}px`;
+          el.style.height = `${w.h}px`;
+        }
+      });
+      itemsState.forEach(item => {
+        item.x *= sx; item.y *= sy;
+        item.el.style.left = `${item.x}px`;
+        item.el.style.top = `${item.y}px`;
+      });
+      playerEl.placeAt(player.x, player.y, 1);
+      smogEl.placeAt(smog.x, smog.y, smog.scale);
+      zzzEl.style.left = `${smog.x + 22}px`;
+      zzzEl.style.top = `${smog.y - 34}px`;
+    }
+
+    btnFullscreen.addEventListener('click', () => {
+      fsMode = !fsMode;
+      if (fsMode) {
+        requestNativeFullscreen();
+      } else if (isNativeFullscreen()) {
+        exitNativeFullscreen();
+      }
+      syncFullscreenBtn();
+      requestAnimationFrame(() => requestAnimationFrame(rescaleArena));
+    });
+
+    const onNativeFsChange = () => {
+      if (!isNativeFullscreen() && fsMode && document.visibilityState === 'visible') {
+        // User pressed Esc to exit native fullscreen -> exit full-screen mode cleanly too
+        fsMode = false;
+        syncFullscreenBtn();
+      }
+      requestAnimationFrame(() => requestAnimationFrame(rescaleArena));
+    };
+    document.addEventListener('fullscreenchange', onNativeFsChange);
+    document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+    // Unlock audio on the very first user gesture anywhere in the game
+    window.addEventListener('pointerdown', () => { unlockAudio(); }, { once: true });
+    window.addEventListener('keydown', () => { unlockAudio(); }, { once: true });
+
     // Modal Start / Next Level
     modalBtn.addEventListener('click', async () => {
+      if (fsMode && !isNativeFullscreen()) requestNativeFullscreen();
       await preloadSfx();
       const isStartL1 = modalBtn.textContent.includes('Start Level 1') || modalBtn.textContent.includes('Play Again');
       overlay.classList.add('hidden');
@@ -1860,17 +2123,20 @@
       if (isStartL1) playVoice('vo_intro', { delayMs: 150 });
     });
 
-    document.getElementById('btn-restart').addEventListener('click', () => {
+    document.getElementById('btn-restart').addEventListener('click', async () => {
+      await preloadSfx();
       overlay.classList.add('hidden');
       streak = 0;
       layoutLevel(levelIdx);
       running = true;
-      if (isStartL1) playVoice('vo_intro', { delayMs: 150 });
+      if (levelIdx === 0) playVoice('vo_intro', { delayMs: 150 });
     });
 
     document.getElementById('btn-sound').addEventListener('click', e => {
       soundOn = !soundOn;
       e.currentTarget.textContent = soundOn ? '🔊 Audio' : '🔇 Muted';
+      if (!soundOn) stopVoice();
+      else preloadSfx();
     });
 
     document.getElementById('btn-theme').addEventListener('click', e => {
@@ -1880,10 +2146,11 @@
     });
 
     window.addEventListener('resize', () => {
-      if (!running) layoutLevel(levelIdx);
+      requestAnimationFrame(rescaleArena);
     });
 
-    // Initial layout & start loop
+    // Initial layout & start loop (in Full-Screen Mode by default)
+    syncFullscreenBtn();
     requestAnimationFrame(() => {
       layoutLevel(0);
       requestAnimationFrame(tick);
