@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fekro’s Luminous Quest — Past Participle Diamonds</title>
+  <title>Noro’s Luminous Quest — Past Participle Diamonds</title>
   <style>
     :root {
       --bg: #F3F6FB;
@@ -441,6 +441,108 @@
       overflow: visible;
     }
 
+    /* Teacher Coach HUD Voice Indicator (separates Teacher voice from Musical Hero Noro!) */
+    .coach-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(24, 68, 120, 0.08);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .coach-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
+    .coach-bars i {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--teal);
+      transition: height 60ms linear;
+    }
+    .coach-pill.speaking {
+      background: #E6F6F2;
+      color: #0D4B3B;
+      box-shadow: 0 0 0 1.5px #67BFA9;
+    }
+
+    /* Floating On-Arena Tablet/Mobile Weapon Pads */
+    .arena-fabs {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .fab-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #40B4B4;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(13, 39, 71, 0.22);
+      transition: transform 140ms ease, opacity 200ms ease, box-shadow 200ms ease;
+    }
+    .fab-btn.laser {
+      border-color: #D4B46C;
+      background: rgba(255, 251, 238, 0.9);
+    }
+    .fab-btn:active:not(:disabled) { transform: scale(0.92); }
+    .fab-btn:disabled { opacity: 0.36; cursor: not-allowed; box-shadow: none; }
+    .fab-btn.ready-glow {
+      animation: fabPulse 1.5s ease-in-out infinite;
+    }
+    .fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #184478;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border: 1.5px solid #FFFFFF;
+    }
+    @keyframes fabPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(94, 242, 223, 0.55), 0 8px 20px rgba(13, 39, 71, 0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(94, 242, 223, 0), 0 8px 22px rgba(13, 39, 71, 0.25); }
+    }
+
+    /* Per-Level Progressive Wall Styling */
+    .arena-wrap[data-level="1"] .wall {
+      background: linear-gradient(145deg, rgba(255, 247, 232, 0.82), rgba(236, 198, 146, 0.58));
+      border-color: rgba(212, 160, 86, 0.65);
+    }
+    .arena-wrap[data-level="2"] .wall {
+      background: linear-gradient(145deg, rgba(44, 72, 118, 0.78), rgba(20, 38, 72, 0.72));
+      border-color: rgba(94, 242, 223, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(94, 242, 223, 0.4);
+    }
+
     /* Hero Tool Buttons */
     .tools-bar {
       display: inline-flex;
@@ -567,7 +669,7 @@
   <div class="shell">
     <header class="hud">
       <div class="hud-title">
-        <h1>Fekro’s Luminous Quest — Past Participle Diamonds</h1>
+        <h1>Noro’s Luminous Quest — Past Participle Diamonds</h1>
         <p>Collect every <strong>Past Participle</strong> diamond &amp; avoid Infinitives / different Past Simple forms to unlock the Portal.</p>
       </div>
       <div class="hud-stats">
@@ -583,7 +685,11 @@
     </header>
 
     <div class="dx-bar" id="dx-bar" data-tone="neutral">
-      <span id="dx-text">Move with <strong>Arrow Keys / WASD</strong> or <strong>Click / Tap</strong> anywhere in the field!</span>
+      <span class="coach-pill" id="coach-pill" title="Teacher Guide Voice">
+        <span>Coach</span>
+        <span class="coach-bars" id="coach-bars"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span id="dx-text" style="flex:1">Move with <strong>Arrow Keys / WASD</strong> or <strong>Tap anywhere</strong> — tap Smogblot or the pads to fire!</span>
       <span id="dx-streak">Streak: 0</span>
     </div>
 
@@ -600,6 +706,10 @@
       </div>
       <div class="zzz-wrap" id="smog-zzz"><span>z</span><span>Z</span><span>Z</span></div>
       <svg id="fx-svg"></svg>
+      <div class="arena-fabs" id="arena-fabs">
+        <button class="fab-btn" id="fab-freeze" title="Freeze Smogblot (F)" disabled>❄️<span class="fab-badge" id="fab-cnt-freeze">1</span></button>
+        <button class="fab-btn laser" id="fab-laser" title="Knowledge Laser (E)" disabled>⚡<span class="fab-badge" id="fab-cnt-laser">1</span></button>
+      </div>
       <div class="portal" id="portal" aria-label="Destination Sanctuary Gate">
         <svg viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -673,7 +783,7 @@
         <div class="modal">
           <h2 id="modal-title">Collect the Past Participles!</h2>
           <p id="modal-body">
-            Guide <strong>Fekro</strong> across the field around the crystal barriers.
+            Guide <strong>Noro</strong> across the field around the crystal barriers.
             Collect all <strong>Past Participle</strong> diamonds (like <em>written</em>, <em>grown</em>, <em>spoken</em>)
             and avoid <strong>Infinitives</strong> (<em>write</em>) and <strong>different Past Simple forms</strong> (<em>wrote</em>).
           </p>
@@ -805,7 +915,7 @@
         try { activeVoiceSrc.stop(); } catch (_) {}
         activeVoiceSrc = null;
       }
-      playerEl?.setAudioLevel?.(0);
+      coachPill?.classList.remove('speaking'); coachBars.forEach(b => b.style.height = '4px');
     }
 
     function playVoice(key, { delayMs = 0, volume = 1.0 } = {}) {
@@ -826,7 +936,7 @@
           src.onended = () => {
             if (activeVoiceSrc === src) {
               activeVoiceSrc = null;
-              playerEl?.setAudioLevel?.(0);
+              coachPill?.classList.remove('speaking'); coachBars.forEach(b => b.style.height = '4px');
             }
           };
           src.start(0);
@@ -871,7 +981,9 @@
     // Every trap is strictly an Infinitive OR a Past Simple form that DIFFERS from the Past Participle.
     const LEVELS = [
       {
-        name: 'Level 1 — Garden Clearing',
+        name: 'Level 1 — Morning Botanical Sanctuary',
+        bg: './assets/luminous-sanctuary-bg.webp',
+        smogBaseSpeed: 195,
         timeLimit: 60,
         start: { x: 0.09, y: 0.5 },
         portal: { x: 0.91, y: 0.5 },
@@ -893,7 +1005,9 @@
         ],
       },
       {
-        name: 'Level 2 — Sky Labyrinth',
+        name: 'Level 2 — Golden-Hour Sky Citadels',
+        bg: './assets/golden-citadel-bg.webp',
+        smogBaseSpeed: 215,
         timeLimit: 75,
         start: { x: 0.08, y: 0.84 },
         portal: { x: 0.91, y: 0.18 },
@@ -919,7 +1033,9 @@
         ],
       },
       {
-        name: 'Level 3 — Luminous Nebula',
+        name: 'Level 3 — Starlit Luminous Observatory',
+        bg: './assets/starlit-observatory-bg.webp',
+        smogBaseSpeed: 232,
         timeLimit: 90,
         start: { x: 0.08, y: 0.18 },
         portal: { x: 0.91, y: 0.82 },
@@ -965,6 +1081,12 @@
     const btnLaser = document.getElementById('btn-laser');
     const cntFreeze = document.getElementById('cnt-freeze');
     const cntLaser = document.getElementById('cnt-laser');
+    const fabFreeze = document.getElementById('fab-freeze');
+    const fabLaser = document.getElementById('fab-laser');
+    const fabCntFreeze = document.getElementById('fab-cnt-freeze');
+    const fabCntLaser = document.getElementById('fab-cnt-laser');
+    const coachPill = document.getElementById('coach-pill');
+    const coachBars = Array.from(document.querySelectorAll('#coach-bars i'));
     const overlay = document.getElementById('overlay');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -992,7 +1114,7 @@
     let missedVerbs = [];
     let stateResetTimer = null;
 
-    const player = { x: 80, y: 240, vx: 0, vy: 0, r: 24 };
+    const player = { x: 80, y: 240, vx: 0, vy: 0, faceX: 1, faceY: 0, r: 24 };
     const smog = { sleeping: true, active: false, chasing: false, banishing: false, x: 0, y: 0, vx: 0, vy: 0, r: 24, scale: 1, chaseStartsAt: 0, catchCooldownUntil: 0, flinchUntil: 0, frozenUntil: 0, knockedUntil: 0, nextSnoreAt: 0 };
     let freezeCharges = 1;
     let laserCharges = 1;
@@ -1030,6 +1152,9 @@
 
     function layoutLevel(idx) {
       const lv = LEVELS[idx];
+      arena.dataset.level = String(idx);
+      arena.style.backgroundImage = `url('${lv.bg}')`;
+      player.faceX = 1; player.faceY = 0;
       const W = arena.clientWidth || 880;
       const H = arena.clientHeight || 550;
 
@@ -1139,6 +1264,12 @@
       const canUseTools = running && smog.active && !smog.banishing;
       btnFreeze.disabled = !canUseTools || freezeCharges <= 0;
       btnLaser.disabled = !canUseTools || laserCharges <= 0;
+      fabFreeze.disabled = btnFreeze.disabled;
+      fabLaser.disabled = btnLaser.disabled;
+      fabCntFreeze.textContent = String(freezeCharges);
+      fabCntLaser.textContent = String(laserCharges);
+      fabFreeze.classList.toggle('ready-glow', !fabFreeze.disabled);
+      fabLaser.classList.toggle('ready-glow', !fabLaser.disabled);
     }
 
     function triggerGameOver(reason) {
@@ -1506,6 +1637,7 @@
           player.vy = (player.vy / speed) * maxSpeed;
         }
 
+        if (speed > 20) { player.faceX = player.vx / speed; player.faceY = player.vy / speed; }
         player.x += player.vx * dt;
         player.y += player.vy * dt;
         resolveWalls();
@@ -1562,7 +1694,8 @@
             const dy = player.y - smog.y;
             const dist = Math.hypot(dx, dy) || 1;
             const ratio = totalPP > 0 ? collectedCount / totalPP : 0;
-            const maxSmogSpeed = (205 - ratio * 85) * (now < smog.flinchUntil ? 0.35 : 1);
+            const baseSmogSpd = LEVELS[levelIdx].smogBaseSpeed || 200;
+            const maxSmogSpeed = (baseSmogSpd - ratio * 80) * (now < smog.flinchUntil ? 0.35 : 1);
             smog.vx += ((dx / dist) * maxSmogSpeed - smog.vx) * Math.min(1, dt * 4.2);
             smog.vy += ((dy / dist) * maxSmogSpeed - smog.vy) * Math.min(1, dt * 4.2);
             smog.x += smog.vx * dt;
@@ -1573,8 +1706,22 @@
               smogEl.setState('05_sneak');
             }
 
-            // Check if Smogblot catches Compa
-            if (dist < (player.r + smog.r * smog.scale) * 0.85 && now >= smog.catchCooldownUntil) {
+            // Front-or-Side Contact Only (Smogblot can NEVER hit Noro from behind!)
+            const toSmogX = (smog.x - player.x) / dist;
+            const toSmogY = (smog.y - player.y) / dist;
+            const facingDot = toSmogX * player.faceX + toSmogY * player.faceY;
+            const hitRadius = (player.r + smog.r * smog.scale) * 0.85;
+            if (dist < hitRadius && facingDot < -0.25) {
+              // Smogblot approached from behind: deflect sideways so it must cut Noro off from the side or front!
+              const perpX = -player.faceY;
+              const perpY = player.faceX;
+              const sideSign = (toSmogX * perpX + toSmogY * perpY) >= 0 ? 1 : -1;
+              smog.x += (toSmogX * 10 + perpX * sideSign * 14);
+              smog.y += (toSmogY * 10 + perpY * sideSign * 14);
+              smog.vx = perpX * sideSign * 150;
+              smog.vy = perpY * sideSign * 150;
+              resolveEntityWalls(smog);
+            } else if (dist < hitRadius && now >= smog.catchCooldownUntil) {
               smog.catchCooldownUntil = now + 2200;
               streak = 0;
               lives = Math.max(0, lives - 1);
@@ -1616,8 +1763,12 @@
           const v = (voiceTimeData[i] - 128) / 128;
           sum += v * v;
         }
-        const rms = Math.min(1, Math.sqrt(sum / voiceTimeData.length) * 3.8);
-        playerEl.setAudioLevel(rms);
+        const rms = Math.min(1, Math.sqrt(sum / voiceTimeData.length) * 4.0);
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 3.5 + rms * 10.5 * (0.55 + 0.45 * Math.abs(Math.sin(now * 0.014 + i * 1.3)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
       }
       requestAnimationFrame(tick);
     }
@@ -1647,11 +1798,24 @@
       if (keyMap[e.code]) keys[keyMap[e.code]] = false;
     });
 
-    // Click / Tap anywhere in arena to fly there
+    // Floating Touch Weapon Pads (stop propagation so tapping a pad never redirects Noro!)
+    fabFreeze.addEventListener('pointerdown', e => { e.stopPropagation(); castFreeze(); });
+    fabLaser.addEventListener('pointerdown', e => { e.stopPropagation(); castLaser(); });
+
+    // Click / Tap anywhere in arena to fly there — OR tap directly on awake Smogblot to fire weapon!
     arena.addEventListener('pointerdown', e => {
       if (!running || !overlay.classList.contains('hidden')) return;
+      if (e.target.closest('.arena-fabs')) return;
       const r = arena.getBoundingClientRect();
-      clickTarget = { x: e.clientX - r.left, y: e.clientY - r.top };
+      const tapX = e.clientX - r.left;
+      const tapY = e.clientY - r.top;
+
+      // Direct Tap-on-Smogblot shortcut for tablets & mobile
+      if (smog.active && !smog.banishing && Math.hypot(tapX - smog.x, tapY - smog.y) < 54) {
+        if (laserCharges > 0) { castLaser(); return; }
+        if (freezeCharges > 0) { castFreeze(); return; }
+      }
+      clickTarget = { x: tapX, y: tapY };
       tapRing.style.left = `${clickTarget.x}px`;
       tapRing.style.top = `${clickTarget.y}px`;
       tapRing.classList.remove('show');
