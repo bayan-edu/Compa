@@ -1187,6 +1187,8 @@ class LuminousSpriteController {
     this.audioLevel = 0;
     this.gazeOffset = { x: 0, y: 0 };
     this._travelMotion = { active: false, bankDeg: 0, sweepDeg: 0, gazeX: 0, gazeY: 0 };
+    this._yawDeg = 0;
+    this._targetYawDeg = 0;
     this._leafSlotMode = null;
     this._raf = null;
     this._lastTs = 0;
@@ -1459,6 +1461,11 @@ class LuminousSpriteController {
     this._travelMotion.gazeY = gazeY;
   }
 
+  setYaw(deg = 0, { instant = false } = {}) {
+    this._targetYawDeg = Number(deg) || 0;
+    if (instant) this._yawDeg = this._targetYawDeg;
+  }
+
   setAudioLevel(level) {
     this.audioLevel = clamp(Number(level) || 0, 0, 1);
   }
@@ -1719,13 +1726,15 @@ class LuminousSpriteController {
     const oopsShrug = !this.reducedMotion && isOops ? Math.exp(-stElapsed * 3.2) * Math.sin(stElapsed * 14) * 4.5 * gestureAmp : 0;
     const oopsLeafTuck = !this.reducedMotion && isOops ? Math.sin(t * 4.5) * 3.5 : 0;
 
-    // 20_spinning: Silky constant-speed 3D horizontal Y-axis spin (zero pulse, invisible side-edge z-swap)
-    const spinTheta = !this.reducedMotion && isSpinning ? stElapsed * 4.2 : 0;
-    const spinCos = isSpinning ? Math.cos(spinTheta) : 1;
-    const spinSin = isSpinning ? Math.sin(spinTheta) : 0;
+    // Smooth continuous 3D Y-axis yaw rotation (supports 20_spinning AND setYaw(180) back view / look-back glances!)
+    this._yawDeg += (this._targetYawDeg - this._yawDeg) * Math.min(1, 1 - Math.exp(-dt * 10.5));
+    const hasCustomYaw = Math.abs(this._yawDeg) > 0.5;
+    const useYaw3D = (isSpinning || hasCustomYaw) && !this.reducedMotion;
+    const spinTheta = isSpinning ? stElapsed * 4.2 : (this._yawDeg * Math.PI) / 180;
+    const spinCos = useYaw3D ? Math.cos(spinTheta) : 1;
+    const spinSin = useYaw3D ? Math.sin(spinTheta) : 0;
     const spinLiftY = !this.reducedMotion && isSpinning ? -8 : 0;
-    if (isSpinning && !this.reducedMotion) {
-      // Swap front/back at sin(theta) == 0 when leaves are wide at x=±56 (completely clear of body -> zero pop)
+    if (useYaw3D) {
       this._syncLeafSlot(spinSin >= 0 ? 'left' : 'right');
     }
 
@@ -1798,11 +1807,11 @@ class LuminousSpriteController {
       let lRot = sp.lRot.x + leafWave * 3.2 + speakLeftRot + clapInwardRot + dxPointPulse - oopsLeafTuck - flyWingFlap - travelSweep;
       let lScX = sp.lScale.x;
       let lScY = sp.lScale.x;
-      if (isSpinning && !this.reducedMotion) {
-        // Silky continuous 3D horizontal orbit (smooth cos foreshortening, no cusp)
+      if (useYaw3D) {
+        // Silky continuous 3D horizontal orbit (smooth cos foreshortening + aerodynamic wing sweep)
         lTx = -56 * spinCos;
-        lTy = 20 + 6 * spinSin;
-        lRot = -26 * spinCos;
+        lTy = 20 + 6 * spinSin + leafWave * 1.1;
+        lRot = (-26 - travelSweep * 0.7) * spinCos + leafWave * 2.4;
         lScX = sp.lScale.x * (Math.abs(spinCos) < 0.06 ? (spinCos >= 0 ? 0.06 : -0.06) : spinCos);
       } else if (isVertSpin && !this.reducedMotion) {
         lTy = 18 + 26 * vSin;
@@ -1828,10 +1837,10 @@ class LuminousSpriteController {
         travelSweep;
       let rScX = -sp.rScale.x;
       let rScY = sp.rScale.x;
-      if (isSpinning && !this.reducedMotion) {
+      if (useYaw3D) {
         rTx = 56 * spinCos;
-        rTy = 20 - 6 * spinSin;
-        rRot = 26 * spinCos;
+        rTy = 20 - 6 * spinSin + leafWave * 1.1;
+        rRot = (26 + travelSweep * 0.7) * spinCos - leafWave * 2.4;
         rScX = -sp.rScale.x * (Math.abs(spinCos) < 0.06 ? (spinCos >= 0 ? 0.06 : -0.06) : spinCos);
       } else if (isVertSpin && !this.reducedMotion) {
         rTy = 18 + 26 * vSin;
@@ -1848,9 +1857,9 @@ class LuminousSpriteController {
     const gy = sp.eyeDy.x + this.gazeOffset.y + thinkScanY + tGazeY;
     const noVisorX = noPhase * 12.5;
     const noVisorScaleX = 1 - Math.abs(noPhase) * 0.14;
-    const hSpinOp = isSpinning && !this.reducedMotion ? Math.pow(Math.max(0, spinCos), 0.55) : 1;
-    const hSpinX = isSpinning && !this.reducedMotion ? spinSin * 26 : 0;
-    const hSpinSx = isSpinning && !this.reducedMotion ? Math.max(0.14, Math.abs(spinCos)) : 1;
+    const hSpinOp = useYaw3D ? Math.pow(Math.max(0, spinCos), 0.55) : 1;
+    const hSpinX = useYaw3D ? spinSin * 26 : 0;
+    const hSpinSx = useYaw3D ? Math.max(0.14, Math.abs(spinCos)) : 1;
 
     const vSpinOp = isVertSpin && !this.reducedMotion ? Math.pow(Math.max(0, vCos), 0.55) : 1;
     const vSpinY = isVertSpin && !this.reducedMotion ? vSin * 38 : 0;
@@ -2204,6 +2213,11 @@ class LuminousSpriteElement extends (typeof HTMLElement !== 'undefined' ? HTMLEl
   /**
    * Immediately position the sprite at (x, y) inside its positioned stage container.
    */
+  setYaw(deg = 0, opts = {}) {
+    this._controller?.setYaw(deg, opts);
+    return this;
+  }
+
   placeAt(x, y, scale = 1) {
     this._cancelTravel();
     this._pos = { x: Number(x) || 0, y: Number(y) || 0, scale: Number(scale) || 1 };

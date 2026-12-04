@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="fs-mode">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noro’s Verb-Gate Runner — Past Participle Skyway</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --surface-2: #EBF0F7;
+      --border: #D5DFEC;
+      --text: #0D2747;
+      --muted: #556982;
+      --teal: #40B4B4;
+      --cyan: #5EF2DF;
+      --gold: #D4B46C;
+      --plum: #8E5CA0;
+      --ok: #138A6E;
+      --warn: #C98A1B;
+    }
+    html[data-theme="dark"] {
+      --bg: #081220;
+      --surface: #0F1E34;
+      --surface-2: #162B49;
+      --border: #254068;
+      --text: #ECF3FC;
+      --muted: #93A8C4;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Readex Pro', 'Almarai', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 22px;
+      transition: background 200ms ease, color 200ms ease;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(13, 39, 71, 0.06);
+    }
+    .hud-title { display: flex; flex-direction: column; gap: 2px; }
+    .hud-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .hud-title p { margin: 0; font-size: 12px; color: var(--muted); }
+    .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-pill.surge {
+      background: #E6F6F2;
+      border-color: #67BFA9;
+      color: #0D4B3B;
+      box-shadow: 0 0 12px rgba(94, 242, 223, 0.38);
+    }
+    .stat-pill.shield-on {
+      background: #EAF4FF;
+      border-color: #5DA9E9;
+      color: #10457A;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--teal); }
+    .icon-btn.fs-active {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    .icon-btn.fs-active:hover {
+      background: #215796;
+      border-color: #5EF2DF;
+    }
+
+    /* Diagnostic Coach Bar */
+    .dx-bar {
+      min-height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dx-bar[data-tone="ok"] { background: #E6F6F2; border-color: #67BFA9; color: #0D4B3B; }
+    .dx-bar[data-tone="dx"] { background: #F4ECF6; border-color: #B68AC2; color: #184478; }
+    .dx-bar[data-tone="warn"] { background: #FDF3DB; border-color: #E2B857; color: #5C3D06; }
+    html[data-theme="dark"] .dx-bar[data-tone="ok"] { background: #10332C; color: #D6F5EC; border-color: #2A7E6B; }
+    html[data-theme="dark"] .dx-bar[data-tone="dx"] { background: #2C1E33; color: #F0E6F5; border-color: #7E568B; }
+    html[data-theme="dark"] .dx-bar[data-tone="warn"] { background: #332711; color: #FBE9BD; border-color: #8A6A28; }
+
+    .coach-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(24, 68, 120, 0.08);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .coach-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+    .coach-bars i {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--teal);
+      transition: height 60ms linear;
+    }
+    .coach-pill.speaking {
+      background: #E6F6F2;
+      color: #0D4B3B;
+      box-shadow: 0 0 0 1.5px #67BFA9;
+    }
+
+    /* Stage Frame & True Edge-to-Edge Full-Screen Mode (zero side margins!) */
+    .stage-frame {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.fs-mode,
+    html.fs-mode body {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      padding: 0;
+    }
+    html.fs-mode .shell {
+      max-width: none;
+      width: 100vw;
+      height: 100dvh;
+      padding: 8px 12px 10px;
+      gap: 6px;
+    }
+    html.fs-mode .hud { padding: 6px 14px; border-radius: 14px; gap: 8px; }
+    html.fs-mode .hud-title h1 { font-size: 14.5px; }
+    html.fs-mode .hud-title p { display: none; }
+    html.fs-mode .dx-bar { min-height: 34px; padding: 5px 12px; font-size: 12.5px; border-radius: 12px; }
+    html.fs-mode .stage-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+    html.fs-mode .arena-wrap {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 18px;
+    }
+
+    /* Game Arena */
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 590px;
+      background: #EBF5F8 url('./assets/luminous-sanctuary-bg.webp') center / cover no-repeat;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(13, 39, 71, 0.14);
+      touch-action: manipulation;
+    }
+    .arena-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 26, 48, 0.16) 0%, rgba(10, 26, 48, 0.04) 50%, rgba(10, 26, 48, 0.22) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    html[data-theme="dark"] .arena-scrim {
+      background: linear-gradient(180deg, rgba(6, 16, 32, 0.60) 0%, rgba(6, 16, 32, 0.42) 50%, rgba(6, 16, 32, 0.66) 100%);
+    }
+
+    /* Translucent Vertical Forward-Scrolling Skyway (lets full-bleed scenic world breathe on both sides!) */
+    .skyway {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: min(74%, 760px);
+      transform: translateX(-50%);
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(226, 246, 250, 0.44) 55%, rgba(255, 255, 255, 0.56));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-left: 3px solid rgba(94, 242, 223, 0.82);
+      border-right: 3px solid rgba(94, 242, 223, 0.82);
+      box-shadow: 0 0 36px rgba(13, 39, 71, 0.14), inset 0 0 24px rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .arena-wrap[data-level="1"] .skyway {
+      background: linear-gradient(180deg, rgba(255, 246, 226, 0.24), rgba(252, 232, 198, 0.44) 55%, rgba(255, 248, 232, 0.56));
+      border-left-color: rgba(212, 180, 108, 0.90);
+      border-right-color: rgba(212, 180, 108, 0.90);
+    }
+    .arena-wrap[data-level="2"] .skyway {
+      background: linear-gradient(180deg, rgba(16, 34, 66, 0.46), rgba(22, 48, 88, 0.58) 55%, rgba(16, 34, 66, 0.68));
+      border-left-color: rgba(94, 242, 223, 0.85);
+      border-right-color: rgba(94, 242, 223, 0.85);
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.38), inset 0 0 28px rgba(94, 242, 223, 0.14);
+    }
+    html[data-theme="dark"] .skyway {
+      background: linear-gradient(180deg, rgba(14, 30, 56, 0.58), rgba(20, 42, 74, 0.68));
+    }
+    .skyway.slowmo {
+      box-shadow: 0 0 44px rgba(94, 242, 223, 0.55), inset 0 0 40px rgba(94, 242, 223, 0.25);
+    }
+
+    /* Animated Scrolling Road Stripes */
+    .road-stripes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(180deg, rgba(64, 180, 180, 0.14) 0 18px, transparent 18px 56px),
+        linear-gradient(90deg, transparent 33.1%, rgba(24, 68, 120, 0.12) 33.1% 33.5%, transparent 33.5% 66.5%, rgba(24, 68, 120, 0.12) 66.5% 66.9%, transparent 66.9%);
+      background-size: 100% 74px, 100% 100%;
+      background-position: 0 0, 0 0;
+    }
+    .arena-wrap[data-level="2"] .road-stripes,
+    html[data-theme="dark"] .road-stripes {
+      background-image:
+        repeating-linear-gradient(180deg, rgba(94, 242, 223, 0.14) 0 18px, transparent 18px 56px),
+        linear-gradient(90deg, transparent 33.1%, rgba(94, 242, 223, 0.16) 33.1% 33.5%, transparent 33.5% 66.5%, rgba(94, 242, 223, 0.16) 66.5% 66.9%, transparent 66.9%);
+    }
+
+    /* Vertical Progress Bar along right edge */
+    .sky-progress {
+      position: absolute;
+      right: 16px;
+      top: 14%;
+      bottom: 14%;
+      width: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      z-index: 6;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sky-progress-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0%;
+      background: linear-gradient(0deg, #40B4B4, #5EF2DF, #F6DF98);
+      border-radius: 999px;
+      transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Between-Gate Collectibles & Wrong-Knowledge Smog Hazards */
+    #objects-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .lane-obj {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 200ms ease, opacity 200ms ease;
+    }
+    .lane-obj.good {
+      background: linear-gradient(135deg, #FFFFFF, #DDF9F4);
+      border: 2px solid #40B4B4;
+      color: #0D4B3B;
+      box-shadow: 0 6px 18px rgba(64, 180, 180, 0.35), 0 0 12px rgba(94, 242, 223, 0.45);
+    }
+    .lane-obj.power {
+      background: linear-gradient(135deg, #FFFDF2, #FBE9BD);
+      border: 2px solid #D4B46C;
+      color: #5C3D06;
+      box-shadow: 0 6px 18px rgba(212, 180, 108, 0.4);
+    }
+    .lane-obj.hazard {
+      background: linear-gradient(135deg, #2D2638, #4B2B57);
+      border: 2px dashed #C38EE0;
+      color: #F7E8FF;
+      box-shadow: 0 8px 20px rgba(45, 22, 58, 0.45);
+    }
+    .lane-obj.collected {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.45);
+      pointer-events: none;
+    }
+
+    /* Horizontal Blocker Gates */
+    #gates-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .gate-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 66px;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 0 10px;
+      pointer-events: auto;
+      transition: opacity 260ms ease;
+    }
+    .gate-row.is-active .gate-block:not(.shattered):not(.wrong-hit) {
+      box-shadow: 0 10px 26px rgba(13, 39, 71, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), 0 0 0 2.5px rgba(94, 242, 223, 0.72);
+    }
+    .gate-row.is-warning .gate-block:not(.shattered) {
+      border-color: #E2B857;
+      box-shadow: 0 0 18px rgba(226, 184, 87, 0.7);
+    }
+    .gate-row.passed { pointer-events: none; }
+
+    /* Neutral Crystal Barrier Blocks */
+    .gate-block {
+      position: relative;
+      height: 100%;
+      border-radius: 15px;
+      border: 2.5px solid #4F9FB0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF4FB 58%, #D6EAF6 100%);
+      color: #0D2747;
+      font-family: inherit;
+      font-size: clamp(15px, 1.9vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 8px 20px rgba(13, 39, 71, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 120ms ease, opacity 260ms ease, background 180ms ease, border-color 180ms ease;
+      overflow: hidden;
+    }
+    .gate-block:hover:not(:disabled) { transform: translateY(-2px) scale(1.018); border-color: #184478; }
+    .gate-block:active:not(:disabled) { transform: scale(0.97); }
+    .arena-wrap[data-level="2"] .gate-block,
+    html[data-theme="dark"] .gate-block {
+      background: linear-gradient(180deg, #1E3B63 0%, #142B4B 60%, #0E213C 100%);
+      border-color: #5EF2DF;
+      color: #F4F9FF;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(94, 242, 223, 0.35);
+    }
+    .gate-block.wide-block::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      bottom: 9px;
+      left: 50%;
+      width: 1.5px;
+      background: linear-gradient(180deg, transparent, rgba(64, 180, 180, 0.38), transparent);
+      pointer-events: none;
+    }
+    .gate-block.triple-block { border-style: double; border-width: 4px; }
+    .block-key {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.48;
+      pointer-events: none;
+    }
+    .block-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      max-height: 0;
+      transition: opacity 180ms ease, max-height 180ms ease;
+    }
+    .gate-block.shattered { opacity: 0; transform: scale(1.24); pointer-events: none; }
+    .gate-block.dissolved { opacity: 0.16; transform: scale(0.92); pointer-events: none; }
+    .gate-block.wrong-hit {
+      background: #F4ECF6 !important;
+      border-color: #8E5CA0 !important;
+      color: #5B2E6B !important;
+      animation: blockShake 320ms ease;
+    }
+    .gate-block.wrong-hit .block-tag { opacity: 1; max-height: 16px; }
+    @keyframes blockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* Shatter Shards */
+    .shard {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, #FFFFFF, #5EF2DF, #F6DF98);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    /* Single Authentic Noro Rig + Shield Aura + Smogblot */
+    #fx-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      overflow: visible;
+    }
+    #player {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 7;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #shield-aura {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2.5px solid #5EF2DF;
+      background: radial-gradient(circle, rgba(94, 242, 223, 0.08) 45%, rgba(94, 242, 223, 0.34) 100%);
+      box-shadow: 0 0 22px rgba(94, 242, 223, 0.65);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    #shield-aura.active { opacity: 1; }
+    #smogblot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 7;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 280ms ease;
+    }
+
+    /* Floating Popups */
+    .pop-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 10;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.85);
+      animation: floatUpFade 860ms ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -155%) scale(1.1); }
+    }
+
+    /* Modal Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 21, 37, 0.56);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 14;
+      padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      max-width: 470px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .rule-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .primary-btn {
+      background: #184478;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #215796; }
+
+    .controls-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hud">
+      <div class="hud-title">
+        <h1>Noro’s Verb-Gate Runner — Past Participle Skyway</h1>
+        <p>Tap the <strong>3rd form (Past Participle)</strong> on each horizontal barrier — steer between gates to grab power-ups and dodge grammar smog!</p>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="stat-level">Level 1 / 3</span>
+        <span class="stat-pill" id="stat-gates">⛩️ 0 / 12</span>
+        <span class="stat-pill" id="stat-lives" title="3 Hearts">❤️❤️❤️</span>
+        <span class="stat-pill" id="stat-shield" style="display:none">🛡️ Shield</span>
+        <span class="stat-pill" id="stat-streak">🔥 0</span>
+        <span class="stat-pill" id="stat-score">⭐ 0</span>
+        <button class="icon-btn" id="btn-sound">🔊 Audio</button>
+        <button class="icon-btn" id="btn-theme">🌙 Dark</button>
+        <button class="icon-btn" id="btn-restart">↻ Reset</button>
+        <button class="icon-btn fs-active" id="btn-fullscreen" title="Exit or Enter Full Screen">⤡ Exit Full Screen</button>
+      </div>
+    </header>
+
+    <div class="dx-bar" id="dx-bar" data-tone="neutral">
+      <span class="coach-pill" id="coach-pill" title="Teacher Guide Voice">
+        <span>Coach</span>
+        <span class="coach-bars" id="coach-bars"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span id="dx-text" style="flex:1">Tap the <strong>Past Participle (3rd form)</strong> on the glowing front gate — tap lanes or press <strong>◀ ▶</strong> to steer!</span>
+      <span id="dx-speed">Glide 1.0×</span>
+    </div>
+
+    <div class="stage-frame" id="stage-frame">
+      <div class="arena-wrap" id="arena" data-level="0">
+        <div class="arena-scrim"></div>
+
+        <div class="skyway" id="skyway">
+          <div class="road-stripes" id="road-stripes"></div>
+          <div id="objects-layer"></div>
+          <div id="gates-layer"></div>
+          <svg id="fx-svg"></svg>
+          <div id="shield-aura"></div>
+          <!-- Single Authentic Compa Rig driven by native 3D setYaw(180° back glide / periodic look-back glances!) -->
+          <luminous-sprite id="player" state="02_idle" motion-style="energetic" size="92"></luminous-sprite>
+          <smogblot-rival id="smogblot" state="04_taunt" motion-style="sneaky" size="82"></smogblot-rival>
+        </div>
+
+        <div class="sky-progress" title="Level Progress">
+          <div class="sky-progress-fill" id="sky-progress-fill"></div>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div class="modal">
+            <h2 id="modal-title">Shatter the Past Participle Gates!</h2>
+            <p id="modal-body">
+              <strong>Noro</strong> is gliding forward down the luminous skyway! Each horizontal barrier holds forms of the same verb in random order.
+              Tap the <strong>3rd form (Past Participle)</strong> to shatter it — and steer between gates to grab power-ups and dodge wrong-grammar smog!
+            </p>
+            <div class="rule-chips">
+              <span class="chip">✓ Tap V3: written · bought · cut</span>
+              <span class="chip">✕ Avoid V1, V2 &amp; fake -ed traps (buyed)</span>
+              <span class="chip">❤️ 🛡️ ⏳ Collect power-ups &amp; has+V3</span>
+              <span class="chip">☠️ Level 3: Dodge wrong smog (has went)</span>
+            </div>
+            <button class="primary-btn" id="modal-btn">Start Level 1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-footer">
+      <span><strong>Controls:</strong> Tap any block on the glowing gate (or keys <strong>1 · 2 · 3</strong>); tap a lane or press <strong>◀ ▶</strong> to steer for collectibles &amp; dodge smog.</span>
+      <span>🔥 3-gate streak triggers <strong>Knowledge Surge</strong>!</span>
+    </div>
+  </div>
+
+  <script src="../dist/compa.scorm.js"></script>
+  <script src="./assets/smogblot.scorm.js"></script>
+  <script>
+    // ── Dual-Mode Audio Engine (CC0 Kenney SFX + Smogblot Vocals + Sulafat VO + file:// Fallback) ──
+    const SFX_URLS = {
+      shatter:    './assets/sfx/runner_shatter.mp3',
+      chime:      './assets/sfx/runner_chime.mp3',
+      laser:      './assets/sfx/laser_beam.mp3',
+      powerup:    './assets/sfx/runner_powerup.mp3',
+      shield:     './assets/sfx/runner_shield.mp3',
+      slowmo:     './assets/sfx/runner_slowmo.mp3',
+      bump:       './assets/sfx/runner_bump.mp3',
+      victory:    './assets/sfx/runner_victory.mp3',
+      wrong:      './assets/sfx/runner_wrong.mp3',
+      gameover:   './assets/sfx/game_over.mp3',
+      chuckle:    './assets/sfx/smog_chuckle.mp3',
+      evillaugh:  './assets/sfx/smog_evil_laugh.mp3',
+      smogoof:    './assets/sfx/smog_oof.mp3',
+      smognooo:   './assets/sfx/smog_nooo.mp3',
+    };
+    const VO_URLS = {
+      vo_runner_intro: './assets/vo/vo_runner_intro.mp3',
+      vo_ed_trap:      './assets/vo/vo_ed_trap.mp3',
+      vo_infinitive:   './assets/vo/vo_infinitive.mp3',
+      vo_past_simple:  './assets/vo/vo_past_simple.mp3',
+      vo_level_clear:  './assets/vo/vo_level_clear.mp3',
+      vo_victory:      './assets/vo/vo_victory.mp3',
+      vo_game_over:    './assets/vo/vo_game_over.mp3',
+      word_written: './assets/vo/word_written.mp3',
+      word_eaten:   './assets/vo/word_eaten.mp3',
+      word_seen:    './assets/vo/word_seen.mp3',
+      word_spoken:  './assets/vo/word_spoken.mp3',
+      word_taken:   './assets/vo/word_taken.mp3',
+      word_grown:   './assets/vo/word_grown.mp3',
+      word_given:   './assets/vo/word_given.mp3',
+      word_gone:    './assets/vo/word_gone.mp3',
+      word_known:   './assets/vo/word_known.mp3',
+      word_drawn:   './assets/vo/word_drawn.mp3',
+      word_flown:   './assets/vo/word_flown.mp3',
+      word_stolen:  './assets/vo/word_stolen.mp3',
+      word_chosen:  './assets/vo/word_chosen.mp3',
+      word_broken:  './assets/vo/word_broken.mp3',
+      word_driven:  './assets/vo/word_driven.mp3',
+      word_drunk:   './assets/vo/word_drunk.mp3',
+      word_shown:   './assets/vo/word_shown.mp3',
+      word_done:    './assets/vo/word_done.mp3',
+      word_bought:  './assets/vo/word_bought.mp3',
+      word_built:   './assets/vo/word_built.mp3',
+      word_taught:  './assets/vo/word_taught.mp3',
+      word_brought: './assets/vo/word_brought.mp3',
+      word_made:    './assets/vo/word_made.mp3',
+      word_kept:    './assets/vo/word_kept.mp3',
+      word_found:   './assets/vo/word_found.mp3',
+      word_thought: './assets/vo/word_thought.mp3',
+      word_caught:  './assets/vo/word_caught.mp3',
+      word_felt:    './assets/vo/word_felt.mp3',
+      word_slept:   './assets/vo/word_slept.mp3',
+      word_sold:    './assets/vo/word_sold.mp3',
+      word_told:    './assets/vo/word_told.mp3',
+      word_left:    './assets/vo/word_left.mp3',
+      word_cut:     './assets/vo/word_cut.mp3',
+      word_put:     './assets/vo/word_put.mp3',
+      word_set:     './assets/vo/word_set.mp3',
+      word_hit:     './assets/vo/word_hit.mp3',
+    };
+
+    let audioCtx = null;
+    let voiceAnalyser = null;
+    let voiceTimeData = null;
+    let activeVoiceSrc = null;
+    let activeVoiceEl = null;
+    let voiceDelayTimer = null;
+    let soundOn = true;
+    const sfxBuffers = {};
+    const voBuffers = {};
+    let sfxLoadingPromise = null;
+    let useHtmlAudioFallback = false;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && !voiceAnalyser) {
+        voiceAnalyser = audioCtx.createAnalyser();
+        voiceAnalyser.fftSize = 256;
+        voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
+        voiceAnalyser.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+
+    async function unlockAudio() {
+      const ctx = ensureAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    async function decodeUrl(ctx, url) {
+      let buf;
+      if (url.startsWith('data:')) {
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        buf = bytes.buffer;
+      } else {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        buf = await res.arrayBuffer();
+      }
+      return await ctx.decodeAudioData(buf.slice(0));
+    }
+
+    async function preloadSfx() {
+      const ctx = await unlockAudio();
+      if (!ctx) { useHtmlAudioFallback = true; return; }
+      if (Object.keys(sfxBuffers).length === Object.keys(SFX_URLS).length &&
+          Object.keys(voBuffers).length === Object.keys(VO_URLS).length) {
+        return;
+      }
+      if (sfxLoadingPromise) return sfxLoadingPromise;
+      sfxLoadingPromise = (async () => {
+        const jobs = [
+          ...Object.entries(SFX_URLS).map(async ([k, u]) => {
+            if (sfxBuffers[k]) return;
+            try { sfxBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+          ...Object.entries(VO_URLS).map(async ([k, u]) => {
+            if (voBuffers[k]) return;
+            try { voBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+        ];
+        await Promise.allSettled(jobs);
+      })().finally(() => { sfxLoadingPromise = null; });
+      return sfxLoadingPromise;
+    }
+
+    function stopVoice() {
+      if (voiceDelayTimer) { clearTimeout(voiceDelayTimer); voiceDelayTimer = null; }
+      if (activeVoiceSrc) {
+        try { activeVoiceSrc.stop(); } catch (_) {}
+        activeVoiceSrc = null;
+      }
+      if (activeVoiceEl) {
+        try { activeVoiceEl.pause(); activeVoiceEl.currentTime = 0; } catch (_) {}
+        activeVoiceEl = null;
+      }
+      coachPill?.classList.remove('speaking');
+      coachBars.forEach(b => b.style.height = '4px');
+    }
+
+    function playHtmlAudioVoice(url, volume = 1.0) {
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        activeVoiceEl = el;
+        const cleanup = () => {
+          if (activeVoiceEl === el) {
+            activeVoiceEl = null;
+            coachPill?.classList.remove('speaking');
+            coachBars.forEach(b => b.style.height = '4px');
+          }
+        };
+        el.addEventListener('ended', cleanup);
+        el.addEventListener('error', cleanup);
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(cleanup);
+      } catch (_) {}
+    }
+
+    function playVoice(key, { delayMs = 0, volume = 1.0 } = {}) {
+      if (!soundOn) return;
+      stopVoice();
+      const fire = async () => {
+        if (!soundOn) return;
+        const url = VO_URLS[key];
+        if (!url) return;
+        try {
+          const ctx = await unlockAudio();
+          const buffer = voBuffers[key];
+          if (ctx && buffer && ctx.state === 'running') {
+            const src = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            src.buffer = buffer;
+            gain.gain.value = volume;
+            src.connect(gain).connect(voiceAnalyser || ctx.destination);
+            activeVoiceSrc = src;
+            src.onended = () => {
+              if (activeVoiceSrc === src) {
+                activeVoiceSrc = null;
+                coachPill?.classList.remove('speaking');
+                coachBars.forEach(b => b.style.height = '4px');
+              }
+            };
+            src.start(0);
+            return;
+          }
+        } catch (_) {}
+        playHtmlAudioVoice(url, volume);
+      };
+      if (delayMs > 0) voiceDelayTimer = setTimeout(fire, delayMs);
+      else fire();
+    }
+
+    function playSfx(name, { rate = 1.0, volume = 0.85 } = {}) {
+      if (!soundOn) return 0;
+      const url = SFX_URLS[name];
+      if (!url) return 0;
+      try {
+        const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const buffer = sfxBuffers[name];
+        if (ctx && buffer && ctx.state === 'running') {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = buffer;
+          src.playbackRate.value = rate;
+          gain.gain.value = volume;
+          src.connect(gain).connect(ctx.destination);
+          src.start(0);
+          return (buffer.duration / rate) * 1000;
+        }
+      } catch (_) {}
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        if (!useHtmlAudioFallback) preloadSfx();
+      } catch (_) {}
+      return name === 'victory' ? 560 : 380;
+    }
+
+    function playSfxThenVoice(sfxName, sfxOpts, voiceKey, extraGapMs = 55) {
+      const durMs = playSfx(sfxName, sfxOpts) || 0;
+      const waitMs = Math.min(820, Math.round(durMs)) + extraGapMs;
+      playVoice(voiceKey, { delayMs: waitMs });
+    }
+
+    // ── Doubled Curriculum: 42 Total Gates (12 + 14 + 16) + Level 2/3 Lane Objects ──
+    const GOOD_GRAMMAR_ORBS = [
+      { label: '✨ has + V3',  tip: 'Present Perfect: has + Past Participle!' },
+      { label: '✨ have + V3', tip: 'Present Perfect: have + Past Participle!' },
+      { label: '✨ had + V3',  tip: 'Past Perfect: had + Past Participle!' },
+      { label: '✨ is + V3',   tip: 'Passive Voice: is + Past Participle!' },
+    ];
+    const BAD_GRAMMAR_HAZARDS = [
+      { label: '☠️ has went',    fix: 'Wrong! Use V3: "has gone", not "has went".' },
+      { label: '☠️ did written', fix: 'Wrong! "did" takes V1: "did write", not V3.' },
+      { label: '☠️ has ate',     fix: 'Wrong! Use V3: "has eaten", not "has ate".' },
+      { label: '☠️ was broke',   fix: 'Wrong! Passive needs V3: "was broken".' },
+      { label: '☠️ will eaten',  fix: 'Wrong! "will" takes V1: "will eat".' },
+      { label: '☠️ have saw',    fix: 'Wrong! Use V3: "have seen", not "have saw".' },
+    ];
+
+    const LEVELS = [
+      {
+        name: 'Level 1 — Morning Skyway (12 A-B-C Verbs)',
+        bg: './assets/luminous-sanctuary-bg.webp',
+        baseSpeed: 76,
+        hoverGraceMs: Infinity,
+        spawnPowerups: false,
+        spawnHazards: false,
+        gates: [
+          { triad: 'write → wrote → written', pp: 'written', blocks: [{ text: 'write', kind: 'inf' }, { text: 'wrote', kind: 'past' }, { text: 'written', kind: 'pp' }] },
+          { triad: 'eat → ate → eaten',       pp: 'eaten',   blocks: [{ text: 'eat', kind: 'inf' }, { text: 'ate', kind: 'past' }, { text: 'eaten', kind: 'pp' }] },
+          { triad: 'see → saw → seen',        pp: 'seen',    blocks: [{ text: 'see', kind: 'inf' }, { text: 'saw', kind: 'past' }, { text: 'seen', kind: 'pp' }] },
+          { triad: 'speak → spoke → spoken',  pp: 'spoken',  blocks: [{ text: 'speak', kind: 'inf' }, { text: 'spoke', kind: 'past' }, { text: 'spoken', kind: 'pp' }] },
+          { triad: 'take → took → taken',     pp: 'taken',   blocks: [{ text: 'take', kind: 'inf' }, { text: 'took', kind: 'past' }, { text: 'taken', kind: 'pp' }] },
+          { triad: 'grow → grew → grown',     pp: 'grown',   blocks: [{ text: 'grow', kind: 'inf' }, { text: 'grew', kind: 'past' }, { text: 'grown', kind: 'pp' }] },
+          { triad: 'give → gave → given',     pp: 'given',   blocks: [{ text: 'give', kind: 'inf' }, { text: 'gave', kind: 'past' }, { text: 'given', kind: 'pp' }] },
+          { triad: 'go → went → gone',        pp: 'gone',    blocks: [{ text: 'go', kind: 'inf' }, { text: 'went', kind: 'past' }, { text: 'gone', kind: 'pp' }] },
+          { triad: 'know → knew → known',     pp: 'known',   blocks: [{ text: 'know', kind: 'inf' }, { text: 'knew', kind: 'past' }, { text: 'known', kind: 'pp' }] },
+          { triad: 'draw → drew → drawn',     pp: 'drawn',   blocks: [{ text: 'draw', kind: 'inf' }, { text: 'drew', kind: 'past' }, { text: 'drawn', kind: 'pp' }] },
+          { triad: 'fly → flew → flown',      pp: 'flown',   blocks: [{ text: 'fly', kind: 'inf' }, { text: 'flew', kind: 'past' }, { text: 'flown', kind: 'pp' }] },
+          { triad: 'steal → stole → stolen',  pp: 'stolen',  blocks: [{ text: 'steal', kind: 'inf' }, { text: 'stole', kind: 'past' }, { text: 'stolen', kind: 'pp' }] },
+        ],
+      },
+      {
+        name: 'Level 2 — Golden Bridge (14 V2=V3 & -ed Traps)',
+        bg: './assets/golden-citadel-bg.webp',
+        baseSpeed: 88,
+        hoverGraceMs: 1850,
+        spawnPowerups: true,
+        spawnHazards: false,
+        gates: [
+          { triad: 'buy → bought → bought',     pp: 'bought',  blocks: [{ text: 'buy', kind: 'inf' }, { text: 'bought', kind: 'pp' }, { text: 'buyed', kind: 'ed' }] },
+          { triad: 'build → built → built (V2=V3)', pp: 'built', blocks: [{ text: 'build', kind: 'inf', span: 1 }, { text: 'built', kind: 'pp', span: 2 }] },
+          { triad: 'teach → taught → taught',   pp: 'taught',  blocks: [{ text: 'teach', kind: 'inf' }, { text: 'taught', kind: 'pp' }, { text: 'teached', kind: 'ed' }] },
+          { triad: 'bring → brought → brought', pp: 'brought', blocks: [{ text: 'bring', kind: 'inf' }, { text: 'brought', kind: 'pp' }, { text: 'bringed', kind: 'ed' }] },
+          { triad: 'make → made → made',        pp: 'made',    blocks: [{ text: 'make', kind: 'inf' }, { text: 'made', kind: 'pp' }, { text: 'maked', kind: 'ed' }] },
+          { triad: 'keep → kept → kept (V2=V3)', pp: 'kept',   blocks: [{ text: 'keep', kind: 'inf', span: 1 }, { text: 'kept', kind: 'pp', span: 2 }] },
+          { triad: 'find → found → found',      pp: 'found',   blocks: [{ text: 'find', kind: 'inf' }, { text: 'found', kind: 'pp' }, { text: 'finded', kind: 'ed' }] },
+          { triad: 'think → thought → thought', pp: 'thought', blocks: [{ text: 'think', kind: 'inf' }, { text: 'thought', kind: 'pp' }, { text: 'thinked', kind: 'ed' }] },
+          { triad: 'catch → caught → caught',   pp: 'caught',  blocks: [{ text: 'catch', kind: 'inf' }, { text: 'caught', kind: 'pp' }, { text: 'catched', kind: 'ed' }] },
+          { triad: 'feel → felt → felt',        pp: 'felt',    blocks: [{ text: 'feel', kind: 'inf' }, { text: 'felt', kind: 'pp' }, { text: 'feeled', kind: 'ed' }] },
+          { triad: 'sleep → slept → slept',     pp: 'slept',   blocks: [{ text: 'sleep', kind: 'inf' }, { text: 'slept', kind: 'pp' }, { text: 'sleeped', kind: 'ed' }] },
+          { triad: 'sell → sold → sold',        pp: 'sold',    blocks: [{ text: 'sell', kind: 'inf' }, { text: 'sold', kind: 'pp' }, { text: 'selled', kind: 'ed' }] },
+          { triad: 'tell → told → told',        pp: 'told',    blocks: [{ text: 'tell', kind: 'inf' }, { text: 'told', kind: 'pp' }, { text: 'telled', kind: 'ed' }] },
+          { triad: 'leave → left → left',       pp: 'left',    blocks: [{ text: 'leave', kind: 'inf' }, { text: 'left', kind: 'pp' }, { text: 'leaved', kind: 'ed' }] },
+        ],
+      },
+      {
+        name: 'Level 3 — Starlit Causeway (16 Gates + Collectibles & Hazards)',
+        bg: './assets/starlit-observatory-bg.webp',
+        baseSpeed: 98,
+        hoverGraceMs: 1500,
+        spawnPowerups: true,
+        spawnHazards: true,
+        gates: [
+          { triad: 'choose → chose → chosen',   pp: 'chosen',  blocks: [{ text: 'choose', kind: 'inf' }, { text: 'chose', kind: 'past' }, { text: 'chosen', kind: 'pp' }] },
+          { triad: 'cut → cut → cut (All 3 Match!)', pp: 'cut', blocks: [{ text: 'cut', kind: 'pp', span: 3 }] },
+          { triad: 'teach → taught → taught',   pp: 'taught',  blocks: [{ text: 'teach', kind: 'inf' }, { text: 'taught', kind: 'pp' }, { text: 'teached', kind: 'ed' }] },
+          { triad: 'break → broke → broken',    pp: 'broken',  blocks: [{ text: 'break', kind: 'inf' }, { text: 'broke', kind: 'past' }, { text: 'broken', kind: 'pp' }] },
+          { triad: 'catch → caught → caught',   pp: 'caught',  blocks: [{ text: 'catch', kind: 'inf' }, { text: 'caught', kind: 'pp' }, { text: 'catched', kind: 'ed' }] },
+          { triad: 'put → put → put (All 3 Match!)', pp: 'put', blocks: [{ text: 'put', kind: 'pp', span: 3 }] },
+          { triad: 'drive → drove → driven',    pp: 'driven',  blocks: [{ text: 'drive', kind: 'inf' }, { text: 'drove', kind: 'past' }, { text: 'driven', kind: 'pp' }] },
+          { triad: 'buy → bought → bought',     pp: 'bought',  blocks: [{ text: 'buy', kind: 'inf' }, { text: 'bought', kind: 'pp' }, { text: 'buyed', kind: 'ed' }] },
+          { triad: 'drink → drank → drunk',     pp: 'drunk',   blocks: [{ text: 'drink', kind: 'inf' }, { text: 'drank', kind: 'past' }, { text: 'drunk', kind: 'pp' }] },
+          { triad: 'feel → felt → felt',        pp: 'felt',    blocks: [{ text: 'feel', kind: 'inf' }, { text: 'felt', kind: 'pp' }, { text: 'feeled', kind: 'ed' }] },
+          { triad: 'set → set → set (All 3 Match!)', pp: 'set', blocks: [{ text: 'set', kind: 'pp', span: 3 }] },
+          { triad: 'show → showed → shown',     pp: 'shown',   blocks: [{ text: 'show', kind: 'inf' }, { text: 'showed', kind: 'past' }, { text: 'shown', kind: 'pp' }] },
+          { triad: 'sleep → slept → slept',     pp: 'slept',   blocks: [{ text: 'sleep', kind: 'inf' }, { text: 'slept', kind: 'pp' }, { text: 'sleeped', kind: 'ed' }] },
+          { triad: 'do → did → done',           pp: 'done',    blocks: [{ text: 'do', kind: 'inf' }, { text: 'did', kind: 'past' }, { text: 'done', kind: 'pp' }] },
+          { triad: 'think → thought → thought', pp: 'thought', blocks: [{ text: 'think', kind: 'inf' }, { text: 'thought', kind: 'pp' }, { text: 'thinked', kind: 'ed' }] },
+          { triad: 'hit → hit → hit (All 3 Match!)', pp: 'hit', blocks: [{ text: 'hit', kind: 'pp', span: 3 }] },
+        ],
+      },
+    ];
+
+    // ── DOM References ──
+    const arena = document.getElementById('arena');
+    const skyway = document.getElementById('skyway');
+    const roadStripes = document.getElementById('road-stripes');
+    const objectsLayer = document.getElementById('objects-layer');
+    const gatesLayer = document.getElementById('gates-layer');
+    const fxSvg = document.getElementById('fx-svg');
+    const playerEl = document.getElementById('player');
+    const shieldAuraEl = document.getElementById('shield-aura');
+    const smogEl = document.getElementById('smogblot');
+    const skyProgressFill = document.getElementById('sky-progress-fill');
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalBtn = document.getElementById('modal-btn');
+    const dxBar = document.getElementById('dx-bar');
+    const dxText = document.getElementById('dx-text');
+    const dxSpeed = document.getElementById('dx-speed');
+    const coachPill = document.getElementById('coach-pill');
+    const coachBars = Array.from(document.querySelectorAll('#coach-bars i'));
+    const statLevel = document.getElementById('stat-level');
+    const statGates = document.getElementById('stat-gates');
+    const statLives = document.getElementById('stat-lives');
+    const statShield = document.getElementById('stat-shield');
+    const statStreak = document.getElementById('stat-streak');
+    const statScore = document.getElementById('stat-score');
+
+    // ── State ──
+    const MAX_LIVES = 3;
+    let levelIdx = 0;
+    let lives = MAX_LIVES;
+    let hasShield = false;
+    let slowMoUntil = 0;
+    let score = 0;
+    let streak = 0;
+    let clearedCount = 0;
+    let running = false;
+    let missedVerbs = [];
+    let roadOffset = 0;
+    let lookBackUntil = 0;
+    let nextPeriodicGlanceAt = 0;
+    let glanceSide = 1;
+    let stateResetTimer = null;
+
+    let gatesState = [];
+    let laneObjects = [];
+    let activeGateIdx = 0;
+
+    const noro = { x: 320, targetX: 320, y: 420, vx: 0, recoilY: 0 };
+    const smog = { x: 320, y: 90, swoopUntil: 0, swoopFromX: 320, swoopFromY: 90, swoopSide: 1, banished: false };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setBanner(html, tone = 'neutral') {
+      dxBar.dataset.tone = tone;
+      dxText.innerHTML = html;
+    }
+
+    // Smooth 3D over-the-shoulder look-back glance on Noro's single authentic Compa rig!
+    function glanceBack(stateName = '02_idle', ms = 820, angleDeg = null) {
+      const now = performance.now();
+      glanceSide *= -1;
+      const yaw = angleDeg !== null ? angleDeg : (glanceSide * 20);
+      playerEl.setState(stateName);
+      playerEl.setYaw(yaw);
+      lookBackUntil = now + ms;
+      nextPeriodicGlanceAt = now + ms + 5200 + Math.random() * 2400;
+      if (stateResetTimer) clearTimeout(stateResetTimer);
+      stateResetTimer = setTimeout(() => {
+        if (running) playerEl.setState('02_idle');
+      }, ms + 120);
+    }
+
+    function spawnPopup(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'pop-text';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      skyway.appendChild(el);
+      setTimeout(() => el.remove(), 880);
+    }
+
+    function spawnShards(cx, cy) {
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('div');
+        s.className = 'shard';
+        s.style.left = `${cx}px`;
+        s.style.top = `${cy}px`;
+        skyway.appendChild(s);
+        const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+        const dist = 34 + Math.random() * 54;
+        const tx = Math.cos(ang) * dist;
+        const ty = Math.sin(ang) * dist - 14;
+        s.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.3) rotate(${120 + Math.random() * 180}deg)`, opacity: 0 },
+          ],
+          { duration: 480 + Math.random() * 140, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        setTimeout(() => s.remove(), 650);
+      }
+    }
+
+    function firePulseBeam(x1, y1, x2, y2, isSurge = false) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const outer = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      outer.setAttribute('x1', x1); outer.setAttribute('y1', y1 - 14);
+      outer.setAttribute('x2', x2); outer.setAttribute('y2', y2);
+      outer.setAttribute('stroke', isSurge ? '#F6DF98' : '#5EF2DF');
+      outer.setAttribute('stroke-width', isSurge ? '14' : '9');
+      outer.setAttribute('stroke-linecap', 'round');
+      outer.setAttribute('opacity', '0.82');
+
+      const core = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      core.setAttribute('x1', x1); core.setAttribute('y1', y1 - 14);
+      core.setAttribute('x2', x2); core.setAttribute('y2', y2);
+      core.setAttribute('stroke', '#FFFFFF');
+      core.setAttribute('stroke-width', '4');
+      core.setAttribute('stroke-linecap', 'round');
+
+      const flash = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      flash.setAttribute('cx', x2); flash.setAttribute('cy', y2);
+      flash.setAttribute('r', isSurge ? '32' : '22');
+      flash.setAttribute('fill', isSurge ? '#F6DF98' : '#5EF2DF');
+      flash.setAttribute('opacity', '0.85');
+
+      g.appendChild(outer); g.appendChild(core); g.appendChild(flash);
+      fxSvg.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out' });
+      setTimeout(() => g.remove(), 360);
+    }
+
+    function updateHUD() {
+      const total = LEVELS[levelIdx].gates.length;
+      statLevel.textContent = `Level ${levelIdx + 1} / ${LEVELS.length}`;
+      statGates.textContent = `⛩️ ${clearedCount} / ${total}`;
+      statLives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(Math.max(0, MAX_LIVES - lives));
+      statShield.style.display = hasShield ? 'inline-flex' : 'none';
+      statShield.classList.toggle('shield-on', hasShield);
+      shieldAuraEl.classList.toggle('active', hasShield);
+      statStreak.textContent = `🔥 ${streak}`;
+      statStreak.classList.toggle('surge', streak >= 3);
+      statScore.textContent = `⭐ ${score}`;
+      const isSlow = performance.now() < slowMoUntil;
+      const mult = (1 + Math.min(streak, 6) * 0.08).toFixed(1);
+      dxSpeed.textContent = isSlow ? '⏳ Slow-Mo' : (streak >= 3 ? `⚡ Surge ${mult}×` : `Glide ${mult}×`);
+      skyway.classList.toggle('slowmo', isSlow);
+      skyProgressFill.style.height = `${total > 0 ? Math.round((clearedCount / total) * 100) : 0}%`;
+    }
+
+    function buildLevel(idx) {
+      stopVoice();
+      const lv = LEVELS[idx];
+      arena.dataset.level = String(idx);
+      arena.style.backgroundImage = `url('${lv.bg}')`;
+      const W = skyway.clientWidth || 680;
+      const H = skyway.clientHeight || 520;
+
+      lives = MAX_LIVES;
+      hasShield = false;
+      slowMoUntil = 0;
+      clearedCount = 0;
+      activeGateIdx = 0;
+      missedVerbs = [];
+      fxSvg.innerHTML = '';
+
+      noro.x = W * 0.5;
+      noro.targetX = W * 0.5;
+      noro.y = H * 0.80;
+      noro.vx = 0;
+      noro.recoilY = 0;
+      playerEl.style.opacity = '1';
+      playerEl.placeAt(noro.x, noro.y, 1);
+      // Start facing the player for a friendly wave, then smoothly rotate 180° to glide forward showing her back!
+      playerEl.setYaw(0, { instant: true });
+      glanceBack('10_welcome', 850, 0);
+
+      smog.banished = false;
+      smog.swoopUntil = 0;
+      smog.x = W * 0.5;
+      smog.y = H * 0.16;
+      smogEl.style.opacity = '1';
+      smogEl.hideBubble();
+      smogEl.setState('04_taunt');
+      smogEl.placeAt(smog.x, smog.y, 0.90);
+
+      gatesLayer.innerHTML = '';
+      objectsLayer.innerHTML = '';
+      const spacing = Math.max(300, H * 0.62);
+      const firstY = H * 0.22;
+
+      gatesState = lv.gates.map((gDef, gIdx) => {
+        const shuffledBlocks = shuffle(gDef.blocks);
+        const row = document.createElement('div');
+        row.className = 'gate-row' + (gIdx === 0 ? ' is-active' : '');
+        const y = firstY - gIdx * spacing;
+        row.style.top = `${y}px`;
+
+        const blockObjs = shuffledBlocks.map((b, bIdx) => {
+          const span = b.span || 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gate-block' + (span === 2 ? ' wide-block' : span === 3 ? ' triple-block' : '');
+          btn.style.flex = `${span} 1 0%`;
+          const keyHint = shuffledBlocks.length > 1 ? `<span class="block-key">${bIdx + 1}</span>` : '';
+          btn.innerHTML = `${keyHint}<span>${b.text}</span><span class="block-tag"></span>`;
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleBlockTap(gIdx, bIdx);
+          });
+          row.appendChild(btn);
+          return { ...b, span, el: btn, wrongTapped: false };
+        });
+
+        gatesLayer.appendChild(row);
+        return {
+          idx: gIdx,
+          triad: gDef.triad,
+          pp: gDef.pp,
+          y,
+          cleared: false,
+          hoverStartAt: 0,
+          el: row,
+          blocks: blockObjs,
+        };
+      });
+
+      // Spawn between-gate Collectibles & Wrong-Knowledge Smog Hazards
+      laneObjects = [];
+      const laneFrac = [0.18, 0.50, 0.82];
+      if (lv.spawnPowerups || lv.spawnHazards) {
+        let hazardIdx = 0;
+        let goodIdx = 0;
+        for (let gIdx = 0; gIdx < lv.gates.length - 1; gIdx++) {
+          const midY = firstY - gIdx * spacing - spacing * 0.5;
+          const lanes = shuffle([0, 1, 2]);
+
+          if (lv.spawnPowerups && (gIdx % 2 === 0 || lv.spawnHazards)) {
+            const lane = lanes[0];
+            let obj;
+            const mod = gIdx % 4;
+            if (mod === 0) {
+              obj = { kind: 'shield', label: '🛡️ Shield', tip: 'Knowledge Shield active! Absorbs 1 mistake.' };
+            } else if (mod === 2) {
+              obj = { kind: 'slowmo', label: '⏳ Slow-Mo', tip: 'Time Crystal! Smooth slow-motion glide for 5s.' };
+            } else if (mod === 3) {
+              obj = { kind: 'heart', label: '❤️ Heart', tip: 'Lumina Heart collected!' };
+            } else {
+              const g = GOOD_GRAMMAR_ORBS[goodIdx++ % GOOD_GRAMMAR_ORBS.length];
+              obj = { kind: 'good', label: g.label, tip: g.tip };
+            }
+            const el = document.createElement('div');
+            el.className = 'lane-obj ' + (obj.kind === 'good' ? 'good' : 'power');
+            el.textContent = obj.label;
+            el.style.left = `${laneFrac[lane] * W}px`;
+            el.style.top = `${midY}px`;
+            el.addEventListener('pointerdown', (e) => {
+              e.stopPropagation();
+              noro.targetX = laneFrac[lane] * (skyway.clientWidth || W);
+            });
+            objectsLayer.appendChild(el);
+            laneObjects.push({ ...obj, lane, xFrac: laneFrac[lane], y: midY, collected: false, el });
+          }
+
+          if (lv.spawnHazards) {
+            const hLane = lanes[1];
+            const hz = BAD_GRAMMAR_HAZARDS[hazardIdx++ % BAD_GRAMMAR_HAZARDS.length];
+            const el = document.createElement('div');
+            el.className = 'lane-obj hazard';
+            el.textContent = hz.label;
+            el.style.left = `${laneFrac[hLane] * W}px`;
+            el.style.top = `${midY}px`;
+            objectsLayer.appendChild(el);
+            laneObjects.push({ kind: 'hazard', label: hz.label, fix: hz.fix, lane: hLane, xFrac: laneFrac[hLane], y: midY, collected: false, el });
+          }
+        }
+      }
+
+      setBanner(`<strong>${lv.name}:</strong> Tap the <strong>Past Participle (3rd form)</strong> on each horizontal gate to shatter it!`);
+      updateHUD();
+    }
+
+    function getBlockCenterX(blockEl) {
+      const skyRect = skyway.getBoundingClientRect();
+      const bRect = blockEl.getBoundingClientRect();
+      return (bRect.left + bRect.width / 2) - skyRect.left;
+    }
+
+    function absorbOrLoseHeart(cx, cy, msgHtml, tone = 'dx', voKey = null, sfxKey = 'wrong') {
+      if (hasShield) {
+        hasShield = false;
+        playSfx('shield', { volume: 0.9, rate: 0.85 });
+        spawnPopup(cx, cy - 18, '🛡️ Shield Saved You!', '#10457A');
+        setBanner(`<strong>Shield absorbed the hit!</strong> ${msgHtml}`, 'warn');
+        glanceBack('17_try_again', 750, 0);
+        updateHUD();
+        return false;
+      }
+      streak = 0;
+      lives = Math.max(0, lives - 1);
+      score = Math.max(0, score - 25);
+      noro.recoilY = 26;
+      const dur = playSfx(sfxKey, { volume: 0.88 }) || 340;
+      if (lives > 0 && voKey) playVoice(voKey, { delayMs: Math.round(dur) + 85 });
+      spawnPopup(cx, cy - 18, '-1 ❤️', '#8E5CA0');
+      setBanner(`${msgHtml} (${lives} heart${lives === 1 ? '' : 's'} left)`, tone);
+      updateHUD();
+      if (lives <= 0) {
+        triggerGameOver();
+        return true;
+      }
+      return false;
+    }
+
+    function handleBlockTap(gIdx, bIdx) {
+      if (!running) return;
+      if (gIdx !== activeGateIdx) return;
+      const gate = gatesState[gIdx];
+      if (!gate || gate.cleared) return;
+      const block = gate.blocks[bIdx];
+      if (!block || block.wrongTapped) return;
+
+      const cx = getBlockCenterX(block.el);
+      const cy = gate.y;
+      noro.targetX = cx;
+
+      if (block.kind === 'pp') {
+        gate.cleared = true;
+        gate.el.classList.remove('is-active', 'is-warning');
+        gate.el.classList.add('passed');
+        block.el.classList.add('shattered');
+        gate.blocks.forEach((b, i) => { if (i !== bIdx) b.el.classList.add('dissolved'); });
+
+        clearedCount++;
+        streak++;
+        const isSurge = streak >= 3;
+        const pts = 100 + streak * 20 + (block.span === 3 ? 50 : 0);
+        score += pts;
+
+        firePulseBeam(noro.x, noro.y, cx, cy, isSurge);
+        spawnShards(cx, cy);
+        const comboRate = Math.min(1.32, 1.0 + Math.min(streak - 1, 6) * 0.045);
+        playSfxThenVoice(isSurge ? 'laser' : 'shatter', { rate: comboRate, volume: 0.86 }, 'word_' + gate.pp, 45);
+        spawnPopup(cx, cy - 18, isSurge ? `⚡ +${pts} SURGE!` : `+${pts} ✓`, isSurge ? '#C98A1B' : '#138A6E');
+
+        // Smooth 3D over-the-shoulder celebration glance on streaks, turbo gates, or every 3rd gate!
+        if (isSurge || block.span === 3 || clearedCount % 3 === 0) {
+          glanceBack(isSurge ? '14_giving_star' : '12_thumbs_up', 850);
+        }
+        setBanner(`<strong>Great!</strong> <em>${gate.triad}</em>`, 'ok');
+
+        activeGateIdx++;
+        if (activeGateIdx < gatesState.length) {
+          gatesState[activeGateIdx].el.classList.add('is-active');
+          smogEl.setState('10_hit');
+          if (isSurge) playSfx('smogoof', { volume: 0.55 });
+          setTimeout(() => { if (running && !smog.banished) smogEl.setState('04_taunt'); }, 450);
+        } else {
+          smog.banished = true;
+          smogEl.setState('12_banished');
+          playSfx('smognooo', { volume: 0.85 });
+          setTimeout(() => { smogEl.style.opacity = '0'; }, 750);
+          setTimeout(() => { if (running) completeLevel(); }, 900);
+        }
+        updateHUD();
+      } else {
+        block.wrongTapped = true;
+        block.el.classList.add('wrong-hit');
+        const tagEl = block.el.querySelector('.block-tag');
+        let voKey = 'vo_infinitive';
+        let diagMsg = '';
+        if (block.kind === 'ed') {
+          tagEl.textContent = 'Not a word (-ed trap)';
+          voKey = 'vo_ed_trap';
+          diagMsg = `<strong>Watch out!</strong> <em>"${block.text}"</em> isn't a real form — irregular verb! Look for <strong>"${gate.pp}"</strong>.`;
+        } else if (block.kind === 'past') {
+          tagEl.textContent = 'Past Simple (V2)';
+          voKey = 'vo_past_simple';
+          diagMsg = `<strong>Close!</strong> <em>"${block.text}"</em> is <strong>Past Simple</strong> — tap the 3rd form (<strong>"${gate.pp}"</strong>).`;
+        } else {
+          tagEl.textContent = 'Infinitive (V1)';
+          voKey = 'vo_infinitive';
+          diagMsg = `<strong>Watch out!</strong> <em>"${block.text}"</em> is the <strong>Infinitive</strong> — tap the 3rd form (<strong>"${gate.pp}"</strong>).`;
+        }
+        missedVerbs.push(`<em>${block.text}</em> → <strong>${gate.pp}</strong>`);
+        triggerSmogFrontSwoop(cx, cy, false);
+        glanceBack(block.kind === 'inf' ? '17_try_again' : '18_misconception', 920, 0);
+        absorbOrLoseHeart(cx, cy, diagMsg, 'dx', voKey, 'wrong');
+      }
+    }
+
+    function triggerSmogFrontSwoop(gateX, gateY, useEvilLaugh = false) {
+      const now = performance.now();
+      smog.swoopUntil = now + 780;
+      smog.swoopFromX = gateX;
+      smog.swoopFromY = Math.max(40, gateY - 46);
+      smog.swoopSide = gateX >= noro.x ? 1 : -1;
+      smogEl.setState('06_fog_cast');
+      smogEl.say(useEvilLaugh ? 'Mwahahaha!' : 'Heh-heh! Wrong!', { durationMs: 1100, dir: 'ltr' });
+      playSfx(useEvilLaugh ? 'evillaugh' : 'chuckle', { volume: 0.72 });
+    }
+
+    function triggerGameOver() {
+      running = false;
+      playSfxThenVoice('gameover', { volume: 0.9 }, 'vo_game_over', 80);
+      playerEl.setYaw(0);
+      playerEl.setState('19_oops');
+      smogEl.setState('04_taunt');
+      updateHUD();
+
+      const startX = noro.x;
+      const startY = noro.y;
+      const exitStart = performance.now();
+      const exitDur = 760;
+
+      function animateRetreat(now) {
+        const p = Math.min(1, (now - exitStart) / exitDur);
+        const easeIn = p * p * p;
+        const curY = startY - (startY + 110) * easeIn;
+        const curX = startX + Math.sin(p * Math.PI * 2) * 14;
+        playerEl.placeAt(curX, curY, 1 - p * 0.28);
+        playerEl.style.opacity = String(Math.max(0, 1 - Math.max(0, (p - 0.55) / 0.45)));
+        playerEl._controller?.setTravelMotion({
+          active: p < 1,
+          bankDeg: Math.sin(p * Math.PI * 2) * 12,
+          sweepDeg: 18 * p,
+          gazeX: 0,
+          gazeY: -6,
+        });
+        if (p < 1) {
+          requestAnimationFrame(animateRetreat);
+        } else {
+          playerEl._controller?.setTravelMotion({ active: false });
+          const recap = missedVerbs.length
+            ? `<br><br><strong>Quick review:</strong> ${missedVerbs.slice(-3).join(' · ')}`
+            : '';
+          modalTitle.textContent = 'Out of Hearts — Try Again! 💡';
+          modalBody.innerHTML = `You shattered <strong>${clearedCount} / ${LEVELS[levelIdx].gates.length}</strong> gates.${recap}`;
+          modalBtn.textContent = `Retry Level ${levelIdx + 1}`;
+          overlay.classList.remove('hidden');
+        }
+      }
+      requestAnimationFrame(animateRetreat);
+    }
+
+    function completeLevel() {
+      running = false;
+      playerEl.setYaw(0);
+      playerEl._controller?.setTravelMotion({ active: false });
+      const isFinal = levelIdx >= LEVELS.length - 1;
+      playSfxThenVoice('victory', { volume: 0.92 }, isFinal ? 'vo_victory' : 'vo_level_clear', 80);
+      playerEl.setState(isFinal ? '05_mastery' : '15_applause');
+
+      if (isFinal) {
+        try { window.parent.postMessage({ bayanSim: 'done' }, '*'); } catch (_) {}
+        modalTitle.textContent = 'Skyway Mastered! 🏆';
+        modalBody.innerHTML = `You shattered all 42 Past Participle gates across 3 worlds with a final score of <strong>${score}</strong>!`;
+        modalBtn.textContent = 'Play Again from Level 1';
+      } else {
+        modalTitle.textContent = `${LEVELS[levelIdx].name} Complete! ⭐`;
+        modalBody.innerHTML = `Smooth glide! Current score: <strong>${score}</strong>. Ready for <strong>${LEVELS[levelIdx + 1].name}</strong>?`;
+        modalBtn.textContent = `Start Level ${levelIdx + 2}`;
+      }
+      overlay.classList.remove('hidden');
+    }
+
+    // ── Main 60fps Loop ──
+    let lastFrame = 0;
+    function tick(now) {
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.04) : 0.016;
+      lastFrame = now;
+
+      if (running) {
+        const W = skyway.clientWidth || 680;
+        const H = skyway.clientHeight || 520;
+        noro.y = H * 0.80;
+        const hoverLineY = noro.y - 78;
+        const lv = LEVELS[levelIdx];
+        const isSlow = now < slowMoUntil;
+        const speedMult = (1 + Math.min(streak, 6) * 0.08) * (isSlow ? 0.55 : 1);
+        let scrollSpeed = lv.baseSpeed * speedMult;
+
+        if (slowMoUntil > 0 && now >= slowMoUntil) {
+          slowMoUntil = 0;
+          updateHUD();
+        }
+
+        const frontGate = gatesState[activeGateIdx];
+        let hovering = false;
+        if (frontGate && !frontGate.cleared && frontGate.y >= hoverLineY) {
+          hovering = true;
+          scrollSpeed = 0;
+          frontGate.y = hoverLineY;
+          if (lv.hoverGraceMs < Infinity) {
+            if (!frontGate.hoverStartAt) frontGate.hoverStartAt = now;
+            frontGate.el.classList.add('is-warning');
+            if (now - frontGate.hoverStartAt >= lv.hoverGraceMs) {
+              frontGate.cleared = true;
+              frontGate.el.classList.remove('is-active', 'is-warning');
+              frontGate.el.classList.add('passed');
+              frontGate.blocks.forEach(b => b.el.classList.add('dissolved'));
+              missedVerbs.push(`<em>missed gate</em> → <strong>${frontGate.pp}</strong>`);
+              triggerSmogFrontSwoop(noro.x, hoverLineY, true);
+              glanceBack('19_oops', 880, 0);
+              activeGateIdx++;
+              if (activeGateIdx < gatesState.length) {
+                gatesState[activeGateIdx].el.classList.add('is-active');
+              }
+              const died = absorbOrLoseHeart(noro.x, hoverLineY, `<strong>Too slow!</strong> The Past Participle was <strong>"${frontGate.pp}"</strong> (${frontGate.triad}).`, 'warn', null, 'bump');
+              if (died) { requestAnimationFrame(tick); return; }
+              if (activeGateIdx >= gatesState.length && lives > 0) {
+                setTimeout(() => { if (running) completeLevel(); }, 650);
+              }
+            }
+          }
+        }
+
+        // Scroll road stripes, gates, and collectibles/hazards
+        if (!hovering) {
+          roadOffset = (roadOffset + scrollSpeed * dt) % 74;
+          roadStripes.style.backgroundPosition = `0px ${roadOffset.toFixed(1)}px, 0 0`;
+        }
+        gatesState.forEach(g => {
+          if (!hovering || g.cleared) {
+            g.y += (g.cleared ? lv.baseSpeed * 2.1 : scrollSpeed) * dt;
+          }
+          g.el.style.top = `${g.y.toFixed(1)}px`;
+          g.el.style.opacity = (g.y < -70 || g.y > H + 80) ? '0' : '1';
+        });
+
+        for (const obj of laneObjects) {
+          if (obj.collected) continue;
+          if (!hovering) obj.y += scrollSpeed * dt;
+          const ox = obj.xFrac * W;
+          obj.el.style.left = `${ox.toFixed(1)}px`;
+          obj.el.style.top = `${obj.y.toFixed(1)}px`;
+          obj.el.style.opacity = (obj.y < -40 || obj.y > H + 50) ? '0' : '1';
+
+          if (Math.abs(noro.x - ox) < 46 && Math.abs(noro.y - obj.y) < 38) {
+            obj.collected = true;
+            obj.el.classList.add('collected');
+            if (obj.kind === 'hazard') {
+              missedVerbs.push(`<em>${obj.label.replace('☠️ ', '')}</em>`);
+              triggerSmogFrontSwoop(ox, obj.y, true);
+              glanceBack('18_misconception', 880, 0);
+              const died = absorbOrLoseHeart(ox, obj.y, `<strong>Smog Grammar Trap!</strong> ${obj.fix}`, 'dx', null, 'bump');
+              if (died) { requestAnimationFrame(tick); return; }
+            } else if (obj.kind === 'shield') {
+              hasShield = true;
+              score += 50;
+              playSfx('shield', { volume: 0.9 });
+              spawnPopup(ox, obj.y - 16, '🛡️ SHIELD ON!', '#10457A');
+              setBanner(`<strong>Power-Up!</strong> ${obj.tip}`, 'ok');
+              glanceBack('12_thumbs_up', 700);
+              updateHUD();
+            } else if (obj.kind === 'slowmo') {
+              slowMoUntil = now + 5000;
+              score += 50;
+              playSfx('slowmo', { volume: 0.9 });
+              spawnPopup(ox, obj.y - 16, '⏳ SLOW-MO 5s!', '#40B4B4');
+              setBanner(`<strong>Time Crystal!</strong> ${obj.tip}`, 'ok');
+              updateHUD();
+            } else if (obj.kind === 'heart') {
+              if (lives < MAX_LIVES) { lives++; spawnPopup(ox, obj.y - 16, '+1 ❤️ HEART!', '#138A6E'); }
+              else { score += 100; spawnPopup(ox, obj.y - 16, '+100 ❤️ BONUS!', '#138A6E'); }
+              playSfx('powerup', { volume: 0.9 });
+              setBanner(`<strong>Lumina Heart!</strong> ${obj.tip}`, 'ok');
+              glanceBack('13_giving_like', 750);
+              updateHUD();
+            } else {
+              score += 80;
+              streak++;
+              playSfx('chime', { volume: 0.85, rate: 1.08 });
+              spawnPopup(ox, obj.y - 16, '+80 ✨', '#138A6E');
+              setBanner(`<strong>Great Grammar!</strong> ${obj.tip}`, 'ok');
+              updateHUD();
+            }
+          }
+        }
+
+        // Native 3D yaw control: default 180° (smooth glossy back facing forward), with natural periodic look-back glances!
+        if (now >= lookBackUntil) {
+          if (now >= nextPeriodicGlanceAt && !hovering) {
+            glanceBack('02_idle', 920);
+          } else {
+            playerEl.setYaw(180);
+          }
+        }
+
+        const dx = noro.targetX - noro.x;
+        noro.vx = dx * 10.5;
+        noro.x += noro.vx * dt;
+        noro.recoilY *= Math.pow(0.015, dt);
+        const curY = noro.y + noro.recoilY;
+        const bankDeg = Math.max(-20, Math.min(20, noro.vx * 0.055));
+
+        playerEl.placeAt(noro.x, curY, 1);
+        playerEl._controller?.setTravelMotion({
+          active: true,
+          bankDeg,
+          sweepDeg: hovering ? 6 : Math.min(24, 12 + streak * 2),
+          gazeX: Math.max(-7, Math.min(7, noro.vx * 0.02)),
+          gazeY: -4,
+        });
+
+        shieldAuraEl.style.left = `${noro.x.toFixed(1)}px`;
+        shieldAuraEl.style.top = `${curY.toFixed(1)}px`;
+
+        // Smogblot perches ahead on top of active gate, swooping strictly from front/side
+        if (!smog.banished) {
+          if (now < smog.swoopUntil) {
+            const p = 1 - (smog.swoopUntil - now) / 780;
+            const arc = Math.sin(p * Math.PI);
+            const targetSideX = noro.x + smog.swoopSide * 68;
+            const targetFrontY = noro.y - 52;
+            smog.x = smog.swoopFromX + (targetSideX - smog.swoopFromX) * arc;
+            smog.y = smog.swoopFromY + (targetFrontY - smog.swoopFromY) * arc;
+          } else if (frontGate && !frontGate.cleared) {
+            const perchY = Math.max(44, Math.min(H * 0.65, frontGate.y - 54));
+            const perchX = W * 0.5 + Math.sin(now * 0.0024) * (W * 0.24);
+            smog.x += (perchX - smog.x) * Math.min(1, dt * 4.5);
+            smog.y += (perchY - smog.y) * Math.min(1, dt * 5.0);
+          }
+          smogEl.placeAt(smog.x, smog.y, 0.88);
+        }
+      }
+
+      // Teacher Coach HUD Soundwave
+      if (activeVoiceEl && !activeVoiceEl.paused) {
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 4 + 9 * (0.4 + 0.6 * Math.abs(Math.sin(now * 0.015 + i * 1.25)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
+      } else if (activeVoiceSrc && voiceAnalyser && voiceTimeData) {
+        voiceAnalyser.getByteTimeDomainData(voiceTimeData);
+        let sum = 0;
+        for (let i = 0; i < voiceTimeData.length; i++) {
+          const v = (voiceTimeData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.min(1, Math.sqrt(sum / voiceTimeData.length) * 4.0);
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 3.5 + rms * 10.5 * (0.55 + 0.45 * Math.abs(Math.sin(now * 0.014 + i * 1.3)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // ── Tap Skyway to Steer Horizontally Between Gates ──
+    skyway.addEventListener('pointerdown', (e) => {
+      if (!running) return;
+      if (e.target.closest('.gate-block')) return;
+      const r = skyway.getBoundingClientRect();
+      const tapX = e.clientX - r.left;
+      noro.targetX = Math.max(44, Math.min(r.width - 44, tapX));
+    });
+
+    // ── Keyboard Shortcuts (1/2/3 tap blocks; ArrowLeft/Right or A/D steer lanes) ──
+    window.addEventListener('keydown', e => {
+      if (!running) return;
+      const gate = gatesState[activeGateIdx];
+      const W = skyway.clientWidth || 680;
+      if (e.code === 'Digit1') { e.preventDefault(); handleBlockTap(activeGateIdx, 0); }
+      else if (e.code === 'Digit2' && gate) { e.preventDefault(); handleBlockTap(activeGateIdx, Math.min(1, gate.blocks.length - 1)); }
+      else if (e.code === 'Digit3' && gate) { e.preventDefault(); handleBlockTap(activeGateIdx, gate.blocks.length - 1); }
+      else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); noro.targetX = Math.max(W * 0.18, noro.targetX - W * 0.32); }
+      else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); noro.targetX = Math.min(W * 0.82, noro.targetX + W * 0.32); }
+    });
+
+    // ── Full-Screen Mode Controller ──
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    let fsMode = true;
+
+    function isNativeFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function requestNativeFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          const pr = el.requestFullscreen();
+          if (pr && pr.catch) pr.catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+    }
+    function exitNativeFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          const pr = document.exitFullscreen();
+          if (pr && pr.catch) pr.catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (_) {}
+    }
+    function syncFullscreenBtn() {
+      document.documentElement.classList.toggle('fs-mode', fsMode);
+      btnFullscreen.classList.toggle('fs-active', fsMode);
+      btnFullscreen.textContent = fsMode ? '⤡ Exit Full Screen' : '⤢ Full Screen';
+    }
+    function recenterAfterResize() {
+      const W = skyway.clientWidth || 680;
+      const H = skyway.clientHeight || 520;
+      noro.x = Math.max(44, Math.min(W - 44, noro.x));
+      noro.targetX = Math.max(44, Math.min(W - 44, noro.targetX));
+      noro.y = H * 0.80;
+    }
+
+    btnFullscreen.addEventListener('click', () => {
+      fsMode = !fsMode;
+      if (fsMode) requestNativeFullscreen();
+      else if (isNativeFullscreen()) exitNativeFullscreen();
+      syncFullscreenBtn();
+      requestAnimationFrame(() => requestAnimationFrame(recenterAfterResize));
+    });
+
+    const onNativeFsChange = () => {
+      if (!isNativeFullscreen() && fsMode && document.visibilityState === 'visible') {
+        fsMode = false;
+        syncFullscreenBtn();
+      }
+      requestAnimationFrame(() => requestAnimationFrame(recenterAfterResize));
+    };
+    document.addEventListener('fullscreenchange', onNativeFsChange);
+    document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+    window.addEventListener('pointerdown', () => { unlockAudio(); }, { once: true });
+    window.addEventListener('keydown', () => { unlockAudio(); }, { once: true });
+
+    modalBtn.addEventListener('click', async () => {
+      if (fsMode && !isNativeFullscreen()) requestNativeFullscreen();
+      await preloadSfx();
+      const isStartL1 = modalBtn.textContent.includes('Start Level 1') || modalBtn.textContent.includes('Play Again');
+      overlay.classList.add('hidden');
+      if (modalBtn.textContent.includes('Play Again')) {
+        levelIdx = 0; score = 0; streak = 0;
+      } else if (modalBtn.textContent.includes('Start Level 2')) {
+        levelIdx = 1;
+      } else if (modalBtn.textContent.includes('Start Level 3')) {
+        levelIdx = 2;
+      }
+      buildLevel(levelIdx);
+      running = true;
+      if (isStartL1) playVoice('vo_runner_intro', { delayMs: 150 });
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', async () => {
+      await preloadSfx();
+      overlay.classList.add('hidden');
+      streak = 0;
+      buildLevel(levelIdx);
+      running = true;
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? '🔊 Audio' : '🔇 Muted';
+      if (!soundOn) stopVoice();
+      else preloadSfx();
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', e => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      e.currentTarget.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+    });
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(recenterAfterResize);
+    });
+
+    // Boot
+    syncFullscreenBtn();
+    requestAnimationFrame(() => {
+      buildLevel(0);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
