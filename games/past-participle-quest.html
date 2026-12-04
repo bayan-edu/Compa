@@ -1275,23 +1275,51 @@
     function triggerGameOver(reason) {
       running = false;
       clickTarget = null;
-      playerEl._controller?.setTravelMotion({ active: false });
       playSfxThenVoice('gameover', { volume: 0.9 }, 'vo_game_over', 80);
-      playerEl.setState(reason === 'time' ? '19_oops' : '21_head_shake_no');
-
-      if (reason === 'time') {
-        modalTitle.textContent = "Time's Up! ⏱";
-        modalBody.innerHTML = `You collected <strong>${collectedCount} / ${totalPP}</strong> Past Participle diamonds. Ready for a fresh run?`;
-      } else {
-        const recap = missedVerbs.length
-          ? `<br><br><strong>Quick review:</strong> ${missedVerbs.slice(-3).join(' · ')}`
-          : '';
-        modalTitle.textContent = 'Out of Hearts — Try Again! 💡';
-        modalBody.innerHTML = `You hit ${MAX_LIVES} non–Past Participle verbs.${recap}`;
-      }
-      modalBtn.textContent = `Retry Level ${levelIdx + 1}`;
-      overlay.classList.remove('hidden');
+      playerEl.setState('19_oops');
+      if (smog.active && !smog.banishing) smogEl.setState('04_taunt');
       updateHUD();
+
+      // Animate Noro retreating smoothly upward and out of the top of the screen before showing Game Over!
+      const startX = player.x;
+      const startY = player.y;
+      const exitStart = performance.now();
+      const exitDur = 760;
+
+      function animateRetreat(now) {
+        const p = Math.min(1, (now - exitStart) / exitDur);
+        const easeIn = p * p * p;
+        const curY = startY - (startY + 110) * easeIn;
+        const curX = startX + Math.sin(p * Math.PI * 2) * 14;
+        const curScale = 1 - p * 0.28;
+        playerEl.placeAt(curX, curY, curScale);
+        playerEl.style.opacity = String(Math.max(0, 1 - Math.max(0, (p - 0.55) / 0.45)));
+        playerEl._controller?.setTravelMotion({
+          active: p < 1,
+          bankDeg: Math.sin(p * Math.PI * 2) * 12,
+          sweepDeg: 18 * p,
+          gazeX: 0,
+          gazeY: -6,
+        });
+        if (p < 1) {
+          requestAnimationFrame(animateRetreat);
+        } else {
+          playerEl._controller?.setTravelMotion({ active: false });
+          if (reason === 'time') {
+            modalTitle.textContent = "Time's Up! ⏱";
+            modalBody.innerHTML = `You collected <strong>${collectedCount} / ${totalPP}</strong> Past Participle diamonds. Ready for a fresh run?`;
+          } else {
+            const recap = missedVerbs.length
+              ? `<br><br><strong>Quick review:</strong> ${missedVerbs.slice(-3).join(' · ')}`
+              : '';
+            modalTitle.textContent = 'Out of Hearts — Try Again! 💡';
+            modalBody.innerHTML = `You ran out of hearts on this run.${recap}`;
+          }
+          modalBtn.textContent = `Retry Level ${levelIdx + 1}`;
+          overlay.classList.remove('hidden');
+        }
+      }
+      requestAnimationFrame(animateRetreat);
     }
 
     function spawnSmogblot(now) {
