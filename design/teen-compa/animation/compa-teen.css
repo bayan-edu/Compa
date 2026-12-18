@@ -1,0 +1,41 @@
+/* Teen Compa reference animation — Noro (light) & Smogblot (dark).
+   Design reference only; production rigs live in src/ and games/assets/. */
+
+.teen-noro, .teen-smog { transform-origin: 50% 90%; }
+.teen-noro .leaf { transform-origin: 50% 100%; transition: transform .45s ease; }
+.teen-noro .beam { opacity: 0; transition: opacity .3s ease; }
+.teen-smog .wing { transform-origin: 50% 20%; transition: transform .45s ease; }
+.teen-smog .fog { opacity: .85; transition: opacity .6s ease; }
+
+/* Noro states */
+.teen-noro[data-state="idle"] { animation: teen-breathe 3.2s ease-in-out infinite; }
+.teen-noro[data-state="directing"] .leaf-gold { transform: rotate(-38deg); }
+.teen-noro[data-state="directing"] .beam { opacity: 1; }
+.teen-noro[data-state="thinking"] { animation: teen-tilt 2.4s ease-in-out infinite; }
+.teen-noro[data-state="celebrate"] { animation: teen-rise .7s ease; }
+.teen-noro[data-state="celebrate"] .leaf-teal { transform: rotate(32deg); }
+.teen-noro[data-state="celebrate"] .leaf-gold { transform: rotate(-32deg); }
+.teen-noro[data-state="encourage"] { animation: teen-nod 1.2s ease-in-out 2; }
+.teen-noro[data-state="sleep"] { animation: teen-breathe 5s ease-in-out infinite; opacity: .92; }
+
+/* Smogblot states */
+.teen-smog[data-state="lurk"] { animation: teen-lurk 4s ease-in-out infinite; }
+.teen-smog[data-state="blocking"] .wing-left { transform: rotate(14deg); }
+.teen-smog[data-state="blocking"] .wing-right { transform: rotate(-14deg); }
+.teen-smog[data-state="hit"] { animation: teen-recoil .5s ease; }
+.teen-smog[data-state="defeated"] { transform: scale(.88); }
+.teen-smog[data-state="defeated"] .fog { opacity: .3; }
+.teen-smog[data-state="banished"] { opacity: 0; transition: opacity 1.2s ease; }
+
+@keyframes teen-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes teen-tilt { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+@keyframes teen-rise { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+@keyframes teen-nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2.5deg); } }
+@keyframes teen-lurk { 0%,100% { transform: translateY(6px); } 50% { transform: translateY(0); } }
+@keyframes teen-recoil { 0% { transform: translateX(0); } 35% { transform: translateX(8px) rotate(2deg); } 100% { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .teen-noro, .teen-smog, .teen-noro .leaf, .teen-smog .wing {
+    animation: none !important; transition: none !important;
+  }
+}

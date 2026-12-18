@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teen Compa — animation reference</title>
+<link rel="stylesheet" href="compa-teen.css">
+<style>
+  body { font-family: system-ui, sans-serif; background: #faf6ee; margin: 2rem; }
+  .row { display: flex; gap: 3rem; align-items: end; }
+  figure { text-align: center; }
+  button { margin: .15rem; }
+</style>
+</head>
+<body>
+<h1>Teen Compa — animation reference</h1>
+<div class="row">
+  <figure>
+    <!-- Noro: angular ivory body, trapezoid navy visor, logo leaves -->
+    <svg class="teen-noro" id="noro" data-state="idle" width="180" height="220" viewBox="0 0 180 220">
+      <path class="leaf leaf-teal" d="M38 150 Q6 105 18 55 Q52 95 48 148 Z" fill="#47CCC9"/>
+      <path class="leaf leaf-gold" d="M142 150 Q174 105 162 55 Q128 95 132 148 Z" fill="#F1C967"/>
+      <line class="beam" x1="160" y1="58" x2="178" y2="30" stroke="#F1C967" stroke-width="2"/>
+      <path d="M55 40 L125 40 L140 200 L40 200 Z" fill="#f7f2e7" stroke="#e2d9c8"/>
+      <path d="M62 58 L118 58 L112 105 L68 105 Z" fill="#0D3B76"/>
+      <circle cx="80" cy="80" r="4" fill="#fff"/><circle cx="100" cy="80" r="4" fill="#fff"/>
+    </svg>
+    <figcaption>Noro</figcaption>
+    <div id="noro-btns"></div>
+  </figure>
+  <figure>
+    <!-- Smogblot: square slate monolith, amber eyes, tattered wings, fog -->
+    <svg class="teen-smog" id="smog" data-state="lurk" width="180" height="220" viewBox="0 0 180 220">
+      <path class="wing wing-left" d="M45 80 L10 60 L22 95 L8 110 L40 125 Z" fill="#232830"/>
+      <path class="wing wing-right" d="M135 80 L170 60 L158 95 L172 110 L140 125 Z" fill="#232830"/>
+      <rect x="45" y="35" width="90" height="160" rx="8" fill="#2c333d"/>
+      <rect x="58" y="70" width="64" height="22" rx="6" fill="#0c0e11"/>
+      <path d="M68 84 Q76 76 84 84 Q76 88 68 84Z" fill="#F2A83B"/>
+      <path d="M98 84 Q106 76 114 84 Q106 88 98 84Z" fill="#F2A83B"/>
+      <path d="M70 40 L82 62 L74 80" stroke="#7A5438" fill="none"/>
+      <ellipse class="fog" cx="90" cy="202" rx="62" ry="14" fill="#9aa3ad"/>
+    </svg>
+    <figcaption>Smogblot</figcaption>
+    <div id="smog-btns"></div>
+  </figure>
+</div>
+<script type="module">
+  import { setTeenState, NORO_TEEN_STATES, SMOG_TEEN_STATES } from './compa-teen.js';
+  const wire = (id, btnId, states) => {
+    const el = document.getElementById(id), box = document.getElementById(btnId);
+    Object.keys(states).forEach(s => {
+      const b = document.createElement('button');
+      b.textContent = s;
+      b.onclick = () => setTeenState(el, s);
+      box.appendChild(b);
+    });
+  };
+  wire('noro', 'noro-btns', NORO_TEEN_STATES);
+  wire('smog', 'smog-btns', SMOG_TEEN_STATES);
+</script>
+</body>
+</html>
