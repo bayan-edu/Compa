@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="fs-mode">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noro vs. Smogblot — Knowledge Card Duel</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --surface-2: #EBF0F7;
+      --border: #D5DFEC;
+      --text: #0D2747;
+      --muted: #556982;
+      --teal: #40B4B4;
+      --cyan: #5EF2DF;
+      --gold: #D4B46C;
+      --plum: #8E5CA0;
+      --ok: #138A6E;
+      --warn: #C98A1B;
+      --danger: #C84B59;
+    }
+    html[data-theme="dark"] {
+      --bg: #081220;
+      --surface: #0F1E34;
+      --surface-2: #162B49;
+      --border: #254068;
+      --text: #ECF3FC;
+      --muted: #93A8C4;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Readex Pro', 'Almarai', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 20px;
+      transition: background 200ms ease, color 200ms ease;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(13, 39, 71, 0.06);
+    }
+    .hud-title { display: flex; flex-direction: column; gap: 2px; }
+    .hud-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .hud-title p { margin: 0; font-size: 12px; color: var(--muted); }
+    .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-pill.surge {
+      background: #E6F6F2;
+      border-color: #67BFA9;
+      color: #0D4B3B;
+      box-shadow: 0 0 12px rgba(94, 242, 223, 0.4);
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--teal); }
+    .icon-btn.fs-active {
+      background: #184478;
+      color: #FFFFFF;
+      border-color: #184478;
+    }
+    .icon-btn.fs-active:hover { background: #215796; border-color: #5EF2DF; }
+
+    /* Coach Feedback Bar */
+    .dx-bar {
+      min-height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dx-bar[data-tone="ok"] { background: #E6F6F2; border-color: #67BFA9; color: #0D4B3B; }
+    .dx-bar[data-tone="dx"] { background: #F4ECF6; border-color: #B68AC2; color: #184478; }
+    .dx-bar[data-tone="warn"] { background: #FDF3DB; border-color: #E2B857; color: #5C3D06; }
+    html[data-theme="dark"] .dx-bar[data-tone="ok"] { background: #10332C; color: #D6F5EC; border-color: #2A7E6B; }
+    html[data-theme="dark"] .dx-bar[data-tone="dx"] { background: #2C1E33; color: #F0E6F5; border-color: #7E568B; }
+    html[data-theme="dark"] .dx-bar[data-tone="warn"] { background: #332711; color: #FBE9BD; border-color: #8A6A28; }
+
+    .coach-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(24, 68, 120, 0.08);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .coach-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+    .coach-bars i {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--teal);
+      transition: height 60ms linear;
+    }
+    .coach-pill.speaking {
+      background: #E6F6F2;
+      color: #0D4B3B;
+      box-shadow: 0 0 0 1.5px #67BFA9;
+    }
+
+    /* Full-Screen Edge-to-Edge Mode */
+    .stage-frame { width: 100%; display: flex; align-items: center; justify-content: center; }
+    html.fs-mode, html.fs-mode body { height: 100dvh; min-height: 100dvh; overflow: hidden; padding: 0; }
+    html.fs-mode .shell { max-width: none; width: 100vw; height: 100dvh; padding: 8px 12px 10px; gap: 6px; }
+    html.fs-mode .hud { padding: 6px 14px; border-radius: 14px; gap: 8px; }
+    html.fs-mode .hud-title h1 { font-size: 14.5px; }
+    html.fs-mode .hud-title p { display: none; }
+    html.fs-mode .dx-bar { min-height: 34px; padding: 5px 12px; font-size: 12.5px; border-radius: 12px; }
+    html.fs-mode .stage-frame { flex: 1 1 auto; min-height: 0; width: 100%; }
+    html.fs-mode .arena-wrap { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 18px; }
+
+    /* Duel Arena */
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 520px;
+      background: #EBF5F8 url('./assets/luminous-sanctuary-bg.webp') center / cover no-repeat;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(13, 39, 71, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(10px, 1.8vw, 18px);
+    }
+    .arena-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 26, 48, 0.24) 0%, rgba(10, 26, 48, 0.10) 45%, rgba(10, 26, 48, 0.52) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    html[data-theme="dark"] .arena-scrim {
+      background: linear-gradient(180deg, rgba(6, 16, 32, 0.65) 0%, rgba(6, 16, 32, 0.45) 45%, rgba(6, 16, 32, 0.78) 100%);
+    }
+
+
+    /* Atmospheric & Interactive Smogblot Fog System */
+    .smog-fog-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+      opacity: var(--fog-density, 0.72);
+      transition: opacity 550ms ease;
+    }
+    .fog-bank {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      will-change: transform, opacity;
+      transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
+    }
+    .fog-bank.b1 {
+      right: -12%;
+      bottom: -18%;
+      width: 68%;
+      height: 76%;
+      background: radial-gradient(ellipse at 65% 58%, rgba(44, 24, 62, 0.78) 0%, rgba(62, 34, 84, 0.48) 45%, rgba(28, 18, 42, 0) 76%);
+      animation: fogDriftA 7.5s ease-in-out infinite alternate;
+    }
+    .fog-bank.b2 {
+      right: 4%;
+      top: 12%;
+      width: 52%;
+      height: 62%;
+      background: radial-gradient(ellipse at 60% 50%, rgba(86, 46, 114, 0.56) 0%, rgba(48, 28, 68, 0.32) 52%, transparent 78%);
+      animation: fogDriftB 9.2s ease-in-out infinite alternate;
+    }
+    .fog-bank.b3 {
+      left: 18%;
+      bottom: -24%;
+      width: 64%;
+      height: 46%;
+      background: radial-gradient(ellipse at 50% 60%, rgba(56, 32, 78, 0.46) 0%, rgba(34, 22, 50, 0.22) 55%, transparent 78%);
+      animation: fogDriftC 11s ease-in-out infinite alternate;
+    }
+    @keyframes fogDriftA {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      100% { transform: translate(-7%, -4%) scale(1.08); }
+    }
+    @keyframes fogDriftB {
+      0%   { transform: translate(0%, 0%) scale(1.04); }
+      100% { transform: translate(-10%, 5%) scale(0.96); }
+    }
+    @keyframes fogDriftC {
+      0%   { transform: translate(4%, 0%) scale(0.95); }
+      100% { transform: translate(-8%, -6%) scale(1.1); }
+    }
+
+    /* Dramatic Fog Surge Wave sweeping right -> left across arena when Smogblot strikes! */
+    .fog-surge-wave {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      background:
+        radial-gradient(ellipse at 72% 52%, rgba(74, 34, 102, 0.84) 0%, rgba(42, 20, 62, 0.64) 48%, rgba(22, 12, 34, 0.35) 100%);
+      filter: blur(10px);
+      opacity: 0;
+      transform: translateX(35%) scale(1.1);
+    }
+    .fog-surge-wave.casting {
+      animation: fogWaveSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fogWaveSweep {
+      0%   { opacity: 0; transform: translateX(35%) scale(1.05); }
+      28%  { opacity: 0.92; transform: translateX(-4%) scale(1.12); }
+      65%  { opacity: 0.68; transform: translateX(-12%) scale(1.06); }
+      100% { opacity: 0; transform: translateX(-24%) scale(1.0); }
+    }
+
+    /* Swirling Fog Puffs spawned during Fog Strike */
+    .fog-puff {
+      position: absolute;
+      width: 96px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(98, 52, 130, 0.82) 0%, rgba(46, 24, 66, 0.45) 55%, transparent 78%);
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    /* Challenge Prompt Card (Top Center) */
+    .prompt-wrap {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .prompt-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(64, 180, 180, 0.75);
+      border-radius: 20px;
+      padding: 12px 24px;
+      max-width: 740px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(13, 39, 71, 0.18);
+      transition: border-color 220ms ease, background 220ms ease;
+    }
+    html[data-theme="dark"] .prompt-card {
+      background: rgba(15, 30, 52, 0.92);
+      border-color: rgba(94, 242, 223, 0.55);
+      color: #F4F9FF;
+    }
+    .prompt-card.boss-broken {
+      border-color: #B68AC2;
+      background: rgba(250, 244, 252, 0.96);
+    }
+    html[data-theme="dark"] .prompt-card.boss-broken {
+      background: rgba(44, 26, 54, 0.94);
+    }
+    .prompt-card.solved {
+      border-color: #138A6E;
+      background: rgba(232, 250, 245, 0.97);
+    }
+    html[data-theme="dark"] .prompt-card.solved {
+      background: rgba(14, 52, 43, 0.95);
+    }
+    .prompt-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #E6F6F2;
+      color: #0D4B3B;
+      margin-bottom: 6px;
+    }
+    .prompt-card.boss-broken .prompt-tag {
+      background: #F4ECF6;
+      color: #6B3180;
+    }
+    .prompt-sentence {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 24px);
+      font-weight: 800;
+      line-height: 1.38;
+      color: #0D2747;
+    }
+    html[data-theme="dark"] .prompt-sentence { color: #F4F9FF; }
+    .blank-slot {
+      display: inline-block;
+      min-width: 96px;
+      padding: 1px 12px;
+      margin: 0 3px;
+      border-radius: 10px;
+      border-bottom: 3px solid #40B4B4;
+      background: rgba(94, 242, 223, 0.18);
+      color: #184478;
+    }
+    html[data-theme="dark"] .blank-slot { color: #5EF2DF; }
+    .blank-slot.filled-ok {
+      border-color: #138A6E;
+      background: rgba(19, 138, 110, 0.18);
+      color: #0D6E56;
+    }
+    .broken-word {
+      text-decoration: wavy underline #C84B59;
+      color: #8E2C42;
+      padding: 0 4px;
+    }
+    html[data-theme="dark"] .broken-word { color: #FF9EAA; }
+
+    /* Middle Combat Stage (Noro Left vs Smogblot Right) */
+    .combat-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 170px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 6vw, 84px);
+    }
+    .fighter-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: clamp(160px, 24vw, 230px);
+      position: relative;
+    }
+    .fighter-hud {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      padding: 7px 11px;
+      box-shadow: 0 8px 20px rgba(13, 39, 71, 0.16);
+    }
+    html[data-theme="dark"] .fighter-hud {
+      background: rgba(15, 30, 52, 0.88);
+      border-color: rgba(94, 242, 223, 0.35);
+    }
+    .fighter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .hp-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(13, 39, 71, 0.14);
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-fill.noro { background: linear-gradient(90deg, #138A6E, #5EF2DF); }
+    .hp-fill.smog { background: linear-gradient(90deg, #8E5CA0, #D96B43); }
+
+    .intent-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(45, 22, 58, 0.86);
+      color: #FBE9BD;
+      border: 1px solid #C38EE0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .noro-status-row {
+      display: flex;
+      gap: 6px;
+      min-height: 22px;
+      align-items: center;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #EAF4FF;
+      color: #10457A;
+      border: 1.5px solid #5DA9E9;
+    }
+    .status-chip.surge-chip {
+      background: #FFF6D6;
+      color: #7A4B00;
+      border-color: #D4B46C;
+    }
+
+    .sprite-anchor {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Face-Off Stance Auras: Positive Heroic Challenge (Noro) vs Hateful Glare (Smogblot) */
+    #noro-anchor::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(94, 242, 223, 0.34) 0%, rgba(255, 208, 0, 0.14) 55%, transparent 76%);
+      filter: blur(8px);
+      animation: heroPulse 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    #smog-anchor::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196, 48, 86, 0.38) 0%, rgba(110, 38, 138, 0.44) 52%, transparent 76%);
+      filter: blur(10px);
+      animation: villainGlare 1.7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    #smog-anchor.enraged::before {
+      background: radial-gradient(circle, rgba(255, 46, 76, 0.56) 0%, rgba(128, 30, 156, 0.54) 54%, transparent 78%);
+      animation-duration: 1.05s;
+    }
+    @keyframes heroPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes villainGlare {
+      0%, 100% { transform: scale(0.94); opacity: 0.75; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    #shield-aura {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 3px solid #5EF2DF;
+      background: radial-gradient(circle, rgba(94, 242, 223, 0.06) 45%, rgba(94, 242, 223, 0.35) 100%);
+      box-shadow: 0 0 24px rgba(94, 242, 223, 0.65);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    #shield-aura.active { opacity: 1; }
+
+    /* FX SVG Overlay for Knowledge Beams & Fog Bolts */
+    #fx-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      overflow: visible;
+    }
+
+    /* Bottom Deck: Tactical Power Strip + 4 Knowledge Cards */
+    .deck-area {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .powers-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(13, 39, 71, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 242, 223, 0.45);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .power-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 120ms ease, background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+    .power-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .power-btn:not(:disabled):hover { transform: translateY(-1px); border-color: #5EF2DF; background: rgba(94, 242, 223, 0.25); }
+    .power-btn.armed {
+      background: linear-gradient(135deg, #F6DF98, #D4B46C);
+      color: #0D2747;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(246, 223, 152, 0.7);
+    }
+
+    .cards-hand {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 820px;
+    }
+    @media (max-width: 640px) {
+      .cards-hand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .k-card {
+      position: relative;
+      min-height: 76px;
+      border-radius: 16px;
+      border: 2.5px solid #4F9FB0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF4FB 62%, #D7EBF7 100%);
+      color: #0D2747;
+      font-family: inherit;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 10px 24px rgba(13, 39, 71, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, box-shadow 160ms ease, opacity 180ms ease;
+    }
+    .k-card:hover:not(:disabled) {
+      transform: translateY(-6px) scale(1.02);
+      border-color: #184478;
+      box-shadow: 0 16px 30px rgba(13, 39, 71, 0.28), 0 0 0 2px rgba(94, 242, 223, 0.7);
+    }
+    .k-card:active:not(:disabled) { transform: translateY(-2px) scale(0.98); }
+    .k-card:disabled { cursor: default; }
+    html[data-theme="dark"] .k-card {
+      background: linear-gradient(180deg, #1E3B63 0%, #142B4B 65%, #0E213C 100%);
+      border-color: #5EF2DF;
+      color: #F4F9FF;
+    }
+    .k-card-key {
+      position: absolute;
+      top: 6px;
+      left: 9px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.45;
+    }
+    .k-card-text {
+      font-size: clamp(14px, 1.7vw, 18px);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .k-card.correct {
+      background: linear-gradient(180deg, #E6F9F3, #C5EFE2) !important;
+      border-color: #138A6E !important;
+      color: #0B4F3E !important;
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 0 22px rgba(94, 242, 223, 0.8);
+    }
+    .k-card.wrong {
+      background: #F4ECF6 !important;
+      border-color: #8E5CA0 !important;
+      color: #5B2E6B !important;
+      opacity: 0.72;
+      animation: cardShake 320ms ease;
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* Floating Damage & Heal Popups */
+    .pop-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 19px;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 12;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+      animation: floatUpFade 920ms ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+      35% { opacity: 1; transform: translate(-50%, -110%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -175%) scale(1.0); }
+    }
+
+
+    /* Popular-Game Arcade Juice VFX (Screen Shake, Lunge, Shockwaves, Confetti, Comic Callouts) */
+    .arena-wrap.shake-light { animation: arenaShakeLight 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    .arena-wrap.shake-heavy { animation: arenaShakeHeavy 440ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes arenaShakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      65% { transform: translate(-3px, -2px); }
+      85% { transform: translate(3px, 2px); }
+    }
+    @keyframes arenaShakeHeavy {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-9px, 5px); }
+      30% { transform: translate(9px, -5px); }
+      50% { transform: translate(-7px, -4px); }
+      70% { transform: translate(6px, 4px); }
+      85% { transform: translate(-3px, 2px); }
+    }
+    #noro-anchor.lunge { animation: noroLunge 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #noro-anchor.recoil { animation: noroRecoil 420ms ease-out; }
+    #smog-anchor.hit-shake { animation: smogHitShake 420ms ease-out; }
+    @keyframes noroLunge {
+      0%   { transform: translateX(0) scale(1); filter: drop-shadow(0 0 0 transparent); }
+      32%  { transform: translateX(36px) translateY(-10px) scale(1.18) rotate(8deg); filter: drop-shadow(0 0 24px #5EF2DF); }
+      100% { transform: translateX(0) scale(1); filter: drop-shadow(0 0 0 transparent); }
+    }
+    @keyframes noroRecoil {
+      0%   { transform: translateX(0); }
+      28%  { transform: translateX(-24px) rotate(-10deg) scale(0.94); filter: drop-shadow(0 0 18px #C38EE0); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes smogHitShake {
+      0%   { transform: translateX(0); filter: brightness(1); }
+      25%  { transform: translateX(22px) rotate(9deg); filter: brightness(2.0) drop-shadow(0 0 22px #FFD000); }
+      55%  { transform: translateX(-10px) rotate(-5deg); filter: brightness(1.3); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 5px solid #5EF2DF;
+      box-shadow: 0 0 22px #5EF2DF, inset 0 0 14px #FFFFFF;
+      pointer-events: none;
+      z-index: 11;
+    }
+    .shockwave-ring.crit {
+      border-color: #FFD000;
+      box-shadow: 0 0 30px #FFD000, inset 0 0 18px #FFF5A8;
+    }
+    .vfx-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 11;
+      font-size: 18px;
+      font-weight: 900;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+    }
+    .vfx-spark {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 11;
+    }
+    .arcade-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #00C9A7, #0095D9);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), 0 0 20px rgba(94, 242, 223, 0.7);
+      pointer-events: none;
+      z-index: 13;
+      white-space: nowrap;
+      animation: calloutPop 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .arcade-callout.crit {
+      background: linear-gradient(135deg, #FF9E00, #FF1E56);
+      box-shadow: 0 10px 28px rgba(255, 30, 86, 0.45), 0 0 24px #FFD000;
+    }
+    .arcade-callout.heal {
+      background: linear-gradient(135deg, #FF1E56, #FF5C8D);
+      box-shadow: 0 10px 26px rgba(255, 30, 86, 0.45);
+    }
+    @keyframes calloutPop {
+      0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.45) rotate(-10deg); }
+      24%  { opacity: 1; transform: translate(-50%, -65%) scale(1.18) rotate(-4deg); }
+      72%  { opacity: 1; transform: translate(-50%, -92%) scale(1.0) rotate(-3deg); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.92) rotate(0deg); }
+    }
+
+    /* Modal Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 21, 37, 0.58);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .rule-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 16px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .primary-btn {
+      background: #184478;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #215796; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hud">
+      <div class="hud-title">
+        <h1>Noro vs. Smogblot — Knowledge Card Duel</h1>
+        <p>Play the right <strong>Present Perfect / Past Simple</strong> card to strike Smogblot, charge powers on streaks, and banish the boss!</p>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="stat-round">Round 1 / 3</span>
+        <span class="stat-pill" id="stat-streak">🔥 Streak 0</span>
+        <span class="stat-pill" id="stat-score">⭐ 0</span>
+        <button class="icon-btn" id="btn-sound">🔊 Audio</button>
+        <button class="icon-btn" id="btn-theme">🌙 Dark</button>
+        <button class="icon-btn" id="btn-restart">↻ Reset</button>
+        <button class="icon-btn fs-active" id="btn-fullscreen">⤡ Exit Full Screen</button>
+      </div>
+    </header>
+
+    <div class="dx-bar" id="dx-bar" data-tone="neutral">
+      <span class="coach-pill" id="coach-pill" title="Teacher Guide Voice">
+        <span>Coach</span>
+        <span class="coach-bars" id="coach-bars"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span id="dx-text" style="flex:1">Choose the right Knowledge Card to attack Smogblot — press <strong>1 · 2 · 3 · 4</strong> or tap a card!</span>
+      <span id="dx-turn">Turn 1</span>
+    </div>
+
+    <div class="stage-frame">
+      <div class="arena-wrap" id="arena">
+        <div class="arena-scrim"></div>
+        <div class="smog-fog-layer" id="smog-fog-layer" aria-hidden="true">
+          <div class="fog-bank b1"></div>
+          <div class="fog-bank b2"></div>
+          <div class="fog-bank b3"></div>
+        </div>
+        <div class="fog-surge-wave" id="fog-surge-wave" aria-hidden="true"></div>
+        <svg id="fx-svg"></svg>
+
+        <!-- Top Challenge Prompt -->
+        <div class="prompt-wrap">
+          <div class="prompt-card" id="prompt-card">
+            <span class="prompt-tag" id="prompt-tag">Present Perfect Basics</span>
+            <p class="prompt-sentence" id="prompt-sentence">She has <span class="blank-slot">_____</span> three books this month.</p>
+          </div>
+        </div>
+
+        <!-- Middle Duel Stage -->
+        <div class="combat-stage">
+          <!-- Noro (Left) -->
+          <div class="fighter-col">
+            <div class="noro-status-row" id="noro-status-row"></div>
+            <div class="sprite-anchor" id="noro-anchor">
+              <div id="shield-aura"></div>
+              <luminous-sprite id="player" state="02_idle" motion-style="energetic" size="108"></luminous-sprite>
+            </div>
+            <div class="fighter-hud">
+              <div class="fighter-row"><span>✨ Noro</span><span id="noro-hp-txt">100 / 100</span></div>
+              <div class="hp-track"><div class="hp-fill noro" id="noro-hp-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Smogblot (Right) -->
+          <div class="fighter-col">
+            <span class="intent-pill" id="smog-intent">⚔️ Fog Strike: 25 DMG</span>
+            <div class="sprite-anchor" id="smog-anchor">
+              <smogblot-rival id="smogblot" state="04_taunt" motion-style="heavy" size="106"></smogblot-rival>
+            </div>
+            <div class="fighter-hud">
+              <div class="fighter-row"><span id="boss-name">🌫️ Apprentice Fog</span><span id="smog-hp-txt">100 / 100</span></div>
+              <div class="hp-track"><div class="hp-fill smog" id="smog-hp-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Tactical Power Strip + 4 Knowledge Cards -->
+        <div class="deck-area">
+          <div class="powers-strip" id="powers-strip">
+            <span id="power-status">⚡ Streak 0/2 to charge a Power Move:</span>
+            <button class="power-btn" id="pwr-surge" disabled>⚡ 2× Surge Strike</button>
+            <button class="power-btn" id="pwr-shield" disabled>🛡️ Crystal Shield</button>
+            <button class="power-btn" id="pwr-heal" disabled>❤️ Heal +25</button>
+          </div>
+          <div class="cards-hand" id="cards-hand"></div>
+        </div>
+
+        <!-- Start / Round Clear / Victory / Game Over Modal -->
+        <div class="overlay" id="overlay">
+          <div class="modal">
+            <h2 id="modal-title">Knowledge Card Duel! ⚔️</h2>
+            <p id="modal-body">
+              Face <strong>Smogblot</strong> across 3 escalating rounds! Read each sentence, tap the right <strong>Present Perfect / Past Simple</strong> card to strike him, and unlock tactical powers every 2-turn streak.
+            </p>
+            <div class="rule-chips">
+              <span class="chip">Round 1: has / have + V3</span>
+              <span class="chip">Round 2: Time Clues (yesterday vs. already)</span>
+              <span class="chip">Round 3: Repair Smogblot's Broken Sentences</span>
+              <span class="chip">⚡ 2-Streak = Surge / Shield / Heal</span>
+            </div>
+            <button class="primary-btn" id="modal-btn">Start Round 1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../dist/compa.scorm.js"></script>
+  <script src="./assets/smogblot.scorm.js"></script>
+  <script>
+    // ── Dual-Mode Audio Engine (CC0 Kenney SFX + Smogblot Vocals + Sulafat VO + file:// Fallback) ──
+    const SFX_URLS = {
+      strike:     './assets/sfx/runner_shatter.mp3',
+      surge:      './assets/sfx/laser_beam.mp3',
+      shield:     './assets/sfx/runner_shield.mp3',
+      heal:       './assets/sfx/runner_powerup.mp3',
+      chime:      './assets/sfx/runner_chime.mp3',
+      wrong:      './assets/sfx/runner_wrong.mp3',
+      bump:       './assets/sfx/runner_bump.mp3',
+      victory:    './assets/sfx/runner_victory.mp3',
+      gameover:   './assets/sfx/game_over.mp3',
+      chuckle:    './assets/sfx/smog_chuckle.mp3',
+      evillaugh:  './assets/sfx/smog_evil_laugh.mp3',
+      smogoof:    './assets/sfx/smog_oof.mp3',
+      smognooo:   './assets/sfx/smog_nooo.mp3',
+      noro_yes:   './assets/sfx/noro_yes.mp3',
+      noro_woohoo:'./assets/sfx/noro_woohoo.mp3',
+      noro_whoa:  './assets/sfx/noro_whoa.mp3',
+      noro_yay:   './assets/sfx/noro_yay.mp3',
+    };
+    const VO_URLS = {
+      vo_duel_intro:     './assets/vo/vo_duel_intro.mp3',
+      vo_duel_time_clue: './assets/vo/vo_duel_time_clue.mp3',
+      vo_duel_boss:      './assets/vo/vo_duel_boss.mp3',
+      vo_ed_trap:        './assets/vo/vo_ed_trap.mp3',
+      vo_past_simple:    './assets/vo/vo_past_simple.mp3',
+      vo_infinitive:     './assets/vo/vo_infinitive.mp3',
+      vo_level_clear:    './assets/vo/vo_level_clear.mp3',
+      vo_victory:        './assets/vo/vo_victory.mp3',
+      vo_game_over:      './assets/vo/vo_game_over.mp3',
+      word_written: './assets/vo/word_written.mp3',
+      word_eaten:   './assets/vo/word_eaten.mp3',
+      word_seen:    './assets/vo/word_seen.mp3',
+      word_spoken:  './assets/vo/word_spoken.mp3',
+      word_taken:   './assets/vo/word_taken.mp3',
+      word_grown:   './assets/vo/word_grown.mp3',
+      word_given:   './assets/vo/word_given.mp3',
+      word_gone:    './assets/vo/word_gone.mp3',
+      word_known:   './assets/vo/word_known.mp3',
+      word_broken:  './assets/vo/word_broken.mp3',
+      word_chosen:  './assets/vo/word_chosen.mp3',
+      word_bought:  './assets/vo/word_bought.mp3',
+      word_taught:  './assets/vo/word_taught.mp3',
+      word_brought: './assets/vo/word_brought.mp3',
+      word_made:    './assets/vo/word_made.mp3',
+      word_found:   './assets/vo/word_found.mp3',
+      word_caught:  './assets/vo/word_caught.mp3',
+      word_slept:   './assets/vo/word_slept.mp3',
+    };
+
+    let audioCtx = null;
+    let voiceAnalyser = null;
+    let voiceTimeData = null;
+    let activeVoiceSrc = null;
+    let activeVoiceEl = null;
+    let voiceDelayTimer = null;
+    let soundOn = true;
+    const sfxBuffers = {};
+    const voBuffers = {};
+    let sfxLoadingPromise = null;
+    let useHtmlAudioFallback = false;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && !voiceAnalyser) {
+        voiceAnalyser = audioCtx.createAnalyser();
+        voiceAnalyser.fftSize = 256;
+        voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
+        voiceAnalyser.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+
+    async function unlockAudio() {
+      const ctx = ensureAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    async function decodeUrl(ctx, url) {
+      let buf;
+      if (url.startsWith('data:')) {
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        buf = bytes.buffer;
+      } else {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        buf = await res.arrayBuffer();
+      }
+      return await ctx.decodeAudioData(buf.slice(0));
+    }
+
+    async function preloadSfx() {
+      const ctx = await unlockAudio();
+      if (!ctx) { useHtmlAudioFallback = true; return; }
+      if (Object.keys(sfxBuffers).length === Object.keys(SFX_URLS).length &&
+          Object.keys(voBuffers).length === Object.keys(VO_URLS).length) return;
+      if (sfxLoadingPromise) return sfxLoadingPromise;
+      sfxLoadingPromise = (async () => {
+        const jobs = [
+          ...Object.entries(SFX_URLS).map(async ([k, u]) => {
+            if (sfxBuffers[k]) return;
+            try { sfxBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+          ...Object.entries(VO_URLS).map(async ([k, u]) => {
+            if (voBuffers[k]) return;
+            try { voBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+        ];
+        await Promise.allSettled(jobs);
+      })().finally(() => { sfxLoadingPromise = null; });
+      return sfxLoadingPromise;
+    }
+
+    function stopVoice() {
+      if (voiceDelayTimer) { clearTimeout(voiceDelayTimer); voiceDelayTimer = null; }
+      if (activeVoiceSrc) { try { activeVoiceSrc.stop(); } catch (_) {} activeVoiceSrc = null; }
+      if (activeVoiceEl) { try { activeVoiceEl.pause(); activeVoiceEl.currentTime = 0; } catch (_) {} activeVoiceEl = null; }
+      coachPill?.classList.remove('speaking');
+      coachBars.forEach(b => b.style.height = '4px');
+    }
+
+    function playHtmlAudioVoice(url, volume = 1.0) {
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        activeVoiceEl = el;
+        const cleanup = () => {
+          if (activeVoiceEl === el) {
+            activeVoiceEl = null;
+            coachPill?.classList.remove('speaking');
+            coachBars.forEach(b => b.style.height = '4px');
+          }
+        };
+        el.addEventListener('ended', cleanup);
+        el.addEventListener('error', cleanup);
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(cleanup);
+      } catch (_) {}
+    }
+
+    function playVoice(key, { delayMs = 0, volume = 1.0 } = {}) {
+      if (!soundOn || !key || !VO_URLS[key]) return;
+      stopVoice();
+      const fire = async () => {
+        if (!soundOn) return;
+        const url = VO_URLS[key];
+        try {
+          const ctx = await unlockAudio();
+          const buffer = voBuffers[key];
+          if (ctx && buffer && ctx.state === 'running') {
+            const src = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            src.buffer = buffer;
+            gain.gain.value = volume;
+            src.connect(gain).connect(voiceAnalyser || ctx.destination);
+            activeVoiceSrc = src;
+            src.onended = () => {
+              if (activeVoiceSrc === src) {
+                activeVoiceSrc = null;
+                coachPill?.classList.remove('speaking');
+                coachBars.forEach(b => b.style.height = '4px');
+              }
+            };
+            src.start(0);
+            return;
+          }
+        } catch (_) {}
+        playHtmlAudioVoice(url, volume);
+      };
+      if (delayMs > 0) voiceDelayTimer = setTimeout(fire, delayMs);
+      else fire();
+    }
+
+    function playSfx(name, { rate = 1.0, volume = 0.85 } = {}) {
+      if (!soundOn || !SFX_URLS[name]) return 0;
+      const url = SFX_URLS[name];
+      try {
+        const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const buffer = sfxBuffers[name];
+        if (ctx && buffer && ctx.state === 'running') {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = buffer;
+          src.playbackRate.value = rate;
+          gain.gain.value = volume;
+          src.connect(gain).connect(ctx.destination);
+          src.start(0);
+          return (buffer.duration / rate) * 1000;
+        }
+      } catch (_) {}
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        if (!useHtmlAudioFallback) preloadSfx();
+      } catch (_) {}
+      return name === 'victory' ? 560 : 380;
+    }
+
+    function playSfxThenVoice(sfxName, sfxOpts, voiceKey, extraGapMs = 60) {
+      const durMs = playSfx(sfxName, sfxOpts) || 0;
+      if (voiceKey) playVoice(voiceKey, { delayMs: Math.min(820, Math.round(durMs)) + extraGapMs });
+    }
+
+    // ── Data-Driven 3-Round Duel Deck (Easily swappable to Math / Science / Arabic!) ──
+    const ROUNDS = [
+      {
+        title: 'Round 1 — Morning Sanctuary',
+        bossName: '🌫️ Apprentice Fog',
+        bossScale: 0.94,
+        bossHp: 100,
+        bossDmg: 20,
+        bg: './assets/luminous-sanctuary-bg.webp',
+        introVo: 'vo_duel_intro',
+        tag: 'Present Perfect: has / have + V3',
+        mode: 'fill',
+        deck: [
+          { before: 'She has', after: 'three stories this week.', answer: 'written', vo: 'word_written',
+            choices: ['written', 'wrote', 'write', 'writed'],
+            explain: '"has" takes the Past Participle (V3): has written.' },
+          { before: 'We have already', after: 'our lunch.', answer: 'eaten', vo: 'word_eaten',
+            choices: ['eaten', 'ate', 'eat', 'eated'],
+            explain: '"have already" takes the Past Participle (V3): have eaten.' },
+          { before: 'Have you ever', after: 'a shooting star?', answer: 'seen', vo: 'word_seen',
+            choices: ['seen', 'saw', 'see', 'seed'],
+            explain: '"Have you ever" takes V3: Have you ever seen?' },
+          { before: 'He has', after: 'to the principal twice today.', answer: 'spoken', vo: 'word_spoken',
+            choices: ['spoken', 'spoke', 'speak', 'speaked'],
+            explain: '"has" takes V3: has spoken (speak → spoke → spoken).' },
+          { before: 'The garden has', after: 'so tall this spring!', answer: 'grown', vo: 'word_grown',
+            choices: ['grown', 'grew', 'grow', 'growed'],
+            explain: '"has" takes V3: has grown (grow → grew → grown).' },
+          { before: 'They have', after: 'their best team captain.', answer: 'chosen', vo: 'word_chosen',
+            choices: ['chosen', 'chose', 'choose', 'choosed'],
+            explain: '"have" takes V3: have chosen (choose → chose → chosen).' },
+          { before: 'She has', after: 'me a helpful notebook.', answer: 'given', vo: 'word_given',
+            choices: ['given', 'gave', 'give', 'gived'],
+            explain: '"has" takes V3: has given (give → gave → given).' },
+        ],
+      },
+      {
+        title: 'Round 2 — Golden Citadel',
+        bossName: '🧱 Shadow Monolith',
+        bossScale: 1.02,
+        bossHp: 120,
+        bossDmg: 25,
+        bg: './assets/golden-citadel-bg.webp',
+        introVo: 'vo_duel_time_clue',
+        tag: 'Time Clues: Present Perfect vs. Past Simple',
+        mode: 'fill',
+        deck: [
+          { before: 'I', after: 'my new backpack yesterday.', answer: 'bought', vo: 'word_bought',
+            choices: ['bought', 'have bought', 'buyed', 'buy'],
+            explain: '"yesterday" is a finished past time → use Past Simple: bought.' },
+          { before: 'She', after: 'English here since 2022.', answer: 'has taught', vo: 'word_taught',
+            choices: ['has taught', 'taught', 'teached', 'has teached'],
+            explain: '"since 2022" connects past to now → use Present Perfect: has taught.' },
+          { before: 'We', after: 'that museum last Friday.', answer: 'visited', vo: null,
+            choices: ['visited', 'have visited', 'visit', 'has visited'],
+            explain: '"last Friday" is finished past time → use Past Simple: visited.' },
+          { before: 'Omar', after: 'just', after2: 'his lost keys!', answer: 'has found', vo: 'word_found',
+            choices: ['has found', 'found', 'finded', 'has finded'],
+            explain: '"just" signals a recent completed action → Present Perfect: has found.' },
+          { before: 'They', after: 'to Dubai two months ago.', answer: 'went', vo: null,
+            choices: ['went', 'have gone', 'gone', 'goed'],
+            explain: '"two months ago" is a finished past time → use Past Simple: went.' },
+          { before: 'Have you', after: 'your project to class yet?', answer: 'brought', vo: 'word_brought',
+            choices: ['brought', 'bringed', 'bring', 'brang'],
+            explain: '"Have you ... yet?" uses Present Perfect (V3): brought.' },
+          { before: 'My brother', after: 'a delicious cake last night.', answer: 'made', vo: 'word_made',
+            choices: ['made', 'has made', 'maked', 'make'],
+            explain: '"last night" is finished past time → use Past Simple: made.' },
+          { before: 'I have', after: 'my best friend for five years.', answer: 'known', vo: 'word_known',
+            choices: ['known', 'knew', 'knowed', 'know'],
+            explain: '"for five years" (still true now) → Present Perfect: have known.' },
+        ],
+      },
+      {
+        title: 'Round 3 — Starlit Observatory (BOSS)',
+        bossName: '👑 Boss Smogblot',
+        bossScale: 1.12,
+        bossHp: 140,
+        bossDmg: 25,
+        bg: './assets/starlit-observatory-bg.webp',
+        introVo: 'vo_duel_boss',
+        tag: 'Boss Phase: Repair Smogblot’s Broken Sentence!',
+        mode: 'repair',
+        deck: [
+          { before: 'He has', broken: 'went', after: 'to the library.', answer: 'gone', vo: 'word_gone',
+            choices: ['gone', 'go', 'goed', 'going'],
+            explain: 'After "has", use V3: "He has gone", never "has went"!' },
+          { before: 'She has', broken: 'buyed', after: 'a science kit.', answer: 'bought', vo: 'word_bought',
+            choices: ['bought', 'buy', 'buys', 'buying'],
+            explain: '"buy" is irregular (no -ed!) → "She has bought".' },
+          { before: 'The glass vase was', broken: 'broke', after: 'by the wind.', answer: 'broken', vo: 'word_broken',
+            choices: ['broken', 'break', 'breaked', 'breaking'],
+            explain: 'Passive voice ("was + V3") needs "broken", not "broke".' },
+          { before: 'They have', broken: 'ate', after: 'all the dates.', answer: 'eaten', vo: 'word_eaten',
+            choices: ['eaten', 'eat', 'eated', 'eating'],
+            explain: 'After "have", use V3: "They have eaten", not "have ate".' },
+          { before: 'He has', broken: 'catched', after: 'the early bus.', answer: 'caught', vo: 'word_caught',
+            choices: ['caught', 'catch', 'catches', 'catching'],
+            explain: '"catch" is irregular (no -ed!) → "He has caught".' },
+          { before: 'We have', broken: 'saw', after: 'this documentary before.', answer: 'seen', vo: 'word_seen',
+            choices: ['seen', 'see', 'seed', 'seeing'],
+            explain: 'After "have", use V3: "We have seen", not "have saw".' },
+          { before: 'She has', broken: 'sleeped', after: 'for eight hours.', answer: 'slept', vo: 'word_slept',
+            choices: ['slept', 'sleep', 'sleeps', 'sleeping'],
+            explain: '"sleep" is irregular (no -ed!) → "She has slept".' },
+          { before: 'He has', broken: 'took', after: 'amazing photos today.', answer: 'taken', vo: 'word_taken',
+            choices: ['taken', 'take', 'taked', 'taking'],
+            explain: 'After "has", use V3: "He has taken", not "has took".' },
+        ],
+      },
+    ];
+
+    // ── DOM References ──
+    const arena = document.getElementById('arena');
+    const fxSvg = document.getElementById('fx-svg');
+    const smogFogLayer = document.getElementById('smog-fog-layer');
+    const fogSurgeWave = document.getElementById('fog-surge-wave');
+    const promptCard = document.getElementById('prompt-card');
+    const promptTag = document.getElementById('prompt-tag');
+    const promptSentence = document.getElementById('prompt-sentence');
+    const playerEl = document.getElementById('player');
+    const smogEl = document.getElementById('smogblot');
+    const noroAnchor = document.getElementById('noro-anchor');
+    const smogAnchor = document.getElementById('smog-anchor');
+    const shieldAuraEl = document.getElementById('shield-aura');
+    const noroStatusRow = document.getElementById('noro-status-row');
+    const noroHpTxt = document.getElementById('noro-hp-txt');
+    const noroHpFill = document.getElementById('noro-hp-fill');
+    const bossNameEl = document.getElementById('boss-name');
+    const smogHpTxt = document.getElementById('smog-hp-txt');
+    const smogHpFill = document.getElementById('smog-hp-fill');
+    const smogIntentEl = document.getElementById('smog-intent');
+    const powerStatusEl = document.getElementById('power-status');
+    const pwrSurgeBtn = document.getElementById('pwr-surge');
+    const pwrShieldBtn = document.getElementById('pwr-shield');
+    const pwrHealBtn = document.getElementById('pwr-heal');
+    const cardsHand = document.getElementById('cards-hand');
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalBtn = document.getElementById('modal-btn');
+    const dxBar = document.getElementById('dx-bar');
+    const dxText = document.getElementById('dx-text');
+    const dxTurn = document.getElementById('dx-turn');
+    const coachPill = document.getElementById('coach-pill');
+    const coachBars = Array.from(document.querySelectorAll('#coach-bars i'));
+    const statRound = document.getElementById('stat-round');
+    const statStreak = document.getElementById('stat-streak');
+    const statScore = document.getElementById('stat-score');
+
+    // ── Duel State ──
+    const MAX_NORO_HP = 100;
+    let roundIdx = 0;
+    let noroHp = MAX_NORO_HP;
+    let smogHp = 100;
+    let maxSmogHp = 100;
+    let hasShield = false;
+    let surgeArmed = false;
+    let powerCharges = 0;
+    let streak = 0;
+    let score = 0;
+    let turnNum = 1;
+    let deckQueue = [];
+    let currentQ = null;
+    let inputLocked = true;
+    let missedNotes = [];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setBanner(html, tone = 'neutral') {
+      dxBar.dataset.tone = tone;
+      dxText.innerHTML = html;
+    }
+
+    function getCenterInArena(el) {
+      const ar = arena.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - ar.left, y: r.top + r.height / 2 - ar.top };
+    }
+
+    function spawnPopup(anchorEl, text, color) {
+      const pos = getCenterInArena(anchorEl);
+      const el = document.createElement('div');
+      el.className = 'pop-text';
+      el.textContent = text;
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y - 36}px`;
+      el.style.color = color;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 940);
+    }
+
+    function fireDuelBeam(fromEl, toEl, { color = '#5EF2DF', coreColor = '#FFFFFF', width = 12 } = {}) {
+      const a = getCenterInArena(fromEl);
+      const b = getCenterInArena(toEl);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const outer = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      outer.setAttribute('x1', a.x); outer.setAttribute('y1', a.y);
+      outer.setAttribute('x2', b.x); outer.setAttribute('y2', b.y);
+      outer.setAttribute('stroke', color); outer.setAttribute('stroke-width', String(width));
+      outer.setAttribute('stroke-linecap', 'round'); outer.setAttribute('opacity', '0.86');
+
+      const core = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      core.setAttribute('x1', a.x); core.setAttribute('y1', a.y);
+      core.setAttribute('x2', b.x); core.setAttribute('y2', b.y);
+      core.setAttribute('stroke', coreColor); core.setAttribute('stroke-width', String(Math.max(4, width * 0.38)));
+      core.setAttribute('stroke-linecap', 'round');
+
+      const impact = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      impact.setAttribute('cx', b.x); impact.setAttribute('cy', b.y);
+      impact.setAttribute('r', String(width * 2.4));
+      impact.setAttribute('fill', color); impact.setAttribute('opacity', '0.82');
+
+      g.appendChild(outer); g.appendChild(core); g.appendChild(impact);
+      fxSvg.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 440, easing: 'ease-out' });
+      setTimeout(() => g.remove(), 460);
+    }
+
+
+
+    function triggerClass(el, cls, ms = 480) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), ms);
+    }
+
+    function spawnArcadeCallout(anchorEl, text, variant = '') {
+      const pos = getCenterInArena(anchorEl);
+      const el = document.createElement('div');
+      el.className = 'arcade-callout' + (variant ? ' ' + variant : '');
+      el.textContent = text;
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y - 54}px`;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 1020);
+    }
+
+    function spawnShockwaveAndSparks(anchorEl, isCrit = false) {
+      const pos = getCenterInArena(anchorEl);
+      const ring = document.createElement('div');
+      ring.className = 'shockwave-ring' + (isCrit ? ' crit' : '');
+      ring.style.left = `${pos.x}px`;
+      ring.style.top = `${pos.y}px`;
+      arena.appendChild(ring);
+      ring.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 1 },
+          { transform: `translate(-50%, -50%) scale(${isCrit ? 5.2 : 3.6})`, opacity: 0 },
+        ],
+        { duration: isCrit ? 560 : 440, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      setTimeout(() => ring.remove(), 600);
+
+      const colors = isCrit
+        ? ['#FFD000', '#FF5C8D', '#5EF2DF', '#FFFFFF', '#FF9E00']
+        : ['#5EF2DF', '#FFD000', '#00E5C3', '#FFFFFF', '#40B4B4'];
+      const count = isCrit ? 22 : 14;
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'vfx-spark';
+        sp.style.left = `${pos.x}px`;
+        sp.style.top = `${pos.y}px`;
+        sp.style.background = colors[i % colors.length];
+        sp.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+        arena.appendChild(sp);
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = (isCrit ? 62 : 44) + Math.random() * (isCrit ? 76 : 52);
+        const tx = Math.cos(ang) * dist;
+        const ty = Math.sin(ang) * dist;
+        sp.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(1.2) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.2) rotate(${180 + Math.random() * 200}deg)`, opacity: 0 },
+          ],
+          { duration: 500 + Math.random() * 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        setTimeout(() => sp.remove(), 760);
+      }
+    }
+
+    function spawnReactionFountain(anchorEl, emojis = ['❤️', '✨', '👍']) {
+      const pos = getCenterInArena(anchorEl);
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement('div');
+        el.className = 'vfx-particle';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${pos.x + (Math.random() - 0.5) * 70}px`;
+        el.style.top = `${pos.y - 10 + (Math.random() - 0.5) * 30}px`;
+        arena.appendChild(el);
+        const tx = (Math.random() - 0.5) * 74;
+        const ty = -65 - Math.random() * 68;
+        el.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 0 },
+            { transform: `translate(calc(-50% + ${tx * 0.5}px), calc(-50% + ${ty * 0.5}px)) scale(1.35)`, opacity: 1, offset: 0.35 },
+            { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.95)`, opacity: 0 },
+          ],
+          { duration: 760 + i * 55, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        setTimeout(() => el.remove(), 1250);
+      }
+    }
+
+    function updateFogDensity() {
+      const hpRatio = maxSmogHp > 0 ? Math.max(0, smogHp / maxSmogHp) : 0;
+      const roundBoost = roundIdx * 0.14;
+      const density = smogHp <= 0 ? 0 : Math.min(1, 0.32 + hpRatio * 0.56 + roundBoost);
+      smogFogLayer.style.setProperty('--fog-density', density.toFixed(2));
+    }
+
+    function castFogCloudBurst() {
+      fogSurgeWave.classList.remove('casting');
+      void fogSurgeWave.offsetWidth;
+      fogSurgeWave.classList.add('casting');
+      const src = getCenterInArena(smogAnchor);
+      const dst = getCenterInArena(noroAnchor);
+      for (let i = 0; i < 8; i++) {
+        const puff = document.createElement('div');
+        puff.className = 'fog-puff';
+        const sy = src.y + (Math.random() - 0.5) * 90;
+        const ey = dst.y + (Math.random() - 0.5) * 140;
+        puff.style.left = `${src.x}px`;
+        puff.style.top = `${sy}px`;
+        arena.appendChild(puff);
+        puff.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0.9 },
+            { transform: `translate(calc(-50% + ${(dst.x - src.x) * 0.55}px), calc(-50% + ${(ey - sy) * 0.55}px)) scale(1.45)`, opacity: 0.85 },
+            { transform: `translate(calc(-50% + ${dst.x - src.x - 40}px), calc(-50% + ${ey - sy}px)) scale(1.9)`, opacity: 0 }
+          ],
+          { duration: 760 + i * 75, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        setTimeout(() => puff.remove(), 1450);
+      }
+    }
+
+
+    function applyFaceOffStance() {
+      const rd = ROUNDS[roundIdx];
+      const enraged = (smogHp > 0 && smogHp <= maxSmogHp * 0.5) || roundIdx === 2;
+      smogAnchor.classList.toggle('enraged', enraged);
+
+      // Noro: Natural 3/4 side-profile rotated RIGHT (+52° / +58°) facing straight across at Smogblot!
+      playerEl.setYaw(surgeArmed ? 58 : 52);
+      playerEl._controller?.setTravelMotion({
+        active: true,
+        bankDeg: surgeArmed ? 11 : 7,
+        sweepDeg: surgeArmed ? 18 : 12,
+        gazeX: 8,
+        gazeY: -2,
+      });
+
+      // Smogblot: Natural 3/4 side-profile rotated LEFT (-52° / -58°) glaring hatefully straight at Noro!
+      smogEl.setYaw(enraged ? -58 : -52);
+      smogEl.style.transform = `scale(${rd.bossScale}) rotate(${enraged ? -5 : -3}deg)`;
+      smogEl._controller?.setTravelMotion({
+        active: true,
+        bankDeg: enraged ? -11 : -8,
+        sweepDeg: enraged ? 16 : 11,
+        gazeX: -9,
+        gazeY: 2.5,
+      });
+    }
+
+    function updateHUD() {
+      const rd = ROUNDS[roundIdx];
+      statRound.textContent = `Round ${roundIdx + 1} / ${ROUNDS.length}`;
+      statStreak.textContent = `🔥 Streak ${streak}`;
+      statStreak.classList.toggle('surge', streak >= 2);
+      statScore.textContent = `⭐ ${score}`;
+      dxTurn.textContent = `Turn ${turnNum}`;
+
+      noroHpTxt.textContent = `${Math.max(0, noroHp)} / ${MAX_NORO_HP}`;
+      noroHpFill.style.width = `${Math.max(0, Math.round((noroHp / MAX_NORO_HP) * 100))}%`;
+      bossNameEl.textContent = rd.bossName;
+      smogHpTxt.textContent = `${Math.max(0, smogHp)} / ${maxSmogHp}`;
+      smogHpFill.style.width = `${Math.max(0, Math.round((smogHp / maxSmogHp) * 100))}%`;
+      updateFogDensity();
+      if (noroHp > 0 && smogHp > 0) applyFaceOffStance();
+      smogIntentEl.textContent = `⚔️ Fog Strike: ${rd.bossDmg} DMG`;
+
+      shieldAuraEl.classList.toggle('active', hasShield);
+      noroStatusRow.innerHTML = '';
+      if (hasShield) {
+        const s = document.createElement('span');
+        s.className = 'status-chip';
+        s.textContent = '🛡️ Shield Ready';
+        noroStatusRow.appendChild(s);
+      }
+      if (surgeArmed) {
+        const s = document.createElement('span');
+        s.className = 'status-chip surge-chip';
+        s.textContent = '⚡ 2× Surge Armed!';
+        noroStatusRow.appendChild(s);
+      }
+
+      const canUsePower = !inputLocked && powerCharges > 0;
+      powerStatusEl.textContent = powerCharges > 0
+        ? `✨ ${powerCharges} Power Ready! Pick one:`
+        : `⚡ Streak ${streak % 2}/2 to charge a Power:`;
+      pwrSurgeBtn.disabled = !canUsePower || surgeArmed;
+      pwrShieldBtn.disabled = !canUsePower || hasShield;
+      pwrHealBtn.disabled = !canUsePower || noroHp >= MAX_NORO_HP;
+      pwrSurgeBtn.classList.toggle('armed', surgeArmed);
+    }
+
+    function startRound(idx) {
+      stopVoice();
+      roundIdx = idx;
+      const rd = ROUNDS[idx];
+      arena.style.backgroundImage = `url('${rd.bg}')`;
+      maxSmogHp = rd.bossHp;
+      smogHp = rd.bossHp;
+      noroHp = MAX_NORO_HP;
+      hasShield = false;
+      surgeArmed = false;
+      powerCharges = 0;
+      turnNum = 1;
+      missedNotes = [];
+      deckQueue = shuffle(rd.deck);
+
+      playerEl.style.opacity = '1';
+      playerEl.style.transform = '';
+      playerEl.setState('10_welcome');
+      setTimeout(() => { if (!inputLocked) playerEl.setState('02_idle'); }, 750);
+
+      smogEl.style.opacity = '1';
+      smogEl.style.transform = `scale(${rd.bossScale})`;
+      smogEl.hideBubble();
+      smogEl.setState(roundIdx === 2 ? '06_fog_cast' : '02_lurk');
+
+      setBanner(`<strong>${rd.title}:</strong> ${rd.tag}`);
+      nextTurn();
+      playVoice(rd.introVo, { delayMs: 180 });
+    }
+
+    function nextTurn() {
+      if (deckQueue.length === 0) deckQueue = shuffle(ROUNDS[roundIdx].deck);
+      currentQ = deckQueue.shift();
+      const rd = ROUNDS[roundIdx];
+      inputLocked = false;
+
+      promptCard.classList.remove('solved', 'boss-broken');
+      promptTag.textContent = rd.tag;
+      if (rd.mode === 'repair') {
+        promptCard.classList.add('boss-broken');
+        promptSentence.innerHTML = `${currentQ.before} <span class="broken-word" id="slot-target">${currentQ.broken}</span> ${currentQ.after}`;
+      } else if (currentQ.after2) {
+        promptSentence.innerHTML = `${currentQ.before} <span class="blank-slot" id="slot-target">_____</span> ${currentQ.after} ${currentQ.after2}`;
+      } else {
+        promptSentence.innerHTML = `${currentQ.before} <span class="blank-slot" id="slot-target">_____</span> ${currentQ.after}`;
+      }
+
+      cardsHand.innerHTML = '';
+      const opts = shuffle(currentQ.choices);
+      opts.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-card';
+        btn.innerHTML = `<span class="k-card-key">${i + 1}</span><span class="k-card-text">${choice}</span>`;
+        btn.addEventListener('click', () => playCard(btn, choice));
+        cardsHand.appendChild(btn);
+      });
+      updateHUD();
+    }
+
+    function playCard(cardBtn, choice) {
+      if (inputLocked || !currentQ) return;
+      inputLocked = true;
+      Array.from(cardsHand.children).forEach(b => b.disabled = true);
+
+      const rd = ROUNDS[roundIdx];
+      const slot = document.getElementById('slot-target');
+
+      if (choice === currentQ.answer) {
+        // Correct Card -> Knowledge Strike!
+        cardBtn.classList.add('correct');
+        promptCard.classList.add('solved');
+        if (slot) {
+          slot.className = 'blank-slot filled-ok';
+          slot.textContent = choice;
+        }
+
+        streak++;
+        if (streak % 2 === 0) powerCharges = Math.min(2, powerCharges + 1);
+        const dmg = surgeArmed ? 40 : 20;
+        const wasSurge = surgeArmed;
+        surgeArmed = false;
+
+        smogHp = Math.max(0, smogHp - dmg);
+        score += wasSurge ? 220 : 120 + streak * 15;
+
+        triggerClass(noroAnchor, 'lunge', 480);
+        triggerClass(smogAnchor, 'hit-shake', 440);
+        triggerClass(arena, wasSurge ? 'shake-heavy' : 'shake-light', 460);
+        fireDuelBeam(noroAnchor, smogAnchor, {
+          color: wasSurge ? '#FFD000' : '#5EF2DF',
+          coreColor: '#FFFFFF',
+          width: wasSurge ? 18 : 12,
+        });
+        spawnShockwaveAndSparks(smogAnchor, wasSurge);
+        spawnPopup(smogAnchor, wasSurge ? `⚡ -${dmg} CRIT!` : `-${dmg}`, wasSurge ? '#FFD000' : '#5EF2DF');
+        if (wasSurge) {
+          spawnArcadeCallout(noroAnchor, '⚡ CRITICAL ×2!', 'crit');
+          spawnReactionFountain(noroAnchor, ['⭐', '⚡', '👍']);
+        } else if (streak >= 3) {
+          spawnArcadeCallout(noroAnchor, `🔥 ${streak}× STREAK!`);
+          spawnReactionFountain(noroAnchor, ['👍', '✨', '❤️']);
+        } else if (streak === 2) {
+          spawnReactionFountain(noroAnchor, ['👍', '✨']);
+        }
+        playerEl.setState(wasSurge ? '14_giving_star' : '12_thumbs_up');
+        smogEl.setState('10_hit');
+        playSfx(wasSurge ? 'surge' : 'strike', { volume: 0.85 });
+        if (wasSurge) {
+          playSfx('noro_woohoo', { volume: 1.25 });
+        } else if (streak >= 2) {
+          playSfx('noro_yes', { volume: 1.15 });
+        }
+        if (currentQ.vo) playVoice(currentQ.vo, { delayMs: wasSurge || streak >= 2 ? 780 : 420 });
+        setTimeout(() => { if (smogHp > 0) playSfx('smogoof', { volume: 1.25 }); }, 220);
+        setBanner(`<strong>Direct Hit!</strong> ${currentQ.explain}`, 'ok');
+        updateHUD();
+
+        if (smogHp <= 0) {
+          // Boss Defeated!
+          setTimeout(() => {
+            smogEl.setState('12_banished');
+            smogEl.say('Nooo… your grammar is too strong!', { durationMs: 1100, dir: 'ltr' });
+            playSfx('smognooo', { volume: 1.4 });
+            setTimeout(() => { smogEl.style.opacity = '0'; }, 700);
+            setTimeout(() => completeRound(), 1050);
+          }, 420);
+        } else {
+          setTimeout(() => {
+            playerEl.setState(surgeArmed ? '08_insight' : '02_idle');
+            smogEl.setState(smogHp <= maxSmogHp * 0.5 ? '06_fog_cast' : '02_lurk');
+            turnNum++;
+            nextTurn();
+          }, 1250);
+        }
+      } else {
+        // Wrong Card -> Diagnostic Explanation + Smogblot Front Fog Bolt!
+        cardBtn.classList.add('wrong');
+        streak = 0;
+        surgeArmed = false;
+        missedNotes.push(`<strong>${currentQ.answer}</strong> (${currentQ.explain})`);
+
+        // Highlight correct card gently after a beat so learner sees the right answer
+        Array.from(cardsHand.children).forEach(b => {
+          if (b.querySelector('.k-card-text')?.textContent === currentQ.answer) {
+            b.style.borderColor = '#138A6E';
+          }
+        });
+
+        smogEl.setState('06_fog_cast');
+        smogEl.say('Mwahahaha! Fog Strike!', { durationMs: 1200, dir: 'ltr' });
+        fireDuelBeam(smogAnchor, noroAnchor, { color: '#9F62BD', coreColor: '#F3D8FF', width: 15 });
+        castFogCloudBurst();
+        playSfx(roundIdx === 2 ? 'evillaugh' : 'chuckle', { volume: 1.45 });
+
+        if (hasShield) {
+          hasShield = false;
+          playSfx('shield', { volume: 0.65, rate: 0.85 });
+          spawnPopup(noroAnchor, '🛡️ BLOCKED!', '#5DA9E9');
+          playerEl.setState('17_try_again');
+          setBanner(`<strong>Shield blocked Smogblot!</strong> ${currentQ.explain}`, 'warn');
+        } else {
+          noroHp = Math.max(0, noroHp - rd.bossDmg);
+          triggerClass(noroAnchor, 'recoil', 440);
+          triggerClass(arena, 'shake-heavy', 460);
+          playSfx('bump', { volume: 0.45 });
+          setTimeout(() => playSfx('noro_whoa', { volume: 1.15 }), 120);
+          spawnPopup(noroAnchor, `-${rd.bossDmg} HP`, '#FF3B6B');
+          playerEl.setState('18_misconception');
+          setBanner(`<strong>Fog Strike!</strong> ${currentQ.explain}`, 'dx');
+        }
+        updateHUD();
+
+        if (noroHp <= 0) {
+          setTimeout(() => triggerGameOver(), 650);
+        } else {
+          setTimeout(() => {
+            playerEl.setState(surgeArmed ? '08_insight' : '02_idle');
+            smogEl.setState(smogHp <= maxSmogHp * 0.5 ? '06_fog_cast' : '02_lurk');
+            turnNum++;
+            nextTurn();
+          }, 1750);
+        }
+      }
+    }
+
+    function completeRound() {
+      const isFinal = roundIdx >= ROUNDS.length - 1;
+      playerEl.setYaw(0);
+      playerEl._controller?.setTravelMotion({ active: false });
+      playerEl.setState(isFinal ? '05_mastery' : '15_applause');
+      spawnReactionFountain(noroAnchor, ['⭐', '❤️', '👍', '✨']);
+      spawnArcadeCallout(noroAnchor, isFinal ? '🏆 CHAMPION!' : '✨ VICTORY!', 'crit');
+      playSfx('victory', { volume: 0.85 });
+      playSfx('noro_yay', { volume: 1.25 });
+      playVoice(isFinal ? 'vo_victory' : 'vo_level_clear', { delayMs: 1150 });
+
+      if (isFinal) {
+        try { window.parent.postMessage({ bayanSim: 'done' }, '*'); } catch (_) {}
+        modalTitle.textContent = 'Boss Smogblot Banished! 🏆';
+        modalBody.innerHTML = `You mastered Present Perfect, Past Simple time clues, and Sentence Repair with a final score of <strong>${score}</strong>!`;
+        modalBtn.textContent = 'Play Duel Again';
+      } else {
+        modalTitle.textContent = `${ROUNDS[roundIdx].title} Cleared! ⭐`;
+        modalBody.innerHTML = `Smogblot retreated! Score: <strong>${score}</strong>. Ready for <strong>${ROUNDS[roundIdx + 1].title}</strong>?`;
+        modalBtn.textContent = `Start Round ${roundIdx + 2}`;
+      }
+      overlay.classList.remove('hidden');
+    }
+
+    function triggerGameOver() {
+      playSfxThenVoice('gameover', { volume: 0.9 }, 'vo_game_over', 80);
+      playerEl.setState('19_oops');
+      smogEl.setState('04_taunt');
+
+      // Noro retreats smoothly upward out of the screen before Game Over modal
+      const start = performance.now();
+      const dur = 760;
+      function flyUp(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const ease = p * p * p;
+        playerEl.style.transform = `translateY(${(-260 * ease).toFixed(1)}px) scale(${(1 - p * 0.28).toFixed(2)})`;
+        playerEl.style.opacity = String(Math.max(0, 1 - Math.max(0, (p - 0.55) / 0.45)));
+        if (p < 1) {
+          requestAnimationFrame(flyUp);
+        } else {
+          const recap = missedNotes.length ? `<br><br><strong>Quick review:</strong> ${missedNotes.slice(-2).join('<br>')}` : '';
+          modalTitle.textContent = 'Noro Retreated — Try Again! 💡';
+          modalBody.innerHTML = `Smogblot won this round.${recap}`;
+          modalBtn.textContent = `Retry Round ${roundIdx + 1}`;
+          overlay.classList.remove('hidden');
+        }
+      }
+      requestAnimationFrame(flyUp);
+    }
+
+    // ── Tactical Power Buttons ──
+    pwrSurgeBtn.addEventListener('click', () => {
+      if (inputLocked || powerCharges <= 0 || surgeArmed) return;
+      powerCharges--;
+      surgeArmed = true;
+      playSfx('chime', { volume: 0.85, rate: 1.18 });
+      spawnPopup(noroAnchor, '⚡ 2× SURGE!', '#D4B46C');
+      playerEl.setState('08_insight');
+      updateHUD();
+    });
+    pwrShieldBtn.addEventListener('click', () => {
+      if (inputLocked || powerCharges <= 0 || hasShield) return;
+      powerCharges--;
+      hasShield = true;
+      playSfx('shield', { volume: 0.9 });
+      spawnPopup(noroAnchor, '🛡️ SHIELD ON!', '#5DA9E9');
+      updateHUD();
+    });
+    pwrHealBtn.addEventListener('click', () => {
+      if (inputLocked || powerCharges <= 0 || noroHp >= MAX_NORO_HP) return;
+      powerCharges--;
+      noroHp = Math.min(MAX_NORO_HP, noroHp + 25);
+      playSfx('heal', { volume: 0.85 });
+      playSfx('noro_woohoo', { volume: 1.2 });
+      spawnArcadeCallout(noroAnchor, '❤️ +25 HEAL!', 'heal');
+      spawnReactionFountain(noroAnchor, ['❤️', '💖', '✨']);
+      playerEl.setState('13_giving_like');
+      setTimeout(() => { if (!inputLocked) playerEl.setState('02_idle'); }, 650);
+      updateHUD();
+    });
+
+    // Keyboard shortcuts 1-4
+    window.addEventListener('keydown', e => {
+      if (inputLocked) return;
+      const map = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 };
+      if (e.code in map) {
+        const btn = cardsHand.children[map[e.code]];
+        if (btn && !btn.disabled) btn.click();
+      }
+    });
+
+    // Voice Soundwave Loop
+    function animLoop(now) {
+      if (activeVoiceEl && !activeVoiceEl.paused) {
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 4 + 9 * (0.4 + 0.6 * Math.abs(Math.sin(now * 0.015 + i * 1.25)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
+      } else if (activeVoiceSrc && voiceAnalyser && voiceTimeData) {
+        voiceAnalyser.getByteTimeDomainData(voiceTimeData);
+        let sum = 0;
+        for (let i = 0; i < voiceTimeData.length; i++) {
+          const v = (voiceTimeData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.min(1, Math.sqrt(sum / voiceTimeData.length) * 4.0);
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => {
+          const h = 3.5 + rms * 10.5 * (0.55 + 0.45 * Math.abs(Math.sin(now * 0.014 + i * 1.3)));
+          bar.style.height = `${h.toFixed(1)}px`;
+        });
+      }
+      requestAnimationFrame(animLoop);
+    }
+    requestAnimationFrame(animLoop);
+
+    // ── Full-Screen Mode Controller ──
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    let fsMode = true;
+    function isNativeFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function requestNativeFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch (_) {}
+    }
+    function exitNativeFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) {}
+    }
+    function syncFullscreenBtn() {
+      document.documentElement.classList.toggle('fs-mode', fsMode);
+      btnFullscreen.classList.toggle('fs-active', fsMode);
+      btnFullscreen.textContent = fsMode ? '⤡ Exit Full Screen' : '⤢ Full Screen';
+    }
+    btnFullscreen.addEventListener('click', () => {
+      fsMode = !fsMode;
+      if (fsMode) requestNativeFullscreen();
+      else if (isNativeFullscreen()) exitNativeFullscreen();
+      syncFullscreenBtn();
+    });
+    const onFsChange = () => {
+      if (!isNativeFullscreen() && fsMode && document.visibilityState === 'visible') {
+        fsMode = false;
+        syncFullscreenBtn();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
+    window.addEventListener('pointerdown', () => { unlockAudio(); }, { once: true });
+    window.addEventListener('keydown', () => { unlockAudio(); }, { once: true });
+
+    modalBtn.addEventListener('click', async () => {
+      if (fsMode && !isNativeFullscreen()) requestNativeFullscreen();
+      await preloadSfx();
+      overlay.classList.add('hidden');
+      const txt = modalBtn.textContent;
+      if (txt.includes('Again')) { score = 0; streak = 0; startRound(0); }
+      else if (txt.includes('Round 2')) startRound(1);
+      else if (txt.includes('Round 3')) startRound(2);
+      else startRound(roundIdx);
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', async () => {
+      await preloadSfx();
+      overlay.classList.add('hidden');
+      streak = 0;
+      startRound(roundIdx);
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? '🔊 Audio' : '🔇 Muted';
+      if (!soundOn) stopVoice();
+      else preloadSfx();
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', e => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      e.currentTarget.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+    });
+
+    syncFullscreenBtn();
+    updateHUD();
+  </script>
+</body>
+</html>

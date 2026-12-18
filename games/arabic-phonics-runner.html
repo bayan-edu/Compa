@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light" class="fs-mode">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سباق أصوات الحروف مع نورو — ١٢ مستوى</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --surface-2: #EBF0F7;
+      --border: #D5DFEC;
+      --text: #0D2747;
+      --muted: #556982;
+      --teal: #40B4B4;
+      --cyan: #5EF2DF;
+      --gold: #D4B46C;
+      --plum: #8E5CA0;
+      --ok: #138A6E;
+      --warn: #C98A1B;
+    }
+    html[data-theme="dark"] {
+      --bg: #081220;
+      --surface: #0F1E34;
+      --surface-2: #162B49;
+      --border: #254068;
+      --text: #ECF3FC;
+      --muted: #93A8C4;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Alexandria', 'Readex Pro', 'Noto Sans Arabic', 'Tahoma', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 20px;
+      transition: background 200ms ease, color 200ms ease;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* HUD */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 9px 15px;
+      box-shadow: 0 8px 24px rgba(13, 39, 71, 0.06);
+    }
+    .hud-title { display: flex; flex-direction: column; gap: 2px; }
+    .hud-title h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .hud-title p { margin: 0; font-size: 12px; color: var(--muted); }
+    .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-pill.surge { background: #E6F6F2; border-color: #67BFA9; color: #0D4B3B; box-shadow: 0 0 12px rgba(94, 242, 223, 0.4); }
+    .stat-pill.breeze-on { background: #FFF6D6; border-color: #FFD000; color: #7A4B00; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--teal); }
+    .icon-btn.fs-active { background: #184478; color: #FFFFFF; border-color: #184478; }
+    .icon-btn.fs-active:hover { background: #215796; border-color: #5EF2DF; }
+
+    /* Coach & Replay Sound Bar */
+    .dx-bar {
+      min-height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dx-bar[data-tone="ok"] { background: #E6F6F2; border-color: #67BFA9; color: #0D4B3B; }
+    .dx-bar[data-tone="dx"] { background: #F4ECF6; border-color: #B68AC2; color: #5B2E6B; }
+    .dx-bar[data-tone="warn"] { background: #FDF3DB; border-color: #E2B857; color: #5C3D06; }
+    html[data-theme="dark"] .dx-bar[data-tone="ok"] { background: #10332C; color: #D6F5EC; border-color: #2A7E6B; }
+    html[data-theme="dark"] .dx-bar[data-tone="dx"] { background: #2C1E33; color: #F0E6F5; border-color: #7E568B; }
+
+    .coach-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(24, 68, 120, 0.08);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .coach-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+    .coach-bars i { display: block; width: 3px; height: 4px; border-radius: 2px; background: var(--teal); transition: height 60ms linear; }
+    .coach-pill.speaking { background: #E6F6F2; color: #0D4B3B; box-shadow: 0 0 0 1.5px #67BFA9; }
+
+    .replay-btn {
+      border: 2px solid #40B4B4;
+      background: linear-gradient(135deg, #184478, #0E6E78);
+      color: #FFFFFF;
+      font-family: inherit;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(24, 68, 120, 0.28);
+      transition: transform 120ms ease, box-shadow 160ms ease;
+      flex-shrink: 0;
+    }
+    .replay-btn:hover { transform: scale(1.04); box-shadow: 0 6px 18px rgba(94, 242, 223, 0.45); }
+    .replay-btn:active { transform: scale(0.95); }
+    .replay-btn.pulse { animation: replayPulse 0.9s ease-in-out 2; }
+    @keyframes replayPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(94, 242, 223, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(94, 242, 223, 0); }
+    }
+
+    /* Full-Screen Mode */
+    .stage-frame { width: 100%; display: flex; align-items: center; justify-content: center; }
+    html.fs-mode, html.fs-mode body { height: 100dvh; min-height: 100dvh; overflow: hidden; padding: 0; }
+    html.fs-mode .shell { max-width: none; width: 100vw; height: 100dvh; padding: 8px 12px 10px; gap: 6px; }
+    html.fs-mode .hud { padding: 6px 14px; border-radius: 14px; gap: 8px; }
+    html.fs-mode .hud-title h1 { font-size: 14.5px; }
+    html.fs-mode .hud-title p { display: none; }
+    html.fs-mode .dx-bar { min-height: 36px; padding: 5px 12px; font-size: 13px; border-radius: 12px; }
+    html.fs-mode .stage-frame { flex: 1 1 auto; min-height: 0; width: 100%; }
+    html.fs-mode .arena-wrap { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 18px; }
+
+    /* Arena */
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 520px;
+      background: #EBF5F8 url('./assets/luminous-sanctuary-bg.webp') center / cover no-repeat;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(13, 39, 71, 0.14);
+      touch-action: manipulation;
+    }
+    .arena-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 26, 48, 0.15) 0%, rgba(10, 26, 48, 0.04) 50%, rgba(10, 26, 48, 0.22) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Live Letter Mastery Strip at Top of Skyway */
+    .mastery-strip {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(64, 180, 180, 0.55);
+      box-shadow: 0 6px 18px rgba(13, 39, 71, 0.14);
+      max-width: 94%;
+    }
+    html[data-theme="dark"] .mastery-strip { background: rgba(15, 30, 52, 0.88); }
+    .m-chip {
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      font-family: 'Noto Naskh Arabic', 'Alexandria', serif;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .m-chip.mastered {
+      background: linear-gradient(135deg, #E6F9F3, #FFF4C2);
+      border-color: #138A6E;
+      color: #0D4B3B;
+      box-shadow: 0 0 12px rgba(94, 242, 223, 0.6);
+      transform: scale(1.06);
+    }
+    .m-chip.retry {
+      border-color: #C38EE0;
+      background: #F4ECF6;
+      color: #6B3180;
+    }
+
+    /* Translucent Vertical Skyway */
+    .skyway {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: min(76%, 780px);
+      transform: translateX(-50%);
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(226, 246, 250, 0.44) 55%, rgba(255, 255, 255, 0.56));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-left: 3px solid rgba(94, 242, 223, 0.82);
+      border-right: 3px solid rgba(94, 242, 223, 0.82);
+      box-shadow: 0 0 36px rgba(13, 39, 71, 0.14);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .arena-wrap[data-world="1"] .skyway {
+      background: linear-gradient(180deg, rgba(255, 246, 226, 0.24), rgba(252, 232, 198, 0.44) 55%, rgba(255, 248, 232, 0.56));
+      border-left-color: rgba(212, 180, 108, 0.90);
+      border-right-color: rgba(212, 180, 108, 0.90);
+    }
+    .arena-wrap[data-world="2"] .skyway,
+    .arena-wrap[data-world="3"] .skyway {
+      background: linear-gradient(180deg, rgba(16, 34, 66, 0.46), rgba(22, 48, 88, 0.58) 55%, rgba(16, 34, 66, 0.68));
+      border-left-color: rgba(94, 242, 223, 0.85);
+      border-right-color: rgba(94, 242, 223, 0.85);
+    }
+    .road-stripes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(180deg, rgba(64, 180, 180, 0.14) 0 18px, transparent 18px 56px),
+        linear-gradient(90deg, transparent 33.1%, rgba(24, 68, 120, 0.12) 33.1% 33.5%, transparent 33.5% 66.5%, rgba(24, 68, 120, 0.12) 66.5% 66.9%, transparent 66.9%);
+      background-size: 100% 74px, 100% 100%;
+      background-position: 0 0, 0 0;
+    }
+
+    /* Clean Circular Glowing Icon Pickups & Smog Orbs (zero text clutter or gate overlap!) */
+    #objects-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .lane-obj {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 200ms ease, opacity 220ms ease;
+      animation: orbBob 2.2s ease-in-out infinite;
+    }
+    @keyframes orbBob {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -56%) scale(1.07); }
+    }
+    .lane-obj.good {
+      background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFE47A 58%, #FFB800 100%);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 22px rgba(255, 184, 0, 0.55), 0 0 18px rgba(255, 214, 70, 0.7);
+    }
+    .lane-obj.breeze {
+      background: radial-gradient(circle at 35% 30%, #FFFFFF, #9AF7EA 58%, #28B4B4 100%);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 22px rgba(64, 180, 180, 0.55), 0 0 18px rgba(94, 242, 223, 0.72);
+    }
+    .lane-obj.smog-cloud {
+      background: radial-gradient(circle at 35% 30%, #7C4B9E, #3E2154 62%, #1D1029 100%);
+      border: 2.5px solid #C38EE0;
+      box-shadow: 0 8px 22px rgba(45, 18, 62, 0.65), 0 0 16px rgba(162, 92, 204, 0.62);
+    }
+    .lane-obj.collected { opacity: 0 !important; transform: translate(-50%, -50%) scale(1.5) !important; pointer-events: none; animation: none; }
+
+    /* Drifting Dark-Purple Smoke Puffs Shed by Smogblot */
+    .smog-smoke-puff {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 52, 128, 0.72) 0%, rgba(42, 22, 58, 0.42) 58%, transparent 80%);
+      filter: blur(4px);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Horizontal Letter Blocker Gates + Late-Answer Smogblot Fog Veil! */
+    #gates-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    .gate-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 86px;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 10px;
+      padding: 0 12px;
+      pointer-events: auto;
+      transition: opacity 260ms ease;
+    }
+    .gate-row.is-active .gate-block:not(.vanished):not(.wrong-hit) {
+      box-shadow: 0 10px 26px rgba(13, 39, 71, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.94), 0 0 0 3px rgba(94, 242, 223, 0.78);
+    }
+    .gate-row.passed { pointer-events: none; }
+
+    /* Translucent Purple Fog Veil cast over letters if the player is late! */
+    .gate-fog-veil {
+      position: absolute;
+      inset: -12px 2px;
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 25% 50%, rgba(78, 36, 108, 0.76) 0%, rgba(44, 22, 66, 0.62) 55%, transparent 90%),
+        radial-gradient(ellipse at 75% 50%, rgba(92, 44, 126, 0.76) 0%, rgba(46, 24, 68, 0.60) 55%, transparent 90%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 650ms ease, transform 650ms ease;
+      z-index: 4;
+    }
+    .gate-row.fogged .gate-fog-veil {
+      opacity: 0.92;
+      transform: scale(1);
+    }
+
+    .gate-block {
+      position: relative;
+      flex: 1 1 0%;
+      height: 100%;
+      border-radius: 18px;
+      border: 2.5px solid #4F9FB0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF4FB 60%, #D6EAF6 100%);
+      color: #0D2747;
+      font-family: 'Noto Naskh Arabic', 'Alexandria', 'Tahoma', serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(13, 39, 71, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+      transition: transform 140ms ease, opacity 240ms ease, background 180ms ease, border-color 180ms ease;
+      overflow: hidden;
+    }
+    .gate-block:hover:not(:disabled) { transform: translateY(-3px) scale(1.025); border-color: #184478; }
+    .gate-block:active:not(:disabled) { transform: scale(0.96); }
+    .arena-wrap[data-world="2"] .gate-block,
+    .arena-wrap[data-world="3"] .gate-block,
+    html[data-theme="dark"] .gate-block {
+      background: linear-gradient(180deg, #1E3B63 0%, #142B4B 60%, #0E213C 100%);
+      border-color: #5EF2DF;
+      color: #FFFFFF;
+    }
+    .ar-letter { font-size: clamp(32px, 4.2vw, 48px); font-weight: 800; line-height: 1.1; padding-top: 4px; }
+    .ar-pic { font-size: clamp(28px, 3.4vw, 38px); line-height: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.14)); }
+
+    /* Vanish cleanly when correct block is clicked! */
+    .gate-block.vanished {
+      opacity: 0 !important;
+      transform: scale(0.62) !important;
+      pointer-events: none;
+    }
+    .gate-block.wrong-hit {
+      background: #F4ECF6 !important;
+      border-color: #8E5CA0 !important;
+      color: #5B2E6B !important;
+      animation: blockShake 320ms ease;
+    }
+    @keyframes blockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* Ascending Golden Star with Correct Letter Inside! */
+    .star-flyer {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 22px rgba(255, 208, 0, 0.92));
+    }
+    .star-flyer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .star-flyer-letter {
+      position: relative;
+      z-index: 2;
+      font-family: 'Noto Naskh Arabic', 'Alexandria', serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: #0D2747;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+      padding-top: 4px;
+    }
+
+    /* Characters & FX */
+    #fx-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; overflow: visible; }
+    #player { position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; will-change: transform, opacity; }
+    #smogblot { position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; will-change: transform, opacity; transition: opacity 280ms ease; }
+
+    .reward-pop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFFFFF, #E6F9F3);
+      border: 2.5px solid #138A6E;
+      color: #0D4B3B;
+      font-size: 17px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(13, 39, 71, 0.24);
+      pointer-events: none;
+      z-index: 12;
+      animation: rewardFloat 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rewardFloat {
+      0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.55); }
+      25%  { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+      78%  { opacity: 1; transform: translate(-50%, -95%) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); }
+    }
+
+    /* Mastery Map Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 21, 37, 0.62);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.32);
+      max-height: 92%;
+      overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .worlds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; text-align: right; }
+    @media (max-width: 600px) { .worlds-grid { grid-template-columns: 1fr; } }
+    .world-box { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 12px; }
+    .world-head { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+    .lv-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lv-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      border-radius: 12px;
+      padding: 7px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 120ms ease, border-color 140ms ease;
+    }
+    .lv-card:hover { transform: translateY(-2px); border-color: #40B4B4; }
+    .lv-card.current { border-color: #184478; background: #E6F6F2; color: #0D4B3B; }
+    .lv-num { font-size: 12px; font-weight: 800; }
+    .lv-sample { font-size: 11px; color: var(--muted); }
+    .lv-stars { font-size: 11px; letter-spacing: 1px; }
+    .primary-btn {
+      background: #184478;
+      color: #FFFFFF;
+      font-family: inherit;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 28px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #215796; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hud">
+      <div class="hud-title">
+        <h1>سباق أصوات الحروف مع نورو — ٢٨ حرفاً × ٣ حركات</h1>
+        <p>استمع للصوت، اضغط على الحرف الصحيح ليصعد في نجمة ذهبية، وأتقن كل حروف المستوى!</p>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="stat-level">المستوى ١ / ١٢</span>
+        <span class="stat-pill" id="stat-mastery">✓ ٠ / ٩</span>
+        <span class="stat-pill" id="stat-breeze" style="display:none">☀️ نسمة نور</span>
+        <span class="stat-pill" id="stat-streak">🔥 ٠</span>
+        <span class="stat-pill" id="stat-score">⭐ ٠</span>
+        <button class="icon-btn" id="btn-map">🗺️ المراحل</button>
+        <button class="icon-btn" id="btn-sound">🔊 الصوت</button>
+        <button class="icon-btn" id="btn-theme">🌙 داكن</button>
+        <button class="icon-btn fs-active" id="btn-fullscreen">⤡ خروج من ملء الشاشة</button>
+      </div>
+    </header>
+
+    <div class="dx-bar" id="dx-bar" data-tone="neutral">
+      <span class="coach-pill" id="coach-pill">
+        <span>المعلمة</span>
+        <span class="coach-bars" id="coach-bars"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span id="dx-text" style="flex:1">استمع لصوت الحرف واضغط على الحاجز الصحيح — المسار يكرر أي حرف أخطأت فيه حتى تتقنه!</span>
+      <button class="replay-btn" id="btn-replay" title="أعد سماع الصوت (المسافة)">🔊 أعد الصوت</button>
+    </div>
+
+    <div class="stage-frame">
+      <div class="arena-wrap" id="arena" data-world="0">
+        <div class="arena-scrim"></div>
+        <div class="mastery-strip" id="mastery-strip"></div>
+
+        <div class="skyway" id="skyway">
+          <div class="road-stripes" id="road-stripes"></div>
+          <div id="objects-layer"></div>
+          <div id="gates-layer"></div>
+          <svg id="fx-svg"></svg>
+          <luminous-sprite id="player" state="02_idle" motion-style="energetic" size="92"></luminous-sprite>
+          <smogblot-rival id="smogblot" state="02_lurk" motion-style="heavy" size="96"></smogblot-rival>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div class="modal">
+            <h2 id="modal-title">🗺️ خريطة أصوات الحروف (١٢ مستوى)</h2>
+            <p id="modal-body">اختر العالم والمستوى الذي تريد التدرب عليه — لن ينتهي المستوى حتى تتقن كل الأصوات بإجابة صحيحة!</p>
+            <div class="worlds-grid" id="worlds-grid"></div>
+            <button class="primary-btn" id="modal-btn">ابدأ المستوى ١</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../dist/compa.scorm.js"></script>
+  <script src="./assets/smogblot.scorm.js"></script>
+  <script>
+    // ── Strictly Audited 28 Arabic Letters: Every Fatha Picture Word Starts with Pure Fatha (ـَ)! ──
+    const LETTERS = [
+      { id:'alif',  f:'أَ', k:'إِ', d:'أُ', pic:'🐇', fWord:'أَرْنب',  kPic:'🪡', kWord:'إِبْرَة',  dPic:'👂', dWord:'أُذُن',    sib:['ل','ك','ع'] },
+      { id:'ba',    f:'بَ', k:'بِ', d:'بُ', pic:'🦆', fWord:'بَطّة',   kPic:'🍉', kWord:'بِطِّيخ',  dPic:'🍊', dWord:'بُرْتُقال', sib:['ت','ث','ن'] },
+      { id:'ta',    f:'تَ', k:'تِ', d:'تُ', pic:'🌴', fWord:'تَمْر',   kPic:'🐊', kWord:'تِمْساح',  dPic:'🍎', dWord:'تُفّاح',   sib:['ب','ث','ن'] },
+      { id:'tha',   f:'ثَ', k:'ثِ', d:'ثُ', pic:'🦊', fWord:'ثَعْلب',  kPic:'👗', kWord:'ثِياب',    dPic:'🐍', dWord:'ثُعْبان',  sib:['ب','ت','ش'] },
+      { id:'jim',   f:'جَ', k:'جِ', d:'جُ', pic:'🐪', fWord:'جَمَل',   kPic:'🌉', kWord:'جِسْر',    dPic:'🧀', dWord:'جُبْن',    sib:['ح','خ','ع'] },
+      { id:'ha',    f:'حَ', k:'حِ', d:'حُ', pic:'🕊️', fWord:'حَمامة',  kPic:'🐴', kWord:'حِصان',    dPic:'🐋', dWord:'حُوت',     sib:['ج','خ','ع'] },
+      { id:'kha',   f:'خَ', k:'خِ', d:'خُ', pic:'🐑', fWord:'خَروف',   kPic:'🥒', kWord:'خِيار',    dPic:'🍞', dWord:'خُبْز',    sib:['ج','ح','غ'] },
+      { id:'dal',   f:'دَ', k:'دِ', d:'دُ', pic:'🐔', fWord:'دَجاجة',  kPic:'🐓', kWord:'دِيك',     dPic:'🐻', dWord:'دُبّ',     sib:['ذ','ر','و'] },
+      { id:'dhal',  f:'ذَ', k:'ذِ', d:'ذُ', pic:'🪙', fWord:'ذَهَب',   kPic:'🐺', kWord:'ذِئْب',    dPic:'🌽', dWord:'ذُرَة',    sib:['د','ز','ر'] },
+      { id:'ra',    f:'رَ', k:'رِ', d:'رُ', pic:'🏖️', fWord:'رَمْل',   kPic:'🪶', kWord:'رِيشَة',   dPic:'🍒', dWord:'رُمّان',   sib:['ز','د','و'] },
+      { id:'zay',   f:'زَ', k:'زِ', d:'زُ', pic:'🦒', fWord:'زَرافة',  kPic:'🔘', kWord:'زِرّ',     dPic:'💐', dWord:'زُهور',    sib:['ر','ذ','ن'] },
+      { id:'sin',   f:'سَ', k:'سِ', d:'سُ', pic:'🐟', fWord:'سَمَكة',  kPic:'🐿️', kWord:'سِنْجاب',  dPic:'🐢', dWord:'سُلَحْفاة', sib:['ش','ص','ث'] },
+      { id:'shin',  f:'شَ', k:'شِ', d:'شُ', pic:'☀️', fWord:'شَمْس',   kPic:'⛵', kWord:'شِراع',    dPic:'🪟', dWord:'شُبّاك',   sib:['س','ث','ض'] },
+      { id:'sad',   f:'صَ', k:'صِ', d:'صُ', pic:'🚀', fWord:'صَاروخ',  kPic:'🥣', kWord:'صِينِيَّة', dPic:'📦', dWord:'صُنْدوق',  sib:['ض','س','ط'] },
+      { id:'dad',   f:'ضَ', k:'ضِ', d:'ضُ', pic:'🔦', fWord:'ضَوء',    kPic:'🐸', kWord:'ضِفْدَع',  dPic:'👮', dWord:'ضُبّاط',   sib:['ص','ظ','د'] },
+      { id:'taa',   f:'طَ', k:'طِ', d:'طُ', pic:'✈️', fWord:'طَائرة',  kPic:'👶', kWord:'طِفْل',    dPic:'🐦', dWord:'طُيور',    sib:['ظ','ص','ت'] },
+      { id:'dhaa',  f:'ظَ', k:'ظِ', d:'ظُ', pic:'✉️', fWord:'ظَرْف',   kPic:'👤', kWord:'ظِلّ',     dPic:'💅', dWord:'ظُفْر',    sib:['ط','ض','ذ'] },
+      { id:'ayn',   f:'عَ', k:'عِ', d:'عُ', pic:'🍯', fWord:'عَسَل',   kPic:'🍇', kWord:'عِنَب',    dPic:'🐦', dWord:'عُصْفور',  sib:['غ','ح','أ'] },
+      { id:'ghayn', f:'غَ', k:'غِ', d:'غُ', pic:'☁️', fWord:'غَيْمة',  kPic:'🦌', kWord:'غِزْلان',  dPic:'🐦‍⬛', kWord2:'', dWord:'غُراب', sib:['ع','خ','ف'] },
+      { id:'fa',    f:'فَ', k:'فِ', d:'فُ', pic:'🦋', fWord:'فَراشة',  kPic:'🐘', kWord:'فِيل',     dPic:'🍄', dWord:'فُطْر',    sib:['ق','غ','ب'] },
+      { id:'qaf',   f:'قَ', k:'قِ', d:'قُ', pic:'🌙', fWord:'قَمَر',   kPic:'🐱', kWord:'قِطّ',     dPic:'🦔', dWord:'قُنْفُذ',  sib:['ف','ك','ن'] },
+      { id:'kaf',   f:'كَ', k:'كِ', d:'كُ', pic:'🐶', fWord:'كَلب',    kPic:'📖', kWord:'كِتاب',    dPic:'⚽', dWord:'كُرَة',    sib:['ق','ل','د'] },
+      { id:'lam',   f:'لَ', k:'لِ', d:'لُ', pic:'🍋', fWord:'لَيمون',  kPic:'👅', kWord:'لِسان',    dPic:'🧸', dWord:'لُعْبَة',  sib:['أ','ك','ن'] },
+      { id:'mim',   f:'مَ', k:'مِ', d:'مُ', pic:'🍌', fWord:'مَوز',    kPic:'🔑', kWord:'مِفْتاح',  dPic:'🔺', dWord:'مُثَلَّث', sib:['ن','هـ','و'] },
+      { id:'nun',   f:'نَ', k:'نِ', d:'نُ', pic:'🐝', fWord:'نَحلة',   kPic:'🐯', kWord:'نِمْر',    dPic:'✨', dWord:'نُجوم',    sib:['ب','ت','ذ'] },
+      { id:'haa',   f:'هَـ', k:'هِـ', d:'هُـ', pic:'🎁', fWord:'هَدية', kPic:'🌙', kWord:'هِلال',   dPic:'🐦', dWord:'هُدْهُد',  sib:['ح','م','و'] },
+      { id:'waw',   f:'وَ', k:'وِ', d:'وُ', pic:'🌹', fWord:'وَردة',   kPic:'🛏️', kWord:'وِسادَة',  dPic:'🌹', dWord:'وُرود',    sib:['ر','د','ف'] },
+      { id:'ya',    f:'يَ', k:'يِ', d:'يُ', pic:'✋', fWord:'يَد',     kPic:'💴', kWord:'يِنّ',     dPic:'⚓', dWord:'يُخوت',    sib:['ب','ن','ت'] },
+    ];
+    const BY_ID = Object.fromEntries(LETTERS.map(l => [l.id, l]));
+    const BY_BASE = Object.fromEntries(LETTERS.map(l => [l.f.replace(/[َُِ]/g,''), l]));
+
+    const WORLDS = [
+      { id: 0, name: 'العالم ١: عالم الفَتْحة (ـَ)', bg: './assets/luminous-sanctuary-bg.webp', icon: '🌱' },
+      { id: 1, name: 'العالم ٢: عالم الكَسْرة (ـِ)', bg: './assets/golden-citadel-bg.webp',      icon: '☀️' },
+      { id: 2, name: 'العالم ٣: عالم الضَّمّة (ـُ)', bg: './assets/starlit-observatory-bg.webp', icon: '🌙' },
+      { id: 3, name: 'العالم ٤: تحدي الحركات الثلاث', bg: './assets/starlit-observatory-bg.webp', icon: '🏆' },
+    ];
+
+    const G1 = LETTERS.slice(0, 9).map(l => l.id);
+    const G2 = LETTERS.slice(9, 18).map(l => l.id);
+    const G3 = LETTERS.slice(18, 28).map(l => l.id);
+
+    const LEVELS = [
+      { world: 0, title: 'المستوى ١ — الفتحة (أَ – ذَ)',     sample: 'أَ 🐇.. ذَ', mode: 'f', showPic: true,  useSibs: false, speed: 68, fogDelayMs: 4800, hazards: false, ids: G1 },
+      { world: 0, title: 'المستوى ٢ — الفتحة (رَ – عَ)',     sample: 'رَ 🏖️.. عَ', mode: 'f', showPic: true,  useSibs: false, speed: 72, fogDelayMs: 4500, hazards: false, ids: G2 },
+      { world: 0, title: 'المستوى ٣ — الفتحة (غَ – يَ)',     sample: 'غَ .. يَ',   mode: 'f', showPic: false, useSibs: true,  speed: 76, fogDelayMs: 4200, hazards: true,  ids: G3 },
+      { world: 1, title: 'المستوى ٤ — الكسرة (إِ – ذِ)',     sample: 'إِ .. ذِ',   mode: 'k', showPic: false, useSibs: true,  speed: 78, fogDelayMs: 4200, hazards: true,  ids: G1 },
+      { world: 1, title: 'المستوى ٥ — الكسرة (رِ – عِ)',     sample: 'رِ .. عِ',   mode: 'k', showPic: false, useSibs: true,  speed: 82, fogDelayMs: 4000, hazards: true,  ids: G2 },
+      { world: 1, title: 'المستوى ٦ — الكسرة (غِ – يِ)',     sample: 'غِ .. يِ',   mode: 'k', showPic: false, useSibs: true,  speed: 84, fogDelayMs: 3800, hazards: true,  ids: G3 },
+      { world: 2, title: 'المستوى ٧ — الضمة (أُ – ذُ)',      sample: 'أُ .. ذُ',   mode: 'd', showPic: false, useSibs: true,  speed: 86, fogDelayMs: 3800, hazards: true,  ids: G1 },
+      { world: 2, title: 'المستوى ٨ — الضمة (رُ – عُ)',      sample: 'رُ .. عُ',   mode: 'd', showPic: false, useSibs: true,  speed: 88, fogDelayMs: 3600, hazards: true,  ids: G2 },
+      { world: 2, title: 'المستوى ٩ — الضمة (غُ – يُ)',      sample: 'غُ .. يُ',   mode: 'd', showPic: false, useSibs: true,  speed: 90, fogDelayMs: 3500, hazards: true,  ids: G3 },
+      { world: 3, title: 'المستوى ١٠ — الحركات الثلاث (أ–ذ)', sample: 'بَ | بِ | بُ', mode: 'mix', showPic: false, useSibs: false, speed: 88, fogDelayMs: 3600, hazards: true, ids: G1 },
+      { world: 3, title: 'المستوى ١١ — الحركات الثلاث (ر–ع)', sample: 'سَ | سِ | سُ', mode: 'mix', showPic: false, useSibs: false, speed: 92, fogDelayMs: 3400, hazards: true, ids: G2 },
+      { world: 3, title: 'المستوى ١٢ — تحدي الأبطال (غ–ي)',   sample: 'مَ | مِ | مُ', mode: 'mix', showPic: false, useSibs: false, speed: 96, fogDelayMs: 3200, hazards: true, ids: G3 },
+    ];
+
+    const SFX_URLS = {
+      shatter:     './assets/sfx/runner_shatter.mp3',
+      chime:       './assets/sfx/runner_chime.mp3',
+      powerup:     './assets/sfx/runner_powerup.mp3',
+      shield:      './assets/sfx/runner_shield.mp3',
+      laser:       './assets/sfx/laser_beam.mp3',
+      wrong:       './assets/sfx/runner_wrong.mp3',
+      victory:     './assets/sfx/runner_victory.mp3',
+      chuckle:     './assets/sfx/smog_chuckle.mp3',
+      smogoof:     './assets/sfx/smog_oof.mp3',
+      smognooo:    './assets/sfx/smog_nooo.mp3',
+      noro_yes:    './assets/sfx/noro_yes.mp3',
+      noro_woohoo: './assets/sfx/noro_woohoo.mp3',
+      noro_yay:    './assets/sfx/noro_yay.mp3',
+    };
+    const INLINE_VO_AR = /*__INLINE_VO_AR__*/ null;
+    const VO_URLS = INLINE_VO_AR || {
+      ar_intro:       './assets/vo_ar/ar_intro.mp3',
+      ar_level_clear: './assets/vo_ar/ar_level_clear.mp3',
+      ar_victory:     './assets/vo_ar/ar_victory.mp3',
+      ar_try_again:   './assets/vo_ar/ar_try_again.mp3',
+    };
+    if (!INLINE_VO_AR) {
+      for (const l of LETTERS) {
+        VO_URLS['f_' + l.id] = `./assets/vo_ar/f_${l.id}.mp3`;
+        VO_URLS['k_' + l.id] = `./assets/vo_ar/k_${l.id}.mp3`;
+        VO_URLS['d_' + l.id] = `./assets/vo_ar/d_${l.id}.mp3`;
+        VO_URLS['fw_' + l.id] = `./assets/vo_ar/fw_${l.id}.mp3`;
+        VO_URLS['kw_' + l.id] = `./assets/vo_ar/kw_${l.id}.mp3`;
+        VO_URLS['dw_' + l.id] = `./assets/vo_ar/dw_${l.id}.mp3`;
+      }
+    }
+
+    // ── Dual-Mode Audio Engine ──
+    let audioCtx = null, voiceAnalyser = null, voiceTimeData = null;
+    let activeVoiceSrc = null, activeVoiceEl = null, voiceDelayTimer = null;
+    let soundOn = true;
+    const sfxBuffers = {}, voBuffers = {};
+    let sfxLoadingPromise = null, useHtmlAudioFallback = false;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && !voiceAnalyser) {
+        voiceAnalyser = audioCtx.createAnalyser();
+        voiceAnalyser.fftSize = 256;
+        voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
+        voiceAnalyser.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+    async function unlockAudio() {
+      const ctx = ensureAudioCtx();
+      if (ctx && ctx.state === 'suspended') { try { await ctx.resume(); } catch (_) {} }
+      return ctx;
+    }
+    async function decodeUrl(ctx, url) {
+      let buf;
+      if (url.startsWith('data:')) {
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        buf = bytes.buffer;
+      } else {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        buf = await res.arrayBuffer();
+      }
+      return await ctx.decodeAudioData(buf.slice(0));
+    }
+    async function preloadSfx() {
+      const ctx = await unlockAudio();
+      if (!ctx) { useHtmlAudioFallback = true; return; }
+      if (sfxLoadingPromise) return sfxLoadingPromise;
+      sfxLoadingPromise = (async () => {
+        const jobs = [
+          ...Object.entries(SFX_URLS).map(async ([k, u]) => {
+            if (sfxBuffers[k]) return;
+            try { sfxBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+          ...Object.entries(VO_URLS).map(async ([k, u]) => {
+            if (voBuffers[k]) return;
+            try { voBuffers[k] = await decodeUrl(ctx, u); } catch (_) { useHtmlAudioFallback = true; }
+          }),
+        ];
+        await Promise.allSettled(jobs);
+      })().finally(() => { sfxLoadingPromise = null; });
+      return sfxLoadingPromise;
+    }
+    function stopVoice() {
+      if (voiceDelayTimer) { clearTimeout(voiceDelayTimer); voiceDelayTimer = null; }
+      if (activeVoiceSrc) { try { activeVoiceSrc.stop(); } catch (_) {} activeVoiceSrc = null; }
+      if (activeVoiceEl) { try { activeVoiceEl.pause(); activeVoiceEl.currentTime = 0; } catch (_) {} activeVoiceEl = null; }
+      coachPill?.classList.remove('speaking');
+      coachBars.forEach(b => b.style.height = '4px');
+    }
+    function playVoice(key, { delayMs = 0, volume = 1.35, onDone = null } = {}) {
+      if (!soundOn || !VO_URLS[key]) {
+        if (onDone) setTimeout(onDone, delayMs + 250);
+        return;
+      }
+      stopVoice();
+      const fire = async () => {
+        if (!soundOn) { if (onDone) onDone(); return; }
+        const url = VO_URLS[key];
+        let doneFired = false;
+        const finish = () => {
+          if (doneFired) return;
+          doneFired = true;
+          coachPill?.classList.remove('speaking');
+          coachBars.forEach(b => b.style.height = '4px');
+          if (onDone) onDone();
+        };
+        try {
+          const ctx = await unlockAudio();
+          const buffer = voBuffers[key];
+          if (ctx && buffer && ctx.state === 'running') {
+            const src = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            src.buffer = buffer;
+            gain.gain.value = volume;
+            src.connect(gain).connect(voiceAnalyser || ctx.destination);
+            activeVoiceSrc = src;
+            src.onended = () => {
+              if (activeVoiceSrc === src) {
+                activeVoiceSrc = null;
+                finish();
+              }
+            };
+            src.start(0);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const el = new Audio(url);
+          el.volume = Math.min(1, volume);
+          activeVoiceEl = el;
+          const cleanup = () => {
+            if (activeVoiceEl === el) {
+              activeVoiceEl = null;
+              finish();
+            }
+          };
+          el.addEventListener('ended', cleanup);
+          el.addEventListener('error', cleanup);
+          el.play().catch(cleanup);
+        } catch (_) { finish(); }
+      };
+      if (delayMs > 0) voiceDelayTimer = setTimeout(fire, delayMs);
+      else fire();
+    }
+    function playSfx(name, { rate = 1.0, volume = 0.85 } = {}) {
+      if (!soundOn || !SFX_URLS[name]) return 0;
+      const url = SFX_URLS[name];
+      try {
+        const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const buffer = sfxBuffers[name];
+        if (ctx && buffer && ctx.state === 'running') {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = buffer;
+          src.playbackRate.value = rate;
+          gain.gain.value = volume;
+          src.connect(gain).connect(ctx.destination);
+          src.start(0);
+          return (buffer.duration / rate) * 1000;
+        }
+      } catch (_) {}
+      try {
+        const el = new Audio(url);
+        el.volume = Math.min(1, volume);
+        el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+        el.play().catch(() => {});
+      } catch (_) {}
+      return 380;
+    }
+
+    // ── DOM Refs ──
+    const arena = document.getElementById('arena');
+    const skyway = document.getElementById('skyway');
+    const roadStripes = document.getElementById('road-stripes');
+    const objectsLayer = document.getElementById('objects-layer');
+    const gatesLayer = document.getElementById('gates-layer');
+    const masteryStrip = document.getElementById('mastery-strip');
+    const fxSvg = document.getElementById('fx-svg');
+    const playerEl = document.getElementById('player');
+    const smogEl = document.getElementById('smogblot');
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const worldsGrid = document.getElementById('worlds-grid');
+    const modalBtn = document.getElementById('modal-btn');
+    const dxBar = document.getElementById('dx-bar');
+    const dxText = document.getElementById('dx-text');
+    const btnReplay = document.getElementById('btn-replay');
+    const coachPill = document.getElementById('coach-pill');
+    const coachBars = Array.from(document.querySelectorAll('#coach-bars i'));
+    const statLevel = document.getElementById('stat-level');
+    const statMastery = document.getElementById('stat-mastery');
+    const statBreeze = document.getElementById('stat-breeze');
+    const statStreak = document.getElementById('stat-streak');
+    const statScore = document.getElementById('stat-score');
+
+    // ── State ──
+    let levelIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let mistakesInLevel = 0;
+    let hasBreeze = false;
+    let slowUntil = 0;
+    let running = false;
+    let roadOffset = 0;
+    let lookBackUntil = 0;
+    let nextGlanceAt = 0;
+    let glanceSide = 1;
+    let stateResetTimer = null;
+
+    let gatesState = [];
+    let laneObjects = [];
+    let activeGateIdx = 0;
+    let gateSpacing = 320;
+    let masteredSet = new Set();
+    let retrySet = new Set();
+    let masteryChips = {};
+
+    const noro = { x: 320, targetX: 320, y: 420, vx: 0, recoilY: 0 };
+    const smog = { x: 84, targetX: 84, y: 98, reactUntil: 0, nextSmokeAt: 0, nextDropAt: 0, banished: false };
+
+    let savedStars = {};
+    try { savedStars = JSON.parse(localStorage.getItem('noro_ar_phonics_stars') || '{}'); } catch (_) {}
+    function saveStars(lvIdx, stars) {
+      savedStars[lvIdx] = Math.max(savedStars[lvIdx] || 0, stars);
+      try { localStorage.setItem('noro_ar_phonics_stars', JSON.stringify(savedStars)); } catch (_) {}
+    }
+
+    function toArNum(n) { return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function setBanner(html, tone = 'neutral') {
+      dxBar.dataset.tone = tone;
+      dxText.innerHTML = html;
+    }
+    function glanceBack(stateName = '02_idle', ms = 850, angleDeg = null) {
+      const now = performance.now();
+      glanceSide *= -1;
+      playerEl.setState(stateName);
+      playerEl.setYaw(angleDeg !== null ? angleDeg : glanceSide * 20);
+      lookBackUntil = now + ms;
+      nextGlanceAt = now + ms + 5200 + Math.random() * 2400;
+      if (stateResetTimer) clearTimeout(stateResetTimer);
+      stateResetTimer = setTimeout(() => { if (running) playerEl.setState('02_idle'); }, ms + 120);
+    }
+
+    function renderMasteryMap() {
+      worldsGrid.innerHTML = '';
+      WORLDS.forEach(w => {
+        const box = document.createElement('div');
+        box.className = 'world-box';
+        const lvs = LEVELS.map((lv, i) => ({ lv, i })).filter(x => x.lv.world === w.id);
+        box.innerHTML = `<div class="world-head"><span>${w.icon} ${w.name}</span></div><div class="lv-btns"></div>`;
+        const btns = box.querySelector('.lv-btns');
+        lvs.forEach(({ lv, i }) => {
+          const st = savedStars[i] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lv-card' + (i === levelIdx ? ' current' : '');
+          btn.innerHTML = `<span class="lv-num">المستوى ${toArNum(i + 1)}</span><span class="lv-sample">${lv.sample}</span><span class="lv-stars">${'⭐'.repeat(st) + '☆'.repeat(3 - st)}</span>`;
+          btn.addEventListener('click', async () => {
+            if (fsMode && !isNativeFullscreen()) requestNativeFullscreen();
+            await preloadSfx();
+            overlay.classList.add('hidden');
+            startLevel(i);
+          });
+          btns.appendChild(btn);
+        });
+        worldsGrid.appendChild(box);
+      });
+    }
+
+    function renderMasteryStrip() {
+      const lv = LEVELS[levelIdx];
+      masteryStrip.innerHTML = '';
+      masteryChips = {};
+      lv.ids.forEach(lid => {
+        const lObj = BY_ID[lid];
+        const label = lv.mode === 'mix' ? lObj.f.replace(/[َُِ]/g, '') : lObj[lv.mode];
+        const chip = document.createElement('span');
+        chip.className = 'm-chip' + (masteredSet.has(lid) ? ' mastered' : retrySet.has(lid) ? ' retry' : '');
+        chip.textContent = masteredSet.has(lid) ? `${label} ✓` : label;
+        masteryStrip.appendChild(chip);
+        masteryChips[lid] = chip;
+      });
+    }
+
+    function speakActiveGate(delayMs = 120) {
+      const gate = gatesState[activeGateIdx];
+      if (!gate || gate.cleared) return;
+      btnReplay.classList.remove('pulse');
+      void btnReplay.offsetWidth;
+      btnReplay.classList.add('pulse');
+      playVoice(gate.targetVo, { delayMs, volume: 1.35 });
+    }
+
+    // Magical Star-Ascent Animation: Correct letter appears inside a glowing Golden Star and flies up to Mastery Strip!
+    function launchStarAscent(startX, startY, letterText, letterId) {
+      const skyRect = skyway.getBoundingClientRect();
+      const arenaRect = arena.getBoundingClientRect();
+      const sx = skyRect.left - arenaRect.left + startX;
+      const sy = skyRect.top - arenaRect.top + startY;
+
+      let tx = arenaRect.width * 0.5;
+      let ty = 26;
+      const chip = masteryChips[letterId];
+      if (chip) {
+        const cr = chip.getBoundingClientRect();
+        tx = cr.left + cr.width / 2 - arenaRect.left;
+        ty = cr.top + cr.height / 2 - arenaRect.top;
+      }
+
+      const flyer = document.createElement('div');
+      flyer.className = 'star-flyer';
+      flyer.style.left = `${sx}px`;
+      flyer.style.top = `${sy}px`;
+      flyer.innerHTML = `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sf-gold" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#FFF7B2"/>
+              <stop offset="45%" stop-color="#FFD000"/>
+              <stop offset="100%" stop-color="#FF9500"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 4 L63 32 L94 36 L71 57 L77 88 L50 73 L23 88 L29 57 L6 36 L37 32 Z"
+                fill="url(#sf-gold)" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+        <span class="star-flyer-letter">${letterText}</span>
+      `;
+      arena.appendChild(flyer);
+
+      flyer.animate(
+        [
+          { left: `${sx}px`, top: `${sy}px`, transform: 'translate(-50%, -50%) scale(0.48) rotate(-16deg)', opacity: 0.3 },
+          { left: `${sx}px`, top: `${sy - 26}px`, transform: 'translate(-50%, -50%) scale(1.32) rotate(6deg)', opacity: 1, offset: 0.22 },
+          { left: `${sx}px`, top: `${sy - 38}px`, transform: 'translate(-50%, -50%) scale(1.22) rotate(-3deg)', opacity: 1, offset: 0.42 },
+          { left: `${(sx + tx) * 0.5}px`, top: `${(sy + ty) * 0.5 - 16}px`, transform: 'translate(-50%, -50%) scale(0.95) rotate(5deg)', opacity: 1, offset: 0.74 },
+          { left: `${tx}px`, top: `${ty}px`, transform: 'translate(-50%, -50%) scale(0.34) rotate(12deg)', opacity: 0.15 }
+        ],
+        { duration: 1650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      setTimeout(() => {
+        flyer.remove();
+        renderMasteryStrip();
+      }, 1660);
+    }
+
+    function spawnRewardPop(cx, cy, text) {
+      const el = document.createElement('div');
+      el.className = 'reward-pop';
+      el.textContent = text;
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy - 20}px`;
+      skyway.appendChild(el);
+      setTimeout(() => el.remove(), 1080);
+    }
+
+    function fireBeam(x1, y1, x2, y2, isSurge = false) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const outer = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      outer.setAttribute('x1', x1); outer.setAttribute('y1', y1 - 14);
+      outer.setAttribute('x2', x2); outer.setAttribute('y2', y2);
+      outer.setAttribute('stroke', isSurge ? '#FFD000' : '#5EF2DF');
+      outer.setAttribute('stroke-width', isSurge ? '14' : '9');
+      outer.setAttribute('stroke-linecap', 'round'); outer.setAttribute('opacity', '0.85');
+      const core = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      core.setAttribute('x1', x1); core.setAttribute('y1', y1 - 14);
+      core.setAttribute('x2', x2); core.setAttribute('y2', y2);
+      core.setAttribute('stroke', '#FFFFFF'); core.setAttribute('stroke-width', '4'); core.setAttribute('stroke-linecap', 'round');
+      g.appendChild(outer); g.appendChild(core);
+      fxSvg.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-out' });
+      setTimeout(() => g.remove(), 370);
+    }
+
+    function updateHUD() {
+      const total = LEVELS[levelIdx].ids.length;
+      statLevel.textContent = `المستوى ${toArNum(levelIdx + 1)} / ١٢`;
+      statMastery.textContent = `✓ ${toArNum(masteredSet.size)} / ${toArNum(total)}`;
+      statBreeze.style.display = hasBreeze ? 'inline-flex' : 'none';
+      statBreeze.classList.toggle('breeze-on', hasBreeze);
+      statStreak.textContent = `🔥 ${toArNum(streak)}`;
+      statStreak.classList.toggle('surge', streak >= 3);
+      statScore.textContent = `⭐ ${toArNum(score)}`;
+    }
+
+    function pickDistractors(letterObj, mode, useSibs) {
+      if (mode === 'mix') {
+        const allH = ['f', 'k', 'd'];
+        const targetH = allH[Math.floor(Math.random() * 3)];
+        const blocks = allH.map(h => ({
+          text: letterObj[h], vo: `${h}_${letterObj.id}`, pic: letterObj.pic, fWord: letterObj.fWord, correct: h === targetH,
+        }));
+        return { targetH, targetVo: `${targetH}_${letterObj.id}`, targetText: letterObj[targetH], blocks: shuffle(blocks) };
+      }
+      let pool = [];
+      if (useSibs) pool = letterObj.sib.map(sym => BY_BASE[sym]).filter(Boolean);
+      const others = shuffle(LETTERS.filter(l => l.id !== letterObj.id && !pool.some(p => p.id === l.id)));
+      const picks = [...shuffle(pool), ...others].slice(0, 2);
+      const blocks = shuffle([letterObj, ...picks]).map(l => ({
+        text: l[mode], vo: `${mode}_${l.id}`, pic: l.pic, fWord: l.fWord, correct: l.id === letterObj.id,
+      }));
+      return { targetH: mode, targetVo: `${mode}_${letterObj.id}`, targetText: letterObj[mode], blocks };
+    }
+
+    function appendGate(lid, yPos) {
+      const lv = LEVELS[levelIdx];
+      const lObj = BY_ID[lid];
+      const gIdx = gatesState.length;
+      const { targetH, targetVo, targetText, blocks } = pickDistractors(lObj, lv.mode, lv.useSibs);
+      const row = document.createElement('div');
+      row.className = 'gate-row' + (gIdx === activeGateIdx ? ' is-active' : '');
+      row.style.top = `${yPos}px`;
+
+      const fogVeil = document.createElement('div');
+      fogVeil.className = 'gate-fog-veil';
+      row.appendChild(fogVeil);
+
+      const blockObjs = blocks.map((b, bIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gate-block';
+        btn.innerHTML = lv.showPic
+          ? `<span class="ar-letter">${b.text}</span><span class="ar-pic">${b.pic}</span>`
+          : `<span class="ar-letter">${b.text}</span>`;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleBlockTap(gIdx, bIdx);
+        });
+        row.appendChild(btn);
+        return { ...b, el: btn, wrongTapped: false };
+      });
+
+      gatesLayer.appendChild(row);
+      const gateObj = {
+        idx: gIdx, letterId: lid, targetH, targetVo, targetText, pic: lObj.pic, fWord: lObj.fWord,
+        y: yPos, cleared: false, hadMistake: false, hoverStartAt: 0, fogged: false,
+        el: row, blocks: blockObjs,
+      };
+      gatesState.push(gateObj);
+      return gateObj;
+    }
+
+    function isTooCloseToGate(yPos) {
+      return gatesState.some(g => !g.cleared && Math.abs(g.y - yPos) < 92);
+    }
+
+    function spawnSmokePuff(x, y) {
+      const puff = document.createElement('div');
+      puff.className = 'smog-smoke-puff';
+      puff.style.left = `${x + (Math.random() - 0.5) * 26}px`;
+      puff.style.top = `${y + 16}px`;
+      skyway.appendChild(puff);
+      const driftX = (Math.random() - 0.5) * 34;
+      const driftY = -28 - Math.random() * 26;
+      puff.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0.78 },
+          { transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${driftY}px)) scale(1.75)`, opacity: 0 }
+        ],
+        { duration: 920 + Math.random() * 260, easing: 'ease-out' }
+      );
+      setTimeout(() => puff.remove(), 1220);
+    }
+
+    function dropSmogOrbAt(xFrac, startY) {
+      if (isTooCloseToGate(startY)) return;
+      const W = skyway.clientWidth || 700;
+      const el = document.createElement('div');
+      el.className = 'lane-obj smog-cloud';
+      el.textContent = '🌫️';
+      el.title = 'سحابة ضباب — ابتعد عنها!';
+      el.style.left = `${xFrac * W}px`;
+      el.style.top = `${startY}px`;
+      objectsLayer.appendChild(el);
+      laneObjects.push({ kind: 'smog', label: '🌫️ سحابة ضباب', xFrac, y: startY, speedBoost: 1.38, collected: false, el });
+    }
+
+    function spawnBetweenGateObjects(midY, gNum) {
+      // Never stack two objects at the same Y
+      if (laneObjects.some(o => !o.collected && Math.abs(o.y - midY) < 120)) return;
+      const W = skyway.clientWidth || 700;
+      const laneFrac = [0.18, 0.50, 0.82];
+      const lanes = shuffle([0, 1, 2]);
+
+      if (gNum % 2 === 0) {
+        const lane = lanes[0];
+        const mod = gNum % 6;
+        let obj;
+        if (mod === 0) obj = { kind: 'breeze', cls: 'breeze', icon: '☀️', label: '☀️ نسمة نور!', msg: 'نسمة نور جاهزة لإبعاد ضباب سموغبلوت!' };
+        else if (mod === 2) obj = { kind: 'star', cls: 'good', icon: '⭐', label: '⭐ +٥٠ نقطة!', msg: '+٥٠ نقطة ذهبية!' };
+        else obj = { kind: 'gem', cls: 'breeze', icon: '💎', label: '💎 جوهرة اللمعان!', msg: 'طاقة لمعان إضافية لنورو!' };
+
+        const el = document.createElement('div');
+        el.className = `lane-obj ${obj.cls}`;
+        el.textContent = obj.icon;
+        el.title = obj.label;
+        el.style.left = `${laneFrac[lane] * W}px`;
+        el.style.top = `${midY}px`;
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          noro.targetX = laneFrac[lane] * (skyway.clientWidth || W);
+        });
+        objectsLayer.appendChild(el);
+        laneObjects.push({ ...obj, xFrac: laneFrac[lane], y: midY, speedBoost: 1.0, collected: false, el });
+      }
+    }
+
+    function startLevel(idx) {
+      stopVoice();
+      levelIdx = idx;
+      const lv = LEVELS[idx];
+      const world = WORLDS[lv.world];
+      arena.dataset.world = String(lv.world);
+      arena.style.backgroundImage = `url('${world.bg}')`;
+
+      const W = skyway.clientWidth || 700;
+      const H = skyway.clientHeight || 520;
+      mistakesInLevel = 0;
+      hasBreeze = false;
+      slowUntil = 0;
+      activeGateIdx = 0;
+      masteredSet = new Set();
+      retrySet = new Set();
+      gatesState = [];
+      laneObjects = [];
+      fxSvg.innerHTML = '';
+      gatesLayer.innerHTML = '';
+      objectsLayer.innerHTML = '';
+
+      noro.x = W * 0.5; noro.targetX = W * 0.5; noro.y = H * 0.81; noro.vx = 0; noro.recoilY = 0;
+      playerEl.style.opacity = '1';
+      playerEl.placeAt(noro.x, noro.y, 1);
+      playerEl.setYaw(0, { instant: true });
+      glanceBack('10_welcome', 800, 0);
+
+      // Calm, non-dizzying Smogblot perch in the upper-left corner!
+      const tNow = performance.now();
+      smog.banished = false; smog.reactUntil = 0;
+      smog.x = 84; smog.targetX = 84; smog.y = 102;
+      smog.nextSmokeAt = tNow + 450;
+      smog.nextDropAt = tNow + 4200;
+      smogEl.style.opacity = '1'; smogEl.hideBubble(); smogEl.setState('02_lurk');
+      smogEl.setYaw(32);
+      smogEl.placeAt(smog.x, smog.y, 0.92);
+
+      gateSpacing = Math.max(380, H * 0.76);
+      const firstY = H * 0.28;
+      const order = shuffle(lv.ids);
+      order.forEach((lid, i) => {
+        const y = firstY - i * gateSpacing;
+        appendGate(lid, y);
+        if (i < order.length - 1) spawnBetweenGateObjects(y - gateSpacing * 0.5, i);
+      });
+
+      renderMasteryStrip();
+      running = true;
+      setBanner(`<strong>${lv.title}:</strong> استمع لصوت الحرف واضغط على الحاجز الصحيح — أتقن كل الحروف!`);
+      updateHUD();
+      speakActiveGate(450);
+    }
+
+    function getBlockCenterX(blockEl) {
+      const skyRect = skyway.getBoundingClientRect();
+      const bRect = blockEl.getBoundingClientRect();
+      return (bRect.left + bRect.width / 2) - skyRect.left;
+    }
+
+    function handleBlockTap(gIdx, bIdx) {
+      if (!running || gIdx !== activeGateIdx) return;
+      const gate = gatesState[gIdx];
+      if (!gate || gate.cleared) return;
+      const block = gate.blocks[bIdx];
+      if (!block || block.wrongTapped) return;
+
+      const cx = getBlockCenterX(block.el);
+      const cy = gate.y;
+      noro.targetX = cx;
+
+      if (block.correct) {
+        gate.cleared = true;
+        gate.el.classList.remove('is-active', 'fogged');
+        gate.el.classList.add('passed');
+        // Vanish ALL blocks cleanly so the correct letter transforms into the ascending Golden Star!
+        gate.blocks.forEach(b => b.el.classList.add('vanished'));
+
+        streak++;
+        const isSurge = streak >= 3;
+        score += 100 + streak * 15;
+
+        // Mastery rule: only mark mastered if identified cleanly on first try!
+        if (!gate.hadMistake) {
+          masteredSet.add(gate.letterId);
+          retrySet.delete(gate.letterId);
+        }
+
+        fireBeam(noro.x, noro.y, cx, cy, isSurge);
+        launchStarAscent(cx, cy, gate.targetText, gate.letterId);
+
+        // Exact-vowel reward text & icon across ALL 12 levels (Fatha, Kasra, Damma, and Mixed Harakat!)
+        const lObj = BY_ID[gate.letterId];
+        const rPic = gate.targetH === 'f' ? lObj.pic : gate.targetH === 'k' ? lObj.kPic : lObj.dPic;
+        const rWord = gate.targetH === 'f' ? lObj.fWord : gate.targetH === 'k' ? lObj.kWord : lObj.dWord;
+        const rewardText = `${rPic} ${gate.targetText} — ${rWord}!`;
+        spawnRewardPop(cx, cy + 28, rewardText);
+
+        // Crisp crystal chime + immediate Arabic reinforcement ("شَ، شَمْس" in World 1 / exact sound in Worlds 2-4)!
+        playSfx('shatter', { volume: 0.80, rate: Math.min(1.26, 1 + Math.min(streak, 6) * 0.04) });
+        const reinforceVo = `${gate.targetH}w_${gate.letterId}`;
+        const isMilestone = streak === 3 || streak === 6 || streak === 9;
+        const curStreak = streak;
+
+        if (isMilestone || streak % 3 === 0) {
+          glanceBack(streak >= 6 ? '14_giving_star' : '12_thumbs_up', 950);
+        }
+        setBanner(`<strong>رائع!</strong> ${rewardText}`, 'ok');
+
+        activeGateIdx++;
+        const allMastered = masteredSet.size >= LEVELS[levelIdx].ids.length;
+        if (!allMastered && activeGateIdx >= gatesState.length) {
+          const remaining = LEVELS[levelIdx].ids.filter(id => !masteredSet.has(id));
+          let topY = Math.min(0, ...gatesState.map(g => g.y));
+          remaining.forEach((id, k) => {
+            topY -= gateSpacing;
+            appendGate(id, topY);
+            spawnBetweenGateObjects(topY + gateSpacing * 0.5, gatesState.length + k);
+          });
+        }
+
+        if (!allMastered) {
+          gatesState[activeGateIdx].el.classList.add('is-active');
+        }
+
+        // Play reinforcement clip FIRST; only AFTER it ends, play milestone cheer & announce next gate!
+        const nextIdx = activeGateIdx;
+        playVoice(reinforceVo, {
+          delayMs: 140,
+          volume: 1.35,
+          onDone: () => {
+            if (allMastered) {
+              smog.banished = true;
+              smogEl.setState('12_banished');
+              playSfx('smognooo', { volume: 1.1 });
+              setTimeout(() => { smogEl.style.opacity = '0'; }, 650);
+              setTimeout(() => { if (running) completeLevel(); }, 950);
+              return;
+            }
+            if (!running || activeGateIdx !== nextIdx) return;
+            let extraWait = 380;
+            if (curStreak === 3) {
+              playSfx('noro_yes', { volume: 1.05 });
+              extraWait = 820;
+            } else if (curStreak === 6) {
+              playSfx('noro_woohoo', { volume: 1.08 });
+              extraWait = 880;
+            } else if (curStreak === 9) {
+              playSfx('powerup', { volume: 0.88, rate: 1.12 });
+              extraWait = 700;
+            }
+            if (isMilestone) {
+              smogEl.setState('10_hit');
+              setTimeout(() => { if (running && !smog.banished) smogEl.setState('02_lurk'); }, 480);
+            }
+            speakActiveGate(extraWait);
+          }
+        });
+        updateHUD();
+      } else {
+        // Wrong tap -> Mark gate as needing mastery re-practice & queue another gate for this letter!
+        block.wrongTapped = true;
+        block.el.classList.add('wrong-hit');
+        if (!gate.hadMistake) {
+          gate.hadMistake = true;
+          retrySet.add(gate.letterId);
+          renderMasteryStrip();
+          // Append a fresh practice gate at the end of the skyway so the level never finishes until mastered!
+          const topY = Math.min(-gateSpacing, ...gatesState.map(g => g.y));
+          appendGate(gate.letterId, topY - gateSpacing);
+          spawnBetweenGateObjects(topY - gateSpacing * 0.5, gatesState.length);
+        }
+
+        streak = 0;
+        mistakesInLevel++;
+        noro.recoilY = 20;
+        smog.reactUntil = performance.now() + 900;
+        smogEl.setState('06_fog_cast');
+        playSfx('wrong', { volume: 0.55 });
+        playSfx('chuckle', { volume: 0.95 });
+
+        // Teaching contrast: speak the tapped wrong letter, then replay target phoneme!
+        playVoice(block.vo, { delayMs: 260, volume: 1.3 });
+        setTimeout(() => {
+          if (running && activeGateIdx === gIdx && !gate.cleared) speakActiveGate(0);
+        }, 1220);
+
+        glanceBack('17_try_again', 820, 0);
+        setBanner(`هذا الصوت <strong>«${block.text}»</strong> — سنكرر هذا الحرف لاحقاً حتى تتقنه! استمع مجدداً.`, 'dx');
+        updateHUD();
+      }
+    }
+
+    function completeLevel() {
+      running = false;
+      playerEl.setYaw(0);
+      playerEl._controller?.setTravelMotion({ active: false });
+      const stars = mistakesInLevel === 0 ? 3 : mistakesInLevel <= 2 ? 2 : 1;
+      saveStars(levelIdx, stars);
+
+      const isFinal = levelIdx >= LEVELS.length - 1;
+      playerEl.setState(isFinal ? '05_mastery' : '15_applause');
+      playSfx('victory', { volume: 0.85 });
+      playSfx('noro_yay', { volume: 1.2 });
+      playVoice(isFinal ? 'ar_victory' : 'ar_level_clear', { delayMs: 950, volume: 1.3 });
+
+      if (isFinal) {
+        try { window.parent.postMessage({ bayanSim: 'done' }, '*'); } catch (_) {}
+      }
+
+      renderMasteryMap();
+      modalTitle.textContent = isFinal ? '🏆 بطل أصوات الحروف العربية!' : `⭐ أتقنت كل حروف ${LEVELS[levelIdx].title}!`;
+      modalBody.innerHTML = `حصلت على <strong>${'⭐'.repeat(stars)}</strong> · مجموع النقاط: <strong>${toArNum(score)}</strong> — اختر أي مستوى من الخريطة أو أكمل للمستوى التالي!`;
+      modalBtn.textContent = isFinal ? 'العب من المستوى ١' : `المستوى التالي (${toArNum(levelIdx + 2)})`;
+      overlay.classList.remove('hidden');
+    }
+
+    // ── Main 60fps Loop ──
+    let lastFrame = 0;
+    function tick(now) {
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.04) : 0.016;
+      lastFrame = now;
+
+      if (running) {
+        const W = skyway.clientWidth || 700;
+        const H = skyway.clientHeight || 520;
+        noro.y = H * 0.81;
+        const hoverLineY = noro.y - 88;
+        const lv = LEVELS[levelIdx];
+        const isSlowed = now < slowUntil;
+        const speedMult = (1 + Math.min(streak, 5) * 0.07) * (isSlowed ? 0.55 : 1);
+        let scrollSpeed = lv.speed * speedMult;
+
+        const frontGate = gatesState[activeGateIdx];
+        let hovering = false;
+        if (frontGate && !frontGate.cleared && frontGate.y >= hoverLineY) {
+          hovering = true;
+          scrollSpeed = 0;
+          frontGate.y = hoverLineY;
+          if (!frontGate.hoverStartAt) frontGate.hoverStartAt = now;
+
+          // If the player is late, Smogblot casts translucent purple fog over the letters!
+          if (!frontGate.fogged && now - frontGate.hoverStartAt >= lv.fogDelayMs) {
+            if (hasBreeze) {
+              hasBreeze = false;
+              frontGate.hoverStartAt = now + 4000; // Breeze delays fog!
+              playSfx('shield', { volume: 0.85 });
+              spawnRewardPop(W * 0.5, hoverLineY - 26, '☀️ نسمة النور أبعدت الضباب!');
+              updateHUD();
+            } else {
+              frontGate.fogged = true;
+              frontGate.el.classList.add('fogged');
+              smog.reactUntil = now + 1100;
+              smogEl.setState('06_fog_cast');
+              playSfx('chuckle', { volume: 0.9 });
+              setBanner('🌫️ <strong>ضباب سموغبلوت!</strong> اضغط <strong>🔊 أعد الصوت</strong> لإبعاد الضباب أو اختر الحرف الصحيح!', 'warn');
+            }
+          }
+        }
+
+        if (!hovering) {
+          roadOffset = (roadOffset + scrollSpeed * dt) % 74;
+          roadStripes.style.backgroundPosition = `0px ${roadOffset.toFixed(1)}px, 0 0`;
+        }
+        gatesState.forEach(g => {
+          if (!hovering || g.cleared) g.y += (g.cleared ? lv.speed * 2.3 : scrollSpeed) * dt;
+          g.el.style.top = `${g.y.toFixed(1)}px`;
+          g.el.style.opacity = (g.y < -100 || g.y > H + 100) ? '0' : '1';
+        });
+
+        // Update collectibles & Smog Orbs with STRICT gate clearance (never overlap a letter block!)
+        for (const obj of laneObjects) {
+          if (obj.collected) continue;
+          const moveSpd = (hovering && obj.kind !== 'smog') ? 0 : (scrollSpeed || lv.speed * 0.7) * (obj.speedBoost || 1);
+          obj.y += moveSpd * dt;
+          const ox = obj.xFrac * W;
+          obj.el.style.left = `${ox.toFixed(1)}px`;
+          obj.el.style.top = `${obj.y.toFixed(1)}px`;
+          const overlapsGate = gatesState.some(g => !g.cleared && Math.abs(g.y - obj.y) < 76);
+          obj.el.style.opacity = (obj.y < -40 || obj.y > H + 50 || overlapsGate) ? '0' : '1';
+          obj.el.style.pointerEvents = overlapsGate ? 'none' : 'auto';
+
+          if (Math.abs(noro.x - ox) < 46 && Math.abs(noro.y - obj.y) < 40) {
+            obj.collected = true;
+            obj.el.classList.add('collected');
+            if (obj.kind === 'smog') {
+              streak = 0;
+              slowUntil = now + 1800;
+              playSfx('chuckle', { volume: 0.75 });
+              spawnRewardPop(ox, obj.y - 14, '🌫️ سحابة ضباب!');
+              glanceBack('19_oops', 650, 0);
+              updateHUD();
+            } else if (obj.kind === 'breeze') {
+              hasBreeze = true;
+              score += 40;
+              playSfx('shield', { volume: 0.85 });
+              spawnRewardPop(ox, obj.y - 14, '☀️ نسمة نور!');
+              setBanner(`<strong>${obj.msg}</strong>`, 'ok');
+              updateHUD();
+            } else {
+              score += 50;
+              if (obj.kind === 'gem') streak++;
+              playSfx('powerup', { volume: 0.85 });
+              spawnRewardPop(ox, obj.y - 14, obj.label);
+              updateHUD();
+            }
+          }
+        }
+
+        if (now >= lookBackUntil) {
+          if (now >= nextGlanceAt && !hovering) glanceBack('02_idle', 880);
+          else playerEl.setYaw(180);
+        }
+
+        const dx = noro.targetX - noro.x;
+        noro.vx = dx * 10.5;
+        noro.x += noro.vx * dt;
+        noro.recoilY *= Math.pow(0.015, dt);
+        playerEl.placeAt(noro.x, noro.y + noro.recoilY, 1);
+        playerEl._controller?.setTravelMotion({
+          active: true,
+          bankDeg: Math.max(-20, Math.min(20, noro.vx * 0.055)),
+          sweepDeg: hovering ? 6 : Math.min(22, 12 + streak * 2),
+          gazeX: Math.max(-7, Math.min(7, noro.vx * 0.02)),
+          gazeY: -4,
+        });
+
+        // Dynamic yet calm Smogblot: sheds drifting dark smoke & deliberately glides to drop Smog Orbs!
+        if (!smog.banished) {
+          if (now >= smog.nextSmokeAt) {
+            smog.nextSmokeAt = now + 420;
+            spawnSmokePuff(smog.x, smog.y);
+          }
+          if (now >= smog.nextDropAt && !hovering) {
+            smog.nextDropAt = now + (lv.hazards ? 5400 : 7200);
+            const dropLane = [0.18, 0.50, 0.82][Math.floor(Math.random() * 3)];
+            smog.targetX = dropLane * W;
+            smog.reactUntil = now + 1150;
+            smogEl.setState('06_fog_cast');
+            setTimeout(() => {
+              if (running && !smog.banished) {
+                dropSmogOrbAt(dropLane, smog.y + 44);
+                spawnSmokePuff(smog.x, smog.y + 18);
+                // Glide calmly back to opposite upper corner
+                smog.targetX = dropLane < 0.5 ? W - 82 : 82;
+              }
+            }, 620);
+          }
+          smog.x += (smog.targetX - smog.x) * Math.min(1, dt * 3.4);
+          const gentleBob = Math.sin(now * 0.0022) * 5;
+          smogEl.placeAt(smog.x, smog.y + gentleBob, 0.92);
+          smogEl.setYaw(smog.x < W * 0.5 ? 32 : -32);
+          if (now >= smog.reactUntil && smogEl.getAttribute('state') === '06_fog_cast') {
+            smogEl.setState('02_lurk');
+          }
+        }
+      }
+
+      if (activeVoiceEl && !activeVoiceEl.paused) {
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => bar.style.height = `${(4 + 9 * (0.4 + 0.6 * Math.abs(Math.sin(now * 0.015 + i * 1.25)))).toFixed(1)}px`);
+      } else if (activeVoiceSrc && voiceAnalyser && voiceTimeData) {
+        voiceAnalyser.getByteTimeDomainData(voiceTimeData);
+        let sum = 0;
+        for (let i = 0; i < voiceTimeData.length; i++) { const v = (voiceTimeData[i] - 128) / 128; sum += v * v; }
+        const rms = Math.min(1, Math.sqrt(sum / voiceTimeData.length) * 4.0);
+        coachPill.classList.add('speaking');
+        coachBars.forEach((bar, i) => bar.style.height = `${(3.5 + rms * 10.5 * (0.55 + 0.45 * Math.abs(Math.sin(now * 0.014 + i * 1.3)))).toFixed(1)}px`);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Tap skyway to steer between lanes for collectibles / dodging smog clouds
+    skyway.addEventListener('pointerdown', (e) => {
+      if (!running || e.target.closest('.gate-block')) return;
+      const r = skyway.getBoundingClientRect();
+      noro.targetX = Math.max(44, Math.min(r.width - 44, e.clientX - r.left));
+    });
+
+    // Replay sound ALSO clears Smogblot's fog veil gently!
+    btnReplay.addEventListener('click', () => {
+      if (!running) return;
+      const gate = gatesState[activeGateIdx];
+      if (gate && gate.fogged) {
+        gate.fogged = false;
+        gate.el.classList.remove('fogged');
+        gate.hoverStartAt = performance.now();
+        playSfx('chime', { volume: 0.65 });
+      }
+      speakActiveGate(0);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (!running) return;
+      const W = skyway.clientWidth || 700;
+      if (e.code === 'Space') { e.preventDefault(); btnReplay.click(); }
+      else if (e.code === 'Digit1') handleBlockTap(activeGateIdx, 0);
+      else if (e.code === 'Digit2') handleBlockTap(activeGateIdx, 1);
+      else if (e.code === 'Digit3') handleBlockTap(activeGateIdx, 2);
+      else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); noro.targetX = Math.max(W * 0.18, noro.targetX - W * 0.32); }
+      else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); noro.targetX = Math.min(W * 0.82, noro.targetX + W * 0.32); }
+    });
+
+    // Full-Screen Controller
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    let fsMode = true;
+    function isNativeFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function requestNativeFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch (_) {}
+    }
+    function exitNativeFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) {}
+    }
+    function syncFullscreenBtn() {
+      document.documentElement.classList.toggle('fs-mode', fsMode);
+      btnFullscreen.classList.toggle('fs-active', fsMode);
+      btnFullscreen.textContent = fsMode ? '⤡ خروج من ملء الشاشة' : '⤢ ملء الشاشة';
+    }
+    btnFullscreen.addEventListener('click', () => {
+      fsMode = !fsMode;
+      if (fsMode) requestNativeFullscreen();
+      else if (isNativeFullscreen()) exitNativeFullscreen();
+      syncFullscreenBtn();
+    });
+    const onFsChange = () => {
+      if (!isNativeFullscreen() && fsMode && document.visibilityState === 'visible') { fsMode = false; syncFullscreenBtn(); }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
+    window.addEventListener('pointerdown', () => { unlockAudio(); }, { once: true });
+
+    document.getElementById('btn-map').addEventListener('click', () => {
+      running = false;
+      stopVoice();
+      renderMasteryMap();
+      modalTitle.textContent = '🗺️ خريطة أصوات الحروف (١٢ مستوى)';
+      modalBody.textContent = 'اختر العالم والمستوى الذي تريد التدرب عليه — لن ينتهي المستوى حتى تتقن كل الأصوات!';
+      modalBtn.textContent = `متابعة المستوى ${toArNum(levelIdx + 1)}`;
+      overlay.classList.remove('hidden');
+    });
+
+    modalBtn.addEventListener('click', async () => {
+      if (fsMode && !isNativeFullscreen()) requestNativeFullscreen();
+      await preloadSfx();
+      overlay.classList.add('hidden');
+      const txt = modalBtn.textContent;
+      if (txt.includes('المستوى التالي')) startLevel(Math.min(LEVELS.length - 1, levelIdx + 1));
+      else if (txt.includes('من المستوى ١')) { score = 0; streak = 0; startLevel(0); }
+      else startLevel(levelIdx);
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? '🔊 الصوت' : '🔇 صامت';
+      if (!soundOn) stopVoice();
+      else preloadSfx();
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', e => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      e.currentTarget.textContent = isDark ? '🌙 داكن' : '☀️ فاتح';
+    });
+
+    syncFullscreenBtn();
+    renderMasteryMap();
+    requestAnimationFrame(() => requestAnimationFrame(tick));
+  </script>
+</body>
+</html>

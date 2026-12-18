@@ -77,19 +77,19 @@ export function buildSpriteSvg(prefix) {
       <stop offset="100%" stop-color="#A88844"/>
     </linearGradient>
 
-    <!-- Bayan star_fx.js Gold Star Gradient -->
+    <!-- Radiant Arcade Gold Star Gradient -->
     <linearGradient id="${p}-star-gold" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#F6DF98"/>
-      <stop offset="45%" stop-color="#DEB867"/>
-      <stop offset="82%" stop-color="#BB924E"/>
-      <stop offset="100%" stop-color="#916833"/>
+      <stop offset="0%" stop-color="#FFF5A8"/>
+      <stop offset="38%" stop-color="#FFD000"/>
+      <stop offset="78%" stop-color="#FF9E00"/>
+      <stop offset="100%" stop-color="#E06D00"/>
     </linearGradient>
 
-    <!-- Warm Coral-Rose Heart Gradient -->
+    <!-- Vibrant Ruby-Rose Game Heart Gradient -->
     <linearGradient id="${p}-heart" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#FF9BB0"/>
-      <stop offset="50%" stop-color="#FF6B8A"/>
-      <stop offset="100%" stop-color="#D94568"/>
+      <stop offset="0%" stop-color="#FF5C8D"/>
+      <stop offset="48%" stop-color="#FF1E56"/>
+      <stop offset="100%" stop-color="#C80036"/>
     </linearGradient>
 
     <!-- Bayan Diagnostic Plum Halo (dx_codes color-blind-safe family) -->
@@ -297,33 +297,38 @@ export function buildSpriteSvg(prefix) {
 
     <!-- Layer 8: Holographic Encouragement & Educational Feedback Props (12–19) -->
     <g data-layer="encourage-props" filter="url(#${p}-prop-glow)">
-      <!-- 12: Flying Thumbs-Up Stream (3 rising thumbs like floating hearts) -->
+      <!-- 12: Vibrant Flying Thumbs-Up Stream (high-contrast electric gold & cyan arcade medallions) -->
       <g data-prop="thumbs_up" opacity="0">
-        <g data-thumb="0" transform="translate(68,-64)">
-          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.92"/>
-          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        <g data-thumb="0" transform="translate(72,-66) scale(1.22)">
+          <circle r="21" fill="url(#${p}-star-gold)" stroke="#FFFFFF" stroke-width="2.6"/>
+          <circle r="17" fill="#0E3B6E" opacity="0.92"/>
+          <g transform="scale(1.02)">${THUMB_ICON}</g>
         </g>
-        <g data-thumb="1" transform="translate(22,-90) scale(0.78)">
-          <circle r="19" fill="#112E54" stroke="#F6DF98" stroke-width="1.8" opacity="0.9"/>
-          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        <g data-thumb="1" transform="translate(20,-96) scale(0.98)">
+          <circle r="21" fill="#00E5C3" stroke="#FFFFFF" stroke-width="2.5"/>
+          <circle r="17" fill="#0E3B6E" opacity="0.92"/>
+          <g transform="scale(1.02)">${THUMB_ICON}</g>
         </g>
-        <g data-thumb="2" transform="translate(-44,-74) scale(0.68)">
-          <circle r="19" fill="#112E54" stroke="#5EF2DF" stroke-width="1.8" opacity="0.88"/>
-          <g transform="scale(0.9)">${THUMB_ICON}</g>
+        <g data-thumb="2" transform="translate(-48,-76) scale(0.86)">
+          <circle r="21" fill="url(#${p}-star-gold)" stroke="#FFFFFF" stroke-width="2.4"/>
+          <circle r="17" fill="#0E3B6E" opacity="0.92"/>
+          <g transform="scale(1.02)">${THUMB_ICON}</g>
         </g>
       </g>
 
-      <!-- 13: Giving Likes / Floating Hearts -->
+      <!-- 13: Vibrant Glossy Game Hearts (bold ruby-pink & electric coral with crisp white rims) -->
       <g data-prop="like" opacity="0">
-        <g data-heart="0" transform="translate(0,-92)">
-          <path d="M 0,10 C -14,0 -18,-10 -10,-15 C -5,-18 0,-13 0,-9 C 0,-13 5,-18 10,-15 C 18,-10 14,0 0,10 Z" fill="url(#${p}-heart)"/>
-          <circle cx="-6" cy="-10" r="2.2" fill="#FFE4EA" opacity="0.8"/>
+        <g data-heart="0" transform="translate(0,-96) scale(1.38)">
+          <path d="M 0,11 C -15,0 -19,-11 -11,-16 C -5,-19 0,-14 0,-9 C 0,-14 5,-19 11,-16 C 19,-11 15,0 0,11 Z" fill="url(#${p}-heart)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+          <ellipse cx="-6.5" cy="-10.5" rx="3.2" ry="2.0" transform="rotate(-25 -6.5 -10.5)" fill="#FFFFFF" opacity="0.88"/>
         </g>
-        <g data-heart="1" transform="translate(-38,-74) scale(0.68)">
-          <path d="M 0,10 C -14,0 -18,-10 -10,-15 C -5,-18 0,-13 0,-9 C 0,-13 5,-18 10,-15 C 18,-10 14,0 0,10 Z" fill="url(#${p}-heart)"/>
+        <g data-heart="1" transform="translate(-44,-76) scale(0.95)">
+          <path d="M 0,11 C -15,0 -19,-11 -11,-16 C -5,-19 0,-14 0,-9 C 0,-14 5,-19 11,-16 C 19,-11 15,0 0,11 Z" fill="url(#${p}-heart)" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round"/>
+          <ellipse cx="-6.5" cy="-10.5" rx="2.8" ry="1.8" transform="rotate(-25 -6.5 -10.5)" fill="#FFFFFF" opacity="0.85"/>
         </g>
-        <g data-heart="2" transform="translate(36,-78) scale(0.58)">
-          <path d="M 0,10 C -14,0 -18,-10 -10,-15 C -5,-18 0,-13 0,-9 C 0,-13 5,-18 10,-15 C 18,-10 14,0 0,10 Z" fill="#5EF2DF"/>
+        <g data-heart="2" transform="translate(44,-80) scale(0.84)">
+          <path d="M 0,11 C -15,0 -19,-11 -11,-16 C -5,-19 0,-14 0,-9 C 0,-14 5,-19 11,-16 C 19,-11 15,0 0,11 Z" fill="#FF4D79" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round"/>
+          <ellipse cx="-6.5" cy="-10.5" rx="2.6" ry="1.6" transform="rotate(-25 -6.5 -10.5)" fill="#FFFFFF" opacity="0.85"/>
         </g>
       </g>
 

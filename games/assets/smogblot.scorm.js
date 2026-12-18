@@ -638,6 +638,8 @@ class SmogblotController {
     this.audioLevel = 0;
     this.gazeOffset = { x: 0, y: 0 };
     this._travelMotion = { active: false, bankDeg: 0, sweepDeg: 0, gazeX: 0, gazeY: 0 };
+    this._yawDeg = 0;
+    this._targetYawDeg = 0;
     this._wingsInFront = false;
     this._raf = null;
     this._lastTs = 0;
@@ -780,6 +782,11 @@ class SmogblotController {
 
   setTravelMotion({ active = false, bankDeg = 0, sweepDeg = 0, gazeX = 0, gazeY = 0 } = {}) {
     this._travelMotion = { active: Boolean(active), bankDeg, sweepDeg, gazeX, gazeY };
+  }
+
+  setYaw(deg = 0, { instant = false } = {}) {
+    this._targetYawDeg = Number(deg) || 0;
+    if (instant) this._yawDeg = this._targetYawDeg;
   }
 
   say(text, { durationMs = 0, dir } = {}) {
@@ -976,29 +983,57 @@ class SmogblotController {
       w.setAttribute('opacity', (clamp(op, 0, 1) * 0.62).toFixed(2));
     });
 
+    // Smooth continuous 3D horizontal Y-axis yaw rotation (natural 3/4 side profile facing opponent!)
+    this._yawDeg += (this._targetYawDeg - this._yawDeg) * Math.min(1, 1 - Math.exp(-dt * 10.5));
+    const useYaw3D = Math.abs(this._yawDeg) > 0.5 && !this.reducedMotion;
+    const yawRad = (this._yawDeg * Math.PI) / 180;
+    const yawCos = useYaw3D ? Math.cos(yawRad) : 1;
+    const yawSin = useYaw3D ? Math.sin(yawRad) : 0;
+
+    if (useYaw3D && this.els.wingsFront && this.els.wingsBack && this.els.wingL && this.els.wingR) {
+      if (yawSin < 0) {
+        if (this.els.wingR.parentNode !== this.els.wingsFront) this.els.wingsFront.appendChild(this.els.wingR);
+        if (this.els.wingL.parentNode !== this.els.wingsBack) this.els.wingsBack.appendChild(this.els.wingL);
+      } else {
+        if (this.els.wingL.parentNode !== this.els.wingsFront) this.els.wingsFront.appendChild(this.els.wingL);
+        if (this.els.wingR.parentNode !== this.els.wingsBack) this.els.wingsBack.appendChild(this.els.wingR);
+      }
+    }
+
     // Wings
     const sweep = !this.reducedMotion && this._travelMotion.active ? this._travelMotion.sweepDeg : 0;
     const speakWing = !this.reducedMotion && speakingActive ? Math.sin(t * 6.2) * 11 * voiceEnv : 0;
     const fogWing = !this.reducedMotion && isFog ? Math.sin(t * 5.2) * 10 : 0;
 
     if (this.els.wingL) {
-      const lRot = (sp.lRot.x + wingWave - speakWing + fogWing - sweep).toFixed(2);
-      this.els.wingL.setAttribute('transform', `translate(${sp.lTx.x.toFixed(1)},${sp.lTy.x.toFixed(1)}) rotate(${lRot}) scale(${sp.lScale.x.toFixed(3)})`);
+      const lTx = useYaw3D ? sp.lTx.x * yawCos : sp.lTx.x;
+      const lTy = sp.lTy.x + (useYaw3D ? 5 * yawSin : 0);
+      const lRot = (sp.lRot.x + wingWave - speakWing + fogWing - sweep) * (useYaw3D ? yawCos : 1);
+      const lScX = sp.lScale.x * (useYaw3D ? (Math.abs(yawCos) < 0.08 ? (yawCos >= 0 ? 0.08 : -0.08) : yawCos) : 1);
+      this.els.wingL.setAttribute('transform', `translate(${lTx.toFixed(1)},${lTy.toFixed(1)}) rotate(${lRot.toFixed(2)}) scale(${lScX.toFixed(3)},${sp.lScale.x.toFixed(3)})`);
     }
     if (this.els.wingR) {
-      const rRot = (sp.rRot.x - wingWave + speakWing - fogWing + sweep).toFixed(2);
-      this.els.wingR.setAttribute('transform', `translate(${sp.rTx.x.toFixed(1)},${sp.rTy.x.toFixed(1)}) rotate(${rRot}) scale(${(-sp.rScale.x).toFixed(3)},${sp.rScale.x.toFixed(3)})`);
+      const rTx = useYaw3D ? sp.rTx.x * yawCos : sp.rTx.x;
+      const rTy = sp.rTy.x - (useYaw3D ? 5 * yawSin : 0);
+      const rRot = (sp.rRot.x - wingWave + speakWing - fogWing + sweep) * (useYaw3D ? yawCos : 1);
+      const rScX = -sp.rScale.x * (useYaw3D ? (Math.abs(yawCos) < 0.08 ? (yawCos >= 0 ? 0.08 : -0.08) : yawCos) : 1);
+      this.els.wingR.setAttribute('transform', `translate(${rTx.toFixed(1)},${rTy.toFixed(1)}) rotate(${rRot.toFixed(2)}) scale(${rScX.toFixed(3)},${sp.rScale.x.toFixed(3)})`);
     }
 
-    // 2.5D Slit Visor & Eyes
+    // 3D Profile Slit Visor & Angry Amber Eyes
     const gx = sp.eyeDx.x + this.gazeOffset.x + (this._travelMotion.active ? this._travelMotion.gazeX : 0);
     const gy = sp.eyeDy.x + this.gazeOffset.y + (this._travelMotion.active ? this._travelMotion.gazeY : 0);
     const noVisorSx = 1 - Math.abs(noPhase) * 0.14;
+    const yawVisorX = useYaw3D ? yawSin * 24 : 0;
+    const yawVisorSx = useYaw3D ? Math.max(0.18, Math.abs(yawCos)) : 1;
+    const yawVisorOp = useYaw3D ? Math.pow(Math.max(0, yawCos), 0.55) : 1;
     if (this.els.visorSlit) {
-      this.els.visorSlit.setAttribute('transform', `translate(${(gx * 0.35 + noPhase * 10).toFixed(2)},${(gy * 0.3).toFixed(2)}) scale(${noVisorSx.toFixed(3)},1)`);
+      this.els.visorSlit.setAttribute('opacity', yawVisorOp.toFixed(2));
+      this.els.visorSlit.setAttribute('transform', `translate(${(gx * 0.35 + noPhase * 10 + yawVisorX).toFixed(2)},${(gy * 0.3).toFixed(2)}) scale(${(noVisorSx * yawVisorSx).toFixed(3)},1)`);
     }
     if (this.els.visorEyes) {
-      this.els.visorEyes.setAttribute('transform', `translate(${(gx + noPhase * 14).toFixed(2)},${(-30 + gy).toFixed(2)}) scale(${noVisorSx.toFixed(3)},1)`);
+      this.els.visorEyes.setAttribute('opacity', yawVisorOp.toFixed(2));
+      this.els.visorEyes.setAttribute('transform', `translate(${(gx + noPhase * 14 + yawVisorX * 1.1).toFixed(2)},${(-30 + gy).toFixed(2)}) scale(${(noVisorSx * yawVisorSx).toFixed(3)},1)`);
     }
     if (this.els.eyesBlink) {
       this.els.eyesBlink.setAttribute('transform', this._blinkActive ? 'scale(1,0.12)' : 'scale(1,1)');
@@ -1125,6 +1160,11 @@ class SmogblotElement extends (typeof HTMLElement !== 'undefined' ? HTMLElement 
   say(text, opts) { this._controller?.say(text, opts); }
   hideBubble() { this._controller?.hideBubble(); }
   blink() { this._controller?.blink(); }
+
+  setYaw(deg = 0, opts = {}) {
+    this._controller?.setYaw(deg, opts);
+    return this;
+  }
 
   placeAt(x, y, scale = 1) {
     this._cancelTravel();
