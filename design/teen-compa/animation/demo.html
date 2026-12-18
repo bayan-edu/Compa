@@ -1,34 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Teen Compa — animation reference</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نورو للكبار • Compa</title>
 <link rel="stylesheet" href="compa-teen.css">
-<style>
-  body { font-family: system-ui, sans-serif; background: #faf6ee; margin: 2rem; }
-  .row { display: flex; gap: 3rem; align-items: end; }
-  figure { text-align: center; }
-  button { margin: .15rem; }
-</style>
 </head>
 <body>
-<h1>Teen Compa — animation reference</h1>
-<div class="row">
-  <figure>
-    <!-- Noro: angular ivory body, trapezoid navy visor, logo leaves -->
-    <svg class="teen-noro" id="noro" data-state="idle" width="180" height="220" viewBox="0 0 180 220">
-      <path class="leaf leaf-teal" d="M38 150 Q6 105 18 55 Q52 95 48 148 Z" fill="#47CCC9"/>
-      <path class="leaf leaf-gold" d="M142 150 Q174 105 162 55 Q128 95 132 148 Z" fill="#F1C967"/>
-      <line class="beam" x1="160" y1="58" x2="178" y2="30" stroke="#F1C967" stroke-width="2"/>
-      <path d="M55 40 L125 40 L140 200 L40 200 Z" fill="#f7f2e7" stroke="#e2d9c8"/>
-      <path d="M62 58 L118 58 L112 105 L68 105 Z" fill="#0D3B76"/>
-      <circle cx="80" cy="80" r="4" fill="#fff"/><circle cx="100" cy="80" r="4" fill="#fff"/>
-    </svg>
-    <figcaption>Noro</figcaption>
-    <div id="noro-btns"></div>
-  </figure>
-  <figure>
-    <!-- Smogblot: square slate monolith, amber eyes, tattered wings, fog -->
+<main>
+  <header>
+    <h1><span class="mark" aria-hidden="true"></span>نورو <small>نسخة الكبار</small></h1>
+    <b lang="en">Compa</b>
+  </header>
+  <div class="studio">
+    <section class="stage" aria-label="معاينة نورو">
+      <div class="caption"><span id="counter" dir="ltr"></span><strong id="current" aria-live="polite"></strong></div>
+      <luminous-sprite id="noro" age-tier="teen" state="entrance"></luminous-sprite>
+      <button type="button" id="replay">↻ إعادة الدخول</button>
+      <div id="trace-line" hidden><span>١</span><span>٢</span><span>٣</span><span>٤</span></div>
+      <div id="targets" hidden>
+        <button type="button" aria-label="التوجيه نحو الهدف الأول">١</button>
+        <button type="button" aria-label="التوجيه نحو الهدف الثاني">٢</button>
+        <span>اختر هدفًا أو انقر في مساحة العرض</span>
+      </div>
+      <div class="transport">
+        <button id="prev" aria-label="السابق">→</button>
+        <button id="play" aria-pressed="false">عرض تلقائي</button>
+        <button id="next" aria-label="التالي">←</button>
+      </div>
+    </section>
+    <section class="controls">
+      <div class="row">
+        <h2>الأوضاع والحركات</h2>
+        <label><input id="reduce" type="checkbox"> تقليل الحركة</label>
+      </div>
+      <div id="poses"></div>
+    </section>
+  </div>
+  <details>
+    <summary>Smogblot</summary>
+    <figure>
     <svg class="teen-smog" id="smog" data-state="lurk" width="180" height="220" viewBox="0 0 180 220">
       <path class="wing wing-left" d="M45 80 L10 60 L22 95 L8 110 L40 125 Z" fill="#232830"/>
       <path class="wing wing-right" d="M135 80 L170 60 L158 95 L172 110 L140 125 Z" fill="#232830"/>
@@ -39,23 +50,88 @@
       <path d="M70 40 L82 62 L74 80" stroke="#7A5438" fill="none"/>
       <ellipse class="fog" cx="90" cy="202" rx="62" ry="14" fill="#9aa3ad"/>
     </svg>
-    <figcaption>Smogblot</figcaption>
-    <div id="smog-btns"></div>
-  </figure>
-</div>
-<script type="module">
-  import { setTeenState, NORO_TEEN_STATES, SMOG_TEEN_STATES } from './compa-teen.js';
-  const wire = (id, btnId, states) => {
-    const el = document.getElementById(id), box = document.getElementById(btnId);
-    Object.keys(states).forEach(s => {
-      const b = document.createElement('button');
-      b.textContent = s;
-      b.onclick = () => setTeenState(el, s);
-      box.appendChild(b);
-    });
+    <div id="smog-btns" dir="ltr"></div>
+    </figure>
+  </details>
+</main>
+<script src="../../../dist/compa.scorm.js"></script>
+<script>
+  const noro = document.getElementById('noro');
+  const states = Compa.STATE_LIST;
+  const titles = ['الراحة', 'السكون', 'التوجيه', 'التفكير', 'الإتقان', 'التشجيع', 'الاستماع', 'تلميح',
+    'التحميل', 'الترحيب', 'التحدّث', 'أحسنت', 'الإعجاب', 'منح نجمة', 'التصفيق', 'تحية باليد',
+    'حاول مجددًا', 'تحديد الخطأ', 'التفاجؤ', 'الدوران', 'هزّ الرأس', 'شقلبة جانبية', 'الطيران', 'شقلبة أمامية'];
+  titles.push(...states.filter(s => s.category === 'lesson').map(s => s.labelAr));
+  const groups = {core: 'التفاعل', encouragement: 'المكافآت', feedback: 'التصحيح', movement: 'الحركة', lesson: 'أثناء الدرس'};
+  const poses = document.getElementById('poses');
+  const play = document.getElementById('play');
+  const reduce = document.getElementById('reduce');
+  const entrance = states.findIndex(s => s.alias === 'entrance');
+  let index = entrance, timer;
+  const buttons = states.map(({category}, i) => {
+    if (states[i - 1]?.category !== category) {
+      const heading = document.createElement('h3');
+      heading.textContent = groups[category];
+      poses.append(heading);
+    }
+    const button = document.createElement('button');
+    button.textContent = titles[i];
+    button.onclick = () => select(i);
+    poses.append(button);
+    return button;
+  });
+  const targets = document.getElementById('targets');
+  const traceLine = document.getElementById('trace-line');
+  const stage = document.querySelector('.stage');
+  stage.addEventListener('click', event => {
+    if (states[index].alias !== 'directing' || event.target.closest('.transport')) return;
+    noro.pointTo(event.target.closest('#targets button') || { x: event.clientX, y: event.clientY });
+  });
+  function select(i) {
+    index = (i + states.length) % states.length;
+    const { id, alias } = states[index];
+    targets.hidden = alias !== 'directing' && alias !== 'compare';
+    traceLine.hidden = alias !== 'trace';
+    stage.classList.toggle('aiming', !targets.hidden || !traceLine.hidden);
+    stage.classList.toggle('tracing', !traceLine.hidden);
+    targets.querySelector('span').textContent = alias === 'compare' ? 'قارن بين الخيارين' : 'اختر هدفًا أو انقر في مساحة العرض';
+    if (alias === 'directing') noro.pointTo(targets.querySelector('button'));
+    else if (alias === 'compare') noro.compare(...targets.querySelectorAll('button'));
+    else if (alias === 'trace') noro.trace([...traceLine.children]);
+    else noro.setState(id);
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === index));
+    document.getElementById('current').textContent = titles[index];
+    document.getElementById('counter').textContent = String(index + 1).padStart(2, '0') + ' / ' + states.length;
+    if (timer) scheduleNext();
+  }
+  function scheduleNext() {
+    clearTimeout(timer);
+    timer = setTimeout(() => select(index + 1), index === entrance ? 4900 : 2500);
+  }
+  document.getElementById('replay').onclick = () => select(entrance);
+  document.getElementById('prev').onclick = () => select(index - 1);
+  document.getElementById('next').onclick = () => select(index + 1);
+  play.onclick = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    } else scheduleNext();
+    play.setAttribute('aria-pressed', Boolean(timer));
+    play.textContent = timer ? 'إيقاف العرض' : 'عرض تلقائي';
   };
-  wire('noro', 'noro-btns', NORO_TEEN_STATES);
-  wire('smog', 'smog-btns', SMOG_TEEN_STATES);
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  reduce.checked = preference.matches;
+  reduce.onchange = () => noro.setReducedMotion(reduce.checked);
+  preference.onchange = () => { reduce.checked = preference.matches; reduce.onchange(); };
+  select(index);
+
+  const smog = document.getElementById('smog');
+  for (const name of ['lurk', 'blocking', 'fog_cast', 'temptation', 'annoyed', 'hit', 'defeated', 'banished']) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.onclick = () => { smog.dataset.state = name; };
+    document.getElementById('smog-btns').append(button);
+  }
 </script>
 </body>
 </html>

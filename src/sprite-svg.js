@@ -8,6 +8,8 @@
  *  - 3 educational negative-feedback holographic props (retry arrow, Bayan plum dx lens, lighthearted oops slip spark)
  */
 
+import { buildTeenSvg } from './teen-sprite.js';
+
 export const BAYAN_LEAF_PATH =
   'M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 ' +
   'L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 ' +
@@ -26,8 +28,9 @@ const THUMB_ICON =
 
 let uidCounter = 0;
 
-export function buildSpriteSvg(prefix) {
+export function buildSpriteSvg(prefix, ageTier = 'young') {
   const p = prefix || `ls${++uidCounter}`;
+  if (ageTier === 'teen' || ageTier === 'adult') return buildTeenSvg(p);
   return `
 <svg class="ls-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="The Luminous Sprite companion">
   <defs>

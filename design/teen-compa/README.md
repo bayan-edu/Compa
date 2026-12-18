@@ -1,27 +1,116 @@
-# Teen Compa — Character Design
+# Compa for older learners
 
-Design proposal for the teen / older-learner edition of Compa's two characters.
-Approved direction (2026-12-18): flat geometric, strong and gender-neutral Noro,
-square Smogblot, Noro's leaves identical in simplicity to the Bayan logo leaves.
+[Open the Arabic motion preview](animation/demo.html) to select any of Noro's
+33 states, play the sequence or reduce motion. The page runs locally from
+the checked-in SCORM bundle. Run `npm run build` after changing the source.
 
-![Noro and Smogblot, teen design](images/noro-smogblot-teen.webp)
+![Noro moving between lesson poses](images/noro-motion.gif)
 
-## Characters
+## Noro
 
-### Noro — the light companion
+The ivory shell has a recessed navy display, two white eyes and a small
+mouth. The teal pointer sits on the viewer's left and the gold one on the
+right. Each pointer has bevelled edges and a white light strip. They move
+as rigid parts and can pass in front of the shell.
 
-- Strong, upright, gender-neutral silhouette: angular ivory body, broad squared
-  shoulders, flat chest plate, trapezoid deep-navy visor, neutral dot eyes.
-- No feminine cues (no teardrop/dress body, no narrow waist, no hood/veil),
-  no leaves sprouting from the head, no orbit ring.
-- Two side leaves, exactly the Bayan logo leaves: one flat almond/lens
-  silhouette, solid flat colour, no fold line, no vein, no facets, no
-  gradient. Teal `#47CCC9` on the left, gold `#F1C967` on the right.
-  Leaf height-to-width ratio about 2.4:1, measured from the logo file.
-- The leaves' main job is pointing. See the pointing system below.
-- Noro stays light in every context, including dark UI.
+```html
+<script src="dist/compa.scorm.js"></script>
+<luminous-sprite id="guide" age-tier="teen" state="idle" size="180"></luminous-sprite>
+```
 
-### Smogblot — the dark villain
+Use `age-tier="teen"` or `age-tier="adult"` for this design. The default
+edition is `young`. Calling `setAgeTier('teen')` switches a live sprite and
+keeps its current action. Older Noro starts with calm motion unless a
+motion style is specified. The four motion profiles work in both editions.
+
+| State or alias | Movement |
+| --- | --- |
+| idle, sleep | Hover and blink, or lower both pointers and close the eyes |
+| directing, hint | Send the teal pointer to a target or flash a hint with the gold pointer |
+| thinking, listening | Fold the arms, tap the chin twice and look up at an emerging thought bubble, or turn towards teal sound waves |
+| speaking, loading | Show five audio bars or a three-dot progress indicator |
+| welcome, encourage | Wave the teal pointer or nod twice |
+| mastery, star | Lift both pointers or display a gold star |
+| thumbs_up, like, celebrate, high_five | Raise, draw in, clap or extend the pointers |
+| try_again, misconception, oops | Show a retry arrow, scan with teal light or shrug |
+| spin, shake_no, cartwheel, flying, vertical_spin | Turn, shake, roll, soar or flip |
+
+### Pointing in a lesson
+
+Select **التوجيه** in the Arabic preview, then choose either numbered target or
+click on the stage. Use the following calls independently in a lesson.
+
+```js
+const guide = document.getElementById('guide');
+guide.pointTo('#next-step');                  // Selector or DOM element
+guide.pointTo({ x: 320, y: 140 });           // Viewport pixels, like clientX/clientY
+guide.setState('idle');                       // Recall the arm
+```
+
+The arm turns in flight and stops at the near edge of an element. It tracks
+the element until the state changes. Reduced motion places it immediately.
+The minimal profile skips the roll. A parent with clipped overflow can
+hide the arm, so place the sprite in an unclipped layer above the lesson.
+
+### Lesson gestures
+
+| State | Behaviour |
+| --- | --- |
+| 25 `waiting` | Rest both pointers low with a small breathing motion while waiting for an answer. |
+| 26 `nod_yes` | Nod twice and hold a teal check mark. |
+| 27 `compare` | Point at two choices while looking from one to the other. |
+| 28 `trace` | Follow the points in the supplied reading order at a uniform speed, then hold. |
+| 29 `step_aside` | Shrink and retreat to a lower corner inside the sprite. Return by changing state. |
+| 30 `questioning` | Tilt, raise the teal pointer and display a question mark. |
+| 31 `explaining` | Alternate the arms with the speech waveform. Supports `setAudioLevel()`. |
+| 32 `farewell` | Give a short teal wave, bring the arm across the chest and bow. |
+| 33 `entrance` | Peek through a tear, duck back, wave with the teal arm and step through. |
+
+```js
+// Use these at separate points during a lesson.
+guide.compare(document.querySelector('#first'), document.querySelector('#second'));
+guide.trace([...document.querySelectorAll('.word')]);
+guide.trace([{ x: 480, y: 180 }, { x: 320, y: 180 }, { x: 190, y: 240 }]);
+guide.setState('step_aside', { side: 'left' }); // Defaults to right.
+guide.setState('idle');
+```
+
+Comparison and tracing accept DOM elements or viewport points. Select
+**المقارنة** or **التتبّع** in the preview to see the supplied targets.
+
+### One-shot entrance
+
+![Noro's entrance](images/noro-entrance.gif)
+
+Use `<luminous-sprite age-tier="teen" state="entrance"></luminous-sprite>`
+to start on mount or call `guide.setState('entrance')` to replay. After
+4.6 seconds the controller switches to idle. Another state interrupts the
+entrance immediately. Reduced motion shows a still smile instead. The split
+stays inside Noro's SVG and leaves the lesson controls accessible.
+The Arabic preview plays it once on load. Select **إعادة الدخول** to replay.
+
+### Depth and applause
+
+![Three claps, horizontal spin, vertical spin and cartwheel](images/noro-depth.gif)
+
+The [projection code](../../src/teen-depth.js) rotates the shell and arms in
+three dimensions. Each solid has a front, a bevelled rim and a back. The SVG
+renderer projects them with an orthographic camera and shades the side panels
+using their normals. Use `guide.setYaw(90)` for the profile, `180` for the
+back and `0` to reset. The `applause` state turns the two arms inward for
+three contacts per cycle. Teal and gold waves expand on contact. Reduced
+motion keeps a still pose.
+
+The [SVG and poses](../../src/teen-sprite.js) use the shared
+[animation controller](../../src/luminous-sprite.js). The optional
+[helper](animation/compa-teen.js) maps the older design names to the
+controller. The original [concept art](images/noro-smogblot-teen.webp)
+and [leaf study](images/logo-leaf-pointing-system.png) are archived here.
+
+## Smogblot
+
+The preview retains the original CSS reference for Smogblot under a
+collapsible section. The game character remains in `games/assets/`.
 
 - Square/blocky rectangular monolith: flat top, straight vertical sides,
   charcoal-slate body, black horizontal visor slit, narrow amber eyes,
@@ -29,51 +118,6 @@ square Smogblot, Noro's leaves identical in simplicity to the Bayan logo leaves.
 - Symbolises ignorance, confusion and carelessness. Imposing, never horror,
   never shaming the learner.
 - Smogblot stays dark in every context. Light/dark polarity is fixed.
-
-## Colours (measured from the Bayan logo)
-
-| Role | Hex |
-| --- | --- |
-| Bayan navy | `#0D3B76` |
-| Teal leaf (left) | `#47CCC9` |
-| Gold leaf (right) | `#F1C967` |
-| Noro body | ivory white |
-| Smogblot body | charcoal slate `#1C2027`–`#555E6B` |
-| Smogblot eyes | amber `#F2A83B` |
-| Smogblot cracks | rust `#7A5438` |
-
-![Logo leaf and pointing system](images/logo-leaf-pointing-system.png)
-
-## Pointing system (two levels, one leaf)
-
-The leaf never stretches, morphs or changes shape. Only the light changes.
-
-1. **Video / marketing:** gold leaf raised, thin light beam from its tip to
-   the target, gaze following the tip.
-2. **Inside lessons / platform:** leaves rest at the sides; gaze turns to the
-   element and a soft spotlight/highlight appears on the element itself.
-
-No dot or diamond target markers. No stretching leaf.
-
-## States
-
-Teen edition keeps the existing engines and state names; it reduces
-childish behaviours (snoring comedy, slapstick, sulking, confetti, hearts)
-in favour of calm, peer-coach reactions.
-
-### Noro (maps onto the existing 24 states)
-
-| Teen state | Behaviour | Existing states |
-| --- | --- | --- |
-| idle | calm breathing, occasional blink | idle |
-| directing | gold leaf raised, light beam to target | directing, pointing |
-| thinking | gaze up, leaf taps slowly | thinking |
-| hint | leaf points, spotlight on element | hint |
-| misconception | beam untangles / highlights the error cause | feedback |
-| celebrate | upright, both leaves raised, brief glow | celebrate, proud |
-| encourage | nod, leaf wave | encourage |
-| sleep / rest | eyes dim, slow breathing | sleep |
-| listening | head tilt toward learner | listening |
 
 ### Smogblot (maps onto the existing 12 states)
 
@@ -101,24 +145,3 @@ not more; reduce/disable option for both characters; respect
   platform, is short lines only, with a calmer, clearer guide mode for
   in-lesson direction.
 - Smogblot is mostly silent; rare temptation line only, answered by Noro.
-
-## Animation code
-
-Reference implementation of the poses and movements (standalone, no build):
-
-- [`animation/demo.html`](animation/demo.html) — both characters as inline
-  SVG with state buttons.
-- [`animation/compa-teen.css`](animation/compa-teen.css) — keyframes for
-  idle, directing, thinking, celebrate, lurk, blocking, hit, defeated.
-- [`animation/compa-teen.js`](animation/compa-teen.js) — `setTeenState()`
-  helper mapping teen states to CSS classes, reduced-motion aware.
-
-These files are a design reference for the rig, not a replacement for the
-existing engines in `src/` and `games/assets/`.
-
-## Do / don't
-
-- Do keep Noro light and Smogblot dark; do keep the logo-leaf shape exact.
-- Do test at 72 / 48 / 32 px; both silhouettes must read at 48 px.
-- Don't add head leaves, orbit rings, crystal/faceted leaves, anime styling,
-  dot/diamond targets, or invented platform screens in marketing material.

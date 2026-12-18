@@ -6,11 +6,35 @@ export const NORO_TEEN_STATES = {
   directing: 'directing',
   thinking: 'thinking',
   hint: 'hint',
-  misconception: 'feedback',
+  misconception: 'misconception',
   celebrate: 'celebrate',
   encourage: 'encourage',
   sleep: 'sleep',
   listening: 'listening',
+  speaking: 'speaking',
+  loading: 'loading',
+  welcome: 'welcome',
+  mastery: 'mastery',
+  thumbs_up: 'thumbs_up',
+  like: 'like',
+  star: 'star',
+  high_five: 'high_five',
+  try_again: 'try_again',
+  oops: 'oops',
+  spin: 'spin',
+  shake_no: 'shake_no',
+  cartwheel: 'cartwheel',
+  flying: 'flying',
+  vertical_spin: 'vertical_spin',
+  waiting: 'waiting',
+  nod_yes: 'nod_yes',
+  compare: 'compare',
+  trace: 'trace',
+  step_aside: 'step_aside',
+  questioning: 'questioning',
+  explaining: 'explaining',
+  farewell: 'farewell',
+  entrance: 'entrance',
 };
 
 export const SMOG_TEEN_STATES = {
@@ -28,5 +52,6 @@ export const SMOG_TEEN_STATES = {
 export function setTeenState(el, state) {
   if (!el) return;
   el.dataset.state = state;
+  el.setState?.(NORO_TEEN_STATES[state] || state);
   el.dispatchEvent(new CustomEvent('teen-state', { detail: { state } }));
 }

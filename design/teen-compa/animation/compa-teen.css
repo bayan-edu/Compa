@@ -1,22 +1,76 @@
-/* Teen Compa reference animation — Noro (light) & Smogblot (dark).
-   Design reference only; production rigs live in src/ and games/assets/. */
+* { box-sizing: border-box; }
+body { margin: 0; color: #143251; background: #f4f6f7; font: 15px "Segoe UI", Tahoma, sans-serif; }
+main { width: min(1150px, 94%); margin: auto; }
+header, .row, .caption, .transport, h1 { display:flex; align-items:center; gap: 12px; }
+header, .row { justify-content: space-between; }
+header { padding: 24px 2px; }
+h1, h2, h3, figure { margin: 0; }
+h1, header b { font-size: 26px; letter-spacing: -.5px; }
+h1 small { font-size: 15px; color: #577086; font-weight: 500; }
+.mark { width: 25px; height: 30px; background: linear-gradient(60deg, #28b5ae 50%, #f6c54a 50%); clip-path: polygon(50% 0,100% 22%,88% 97%,12% 97%,0 22%); }
+.studio { display: grid; grid-template-columns: 1.18fr 1fr; background: white; border-radius: 24px; box-shadow: 0 10px 40px #1432510c; }
+.stage { isolation: isolate; position: relative; display: grid; grid-template-columns: 100%; place-items: center; overflow: hidden; min-height: 520px; border-radius: 24px; color: white; background: radial-gradient(ellipse at 45% 38%, #879cae, #60768b 70%, #435a71); }
+.stage::before, .stage::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.stage::before { clip-path: polygon(0 0, 19% 0, 27% 100%, 0 100%, 0 0, 84% 0, 87% 0, 81% 100%, 78% 100%, 84% 0); background: #dae9fa1c; }
+.stage::after { background: linear-gradient(170deg, #e0ebe9 40%, #a3b7c3); top: 83%; clip-path: polygon(9% 0, 93% 0, 112% 100%, -12% 100%); }
+#noro { width: min(84%, 480px); height: auto; aspect-ratio: 1; }
+.stage.aiming { cursor: crosshair; }
+#targets:not([hidden]) { display: contents; }
+.aiming #noro { width: min(53%, 310px); }
+.tracing #noro { transform: translateY(-16%); }
+#trace-line:not([hidden]) { position: absolute; bottom: 18%; width: 80%; display: flex; justify-content: space-between; align-items: center; }
+#trace-line::before { content: ""; position: absolute; height: 3px; width: 100%; background: #b4ebe5; }
+#trace-line span { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fbf5e8; color: #173752; font-weight: 700; }
+#targets button { position: absolute; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 2px solid #8de5dd; color: #123456; font-size: 20px; }
+#targets button:first-child { top: 24%; left: 5%; }
+#targets button:nth-child(2) { bottom: 27%; right: 5%; }
+#targets span { position: absolute; bottom: 13%; left: 50%; transform: translateX(-50%); background: #173752db; padding: 5px 12px; border-radius: 18px; white-space: nowrap; font-size: 13px; pointer-events: none; }
+.caption { position: absolute; top: 26px; right: 28px; font-size: 18px; }
+#replay { position: absolute; top: 18px; left: 18px; background: #173752bd; border-color: #d0eeef55; padding: 8px 13px; border-radius: 20px; }
+#replay:hover { background: #0c706e; }
+#counter { border-inline-end: 1px solid #ffffff70; padding-right: 12px; order: 1; font: 14px monospace; }
+.transport { position: absolute; bottom: 18px; gap: 5px; background: #123456; padding: 4px; border-radius: 40px; }
+button { font: inherit; font-weight: 600; color: inherit; cursor: pointer; border: 1px solid #dfe6ec; padding: 9px 4px; border-radius: 10px; background: white; }
+button:hover { background: #eefaf8; border-color: #2ea9a6; }
+button[aria-pressed=true] { background: #0c706e; border-color: #0c706e; color: white; }
+.transport button { background: transparent; border: 0; border-radius: 24px; padding: 6px 14px; }
+.transport button:hover { background: #ffffff1f; }
+#play { min-width: 120px; color: #ffe599; }
+.controls { padding: 26px 28px 30px; }
+h2 { font-size: 21px; }
+label { display: flex; gap: 4px; align-items: center; cursor: pointer; font-size: 14px; }
+input { accent-color: #0c706e; width: 16px; height: 16px; }
+#poses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+h3 { grid-column: 1 / -1; font-size: 14px; color: #62768b; margin: 12px 0 1px; }
+details { padding: 18px 6px; color: #496078; }
+summary { cursor: pointer; width: fit-content; }
+figure { text-align: center; }
+#smog-btns button { padding-inline: 10px; margin: 4px; }
+@media (max-width: 900px) {
+  .studio { grid-template-columns: 1fr; }
+  .stage { min-height: 0; height: clamp(310px, 44vh, 500px); position: sticky; top: 0; z-index: 1; }
+  #noro { width: min(81%, 35vh); }
+  .aiming #noro { width: min(48%, 29vh); }
+  .tracing #noro { width: min(44%, 23vh); }
+  #targets span { bottom: 18%; }
+  .transport { bottom: 6px; }
+  .caption { top: 10px; right: 18px; font-size: 15px; }
+  #replay { top: 7px; left: 8px; padding: 5px 8px; font-size: 13px; }
+  .controls { padding: 18px 12px; }
+  header { padding: 12px 0; }
+  h2 { font-size: 18px; }
+  #poses button { font-size: 14px; }
+}
+@media (max-height: 580px) { .stage { position: relative; } }
+@media (min-width: 901px) {
+  .stage { position: sticky; top: 12px; height: clamp(550px, 84vh, 760px); }
+}
 
-.teen-noro, .teen-smog { transform-origin: 50% 90%; }
-.teen-noro .leaf { transform-origin: 50% 100%; transition: transform .45s ease; }
-.teen-noro .beam { opacity: 0; transition: opacity .3s ease; }
+/* Smogblot reference */
+.teen-smog { transform-origin: 50% 90%; }
 .teen-smog .wing { transform-origin: 50% 20%; transition: transform .45s ease; }
 .teen-smog .fog { opacity: .85; transition: opacity .6s ease; }
 
-/* Noro states */
-.teen-noro[data-state="idle"] { animation: teen-breathe 3.2s ease-in-out infinite; }
-.teen-noro[data-state="directing"] .leaf-gold { transform: rotate(-38deg); }
-.teen-noro[data-state="directing"] .beam { opacity: 1; }
-.teen-noro[data-state="thinking"] { animation: teen-tilt 2.4s ease-in-out infinite; }
-.teen-noro[data-state="celebrate"] { animation: teen-rise .7s ease; }
-.teen-noro[data-state="celebrate"] .leaf-teal { transform: rotate(32deg); }
-.teen-noro[data-state="celebrate"] .leaf-gold { transform: rotate(-32deg); }
-.teen-noro[data-state="encourage"] { animation: teen-nod 1.2s ease-in-out 2; }
-.teen-noro[data-state="sleep"] { animation: teen-breathe 5s ease-in-out infinite; opacity: .92; }
 
 /* Smogblot states */
 .teen-smog[data-state="lurk"] { animation: teen-lurk 4s ease-in-out infinite; }
@@ -27,15 +81,11 @@
 .teen-smog[data-state="defeated"] .fog { opacity: .3; }
 .teen-smog[data-state="banished"] { opacity: 0; transition: opacity 1.2s ease; }
 
-@keyframes teen-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes teen-tilt { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
-@keyframes teen-rise { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
-@keyframes teen-nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2.5deg); } }
 @keyframes teen-lurk { 0%,100% { transform: translateY(6px); } 50% { transform: translateY(0); } }
 @keyframes teen-recoil { 0% { transform: translateX(0); } 35% { transform: translateX(8px) rotate(2deg); } 100% { transform: translateX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .teen-noro, .teen-smog, .teen-noro .leaf, .teen-smog .wing {
+  .teen-smog, .teen-smog .wing, .teen-smog .fog {
     animation: none !important; transition: none !important;
   }
 }

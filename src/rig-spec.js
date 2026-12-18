@@ -105,6 +105,16 @@ export const MOTION_PHYSICS = Object.freeze({
   },
 });
 
+function lessonState(id, labelAr, eyes, tilt, left, right) {
+  const alias = id.slice(3);
+  return {
+    id, alias, category: 'lesson', label: id.slice(0, 2) + ' / ' + alias.replaceAll('_', ' ').toUpperCase(), labelAr,
+    body_tx: 200, body_ty: 198, body_rot: tilt, eyes, eye_dx: 0, eye_dy: 0,
+    l_leaf: [...left, 0.92], r_leaf: [...right, 0.92],
+    spark: null, spark_mode: 'none', prop: null, shadow_scale: 0.95, leaves_in_front: false,
+  };
+}
+
 export const STATES = Object.freeze({
   '01_parked': {
     id: '01_parked',
@@ -598,6 +608,15 @@ export const STATES = Object.freeze({
     shadow_scale: 0.8,
     leaves_in_front: false,
   },
+  '25_waiting': lessonState('25_waiting', 'انتظار الإجابة', 'normal', 0, [-54, 56, -18], [54, 56, 18]),
+  '26_nod_yes': lessonState('26_nod_yes', 'إيماءة نعم', 'happy', 0, [-56, 32, -22], [56, 32, 22]),
+  '27_compare': lessonState('27_compare', 'المقارنة', 'normal', 0, [-55, 8, -65], [55, 8, 65]),
+  '28_trace': lessonState('28_trace', 'التتبّع', 'normal', -5, [-50, 40, -72], [54, 35, 16]),
+  '29_step_aside': lessonState('29_step_aside', 'إفساح المجال', 'normal', 5, [-46, 46, -12], [46, 46, 12]),
+  '30_questioning': lessonState('30_questioning', 'طرح سؤال', 'curious', 9, [-52, 8, -52], [53, 37, 28]),
+  '31_explaining': lessonState('31_explaining', 'الشرح', 'speaking', 0, [-53, 27, -36], [53, 27, 36]),
+  '32_farewell': lessonState('32_farewell', 'الوداع', 'happy', 4, [-55, -14, -22], [48, 45, 20]),
+  '33_entrance': lessonState('33_entrance', 'الدخول المرح', 'normal', 0, [-56, 26, -34], [56, 26, 34]),
 });
 
 export const STATE_LIST = Object.freeze(Object.values(STATES));
@@ -615,15 +634,28 @@ export const MOVEMENT_STATES = Object.freeze(
 );
 
 export const STATE_ALIASES = Object.freeze({
+  ...Object.fromEntries(STATE_LIST.filter(s => s.category === 'lesson').map(s => [s.alias, s.id])),
+  yes: '26_nod_yes',
+  nod: '26_nod_yes',
+  explain: '31_explaining',
+  goodbye: '32_farewell',
+  enter: '33_entrance',
+  screen_entry: '33_entrance',
   parked: '01_parked',
+  sleep: '01_parked',
+  rest: '01_parked',
   idle: '02_idle',
   directing: '03_directing',
+  pointing: '03_directing',
   thinking: '04_thinking',
   mastery: '05_mastery',
+  proud: '05_mastery',
   gentle_nudge: '06_gentle_nudge',
   nudge: '06_gentle_nudge',
+  encourage: '06_gentle_nudge',
   listening: '07_listening',
   insight: '08_insight',
+  hint: '08_insight',
   loading: '09_loading',
   welcome: '10_welcome',
   speaking: '11_speaking',
@@ -648,6 +680,7 @@ export const STATE_ALIASES = Object.freeze({
   incorrect: '17_try_again',
   retry: '17_try_again',
   misconception: '18_misconception',
+  feedback: '18_misconception',
   dx: '18_misconception',
   dx_pause: '18_misconception',
   dx_hint: '18_misconception',

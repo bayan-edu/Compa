@@ -343,9 +343,10 @@
     <header>
       <div>
         <h1 class="brand-title">Noro (The Luminous Sprite) — Compa Motion Studio v1.7</h1>
-        <p class="brand-sub">Locomotion Engine (<code>moveTo</code>: Glide, Dart, Float, Blink) • 24 States • 4 Motion Styles</p>
+        <p class="brand-sub">Locomotion Engine (<code>moveTo</code>: Glide, Dart, Float, Blink) • 33 States • 4 Motion Styles</p>
       </div>
       <div class="toggles">
+        <button class="pill" id="btn-teen" aria-pressed="false">Noro · Older learners</button>
         <button class="pill" id="btn-theme" aria-pressed="false">Dark Theme</button>
         <button class="pill" id="btn-reduced" aria-pressed="false">Reduced Motion</button>
         <button class="pill" id="btn-blink">Blink</button>
@@ -450,6 +451,10 @@
         <p class="section-label">Core Companion States (01–11)</p>
         <div class="state-grid" id="core-grid"></div>
       </div>
+      <div>
+        <p class="section-label">Lesson gestures (25–33)</p>
+        <div class="state-grid" id="lesson-grid"></div>
+      </div>
     </aside>
   </main>
 
@@ -524,12 +529,13 @@
     // Core States Grid
     const coreGrid = document.getElementById('core-grid');
     const stateBtns = new Map();
-    for (const st of STATE_LIST.filter(s => s.category === 'core')) {
+    const lessonGrid = document.getElementById('lesson-grid');
+    for (const st of STATE_LIST.filter(s => ['core','lesson'].includes(s.category))) {
       const btn = document.createElement('button');
       btn.className = 'state-btn' + (st.id === '02_idle' ? ' active' : '');
       btn.innerHTML = `<span>${st.label}</span><small>${st.eyes}</small>`;
       btn.addEventListener('click', () => selectState(st.id));
-      coreGrid.appendChild(btn);
+      (st.category === 'lesson' ? lessonGrid : coreGrid).appendChild(btn);
       stateBtns.set(st.id, btn);
     }
 
@@ -557,8 +563,17 @@
     });
 
     function selectState(id) {
+      if (id === '33_entrance' && stageSprite.getAttribute('age-tier') !== 'teen') btnTeen.click();
       let resolved = id;
-      sprites.forEach(s => { resolved = s.setState(id); });
+      sprites.forEach(s => {
+        if (s === stageSprite && s.getAttribute('age-tier') === 'teen' && id === '03_directing') {
+          resolved = s.pointTo(document.getElementById('btn-hint'));
+        } else if (s === stageSprite && id === '27_compare') {
+          resolved = s.compare(document.getElementById('opt-a'), document.getElementById('opt-c'));
+        } else if (s === stageSprite && id === '28_trace') {
+          resolved = s.trace([...playground.querySelectorAll('.opt-btn')]);
+        } else resolved = s.setState(id);
+      });
       syncActiveUI(resolved);
     }
 
@@ -669,6 +684,13 @@
 
     // Header toggles
     const btnTheme = document.getElementById('btn-theme');
+    const btnTeen = document.getElementById('btn-teen');
+    btnTeen.addEventListener('click', () => {
+      const older = btnTeen.getAttribute('aria-pressed') !== 'true';
+      sprites.forEach(s => s.setAgeTier(older ? 'teen' : 'young'));
+      styleBtns.get(older ? 'calm' : 'playful').click();
+      btnTeen.setAttribute('aria-pressed', String(older));
+    });
     btnTheme.addEventListener('click', () => {
       const isDark = document.documentElement.dataset.theme === 'dark';
       document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
@@ -676,7 +698,8 @@
     });
 
     const btnReduced = document.getElementById('btn-reduced');
-    let isReduced = false;
+    let isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    btnReduced.setAttribute('aria-pressed', String(isReduced));
     btnReduced.addEventListener('click', () => {
       isReduced = !isReduced;
       sprites.forEach(s => s.setReducedMotion(isReduced));

@@ -20,8 +20,11 @@ function stripModuleSyntax(code) {
 async function build() {
   await mkdir(DIST, { recursive: true });
 
-  const [rigSpec, spriteSvg, spriteEngine] = await Promise.all([
+  const [rigSpec, teenDepth, teenEntrance, teenSprite, spriteSvg, spriteEngine] = await Promise.all([
     readFile(join(SRC, 'rig-spec.js'), 'utf8'),
+    readFile(join(SRC, 'teen-depth.js'), 'utf8'),
+    readFile(join(SRC, 'teen-entrance.js'), 'utf8'),
+    readFile(join(SRC, 'teen-sprite.js'), 'utf8'),
     readFile(join(SRC, 'sprite-svg.js'), 'utf8'),
     readFile(join(SRC, 'luminous-sprite.js'), 'utf8'),
   ]);
@@ -30,6 +33,9 @@ async function build() {
 
   const combinedBody = [
     stripModuleSyntax(rigSpec).trim(),
+    stripModuleSyntax(teenDepth).trim(),
+    stripModuleSyntax(teenEntrance).trim(),
+    stripModuleSyntax(teenSprite).trim(),
     stripModuleSyntax(spriteSvg).trim(),
     stripModuleSyntax(spriteEngine).trim(),
   ].join('\n\n');
